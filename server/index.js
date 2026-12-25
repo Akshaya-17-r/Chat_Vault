@@ -1,4 +1,5 @@
 require("dotenv").config();
+const fs = require("fs");
 const path = require("path");
 const express = require("express");
 const cors = require("cors");
@@ -16,6 +17,33 @@ if (!JWT_SECRET || JWT_SECRET === "change-this-to-a-long-random-string") {
 if (!APP_PASSWORD || APP_PASSWORD === "change-this-password") {
   console.warn("WARNING: APP_PASSWORD is missing or still the placeholder. Set a real one in .env.");
 }
+
+// --- Tiny shared JSON datastore (tasks + polls) ---------------------------
+// Everyone who logs in with the same APP_PASSWORD shares this data, so a
+// task board or poll made by one teammate is visible to everyone else.
+// NOTE: on Render's free tier this file lives on local disk only — it can
+// be reset if the service is redeployed. Fine for a small team board; if
+// you need it to never reset, ask to move this to a real database later.
+const DATA_DIR = path.join(__dirname, "data");
+if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+function dataFile(name) {
+  return path.join(DATA_DIR, name + ".json");
+}
+function loadData(name, fallback) {
+  try {
+    return JSON.parse(fs.readFileSync(dataFile(name), "utf8"));
+  } catch (e) {
+    return fallback;
+  }
+}
+function saveData(name, value) {
+  fs.writeFileSync(dataFile(name), JSON.stringify(value, null, 2));
+}
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+let tasks = loadData("tasks", []);
+let polls = loadData("polls", []);
 
 const app = express();
 app.use(cors());
@@ -67,6 +95,81 @@ app.post("/api/grok", requireAuth, async (req, res) => {
   } catch (e) {
     res.status(500).json({ error: "Couldn't reach Grok: " + e.message });
   }
+});
+
+// --- Tasks (shared Kanban board) ------------------------------------------
+app.get("/api/tasks", requireAuth, (req, res) => {
+  res.json({ tasks });
+});
+app.post("/api/tasks", requireAuth, (req, res) => {
+  const { title } = req.body || {};
+  if (!title || !title.trim()) return res.status(400).json({ error: "Task needs a title." });
+  const task = { id: uid(), title: title.trim(), status: "todo", createdAt: Date.now() };
+  tasks.unshift(task);
+  saveData("tasks", tasks);
+  res.json({ task });
+});
+app.patch("/api/tasks/:id", requireAuth, (req, res) => {
+  const t = tasks.find((x) => x.id === req.params.id);
+  if (!t) return res.status(404).json({ error: "No such task." });
+  const { status, title } = req.body || {};
+  if (status && ["todo", "doing", "done"].includes(status)) t.status = status;
+  if (typeof title === "string" && title.trim()) t.title = title.trim();
+  saveData("tasks", tasks);
+  res.json({ task: t });
+});
+app.delete("/api/tasks/:id", requireAuth, (req, res) => {
+  tasks = tasks.filter((x) => x.id !== req.params.id);
+  saveData("tasks", tasks);
+  res.json({ ok: true });
+});
+
+// --- Polls (shared quick votes) --------------------------------------------
+app.get("/api/polls", requireAuth, (req, res) => {
+  res.json({ polls });
+});
+app.post("/api/polls", requireAuth, (req, res) => {
+  const { question, options } = req.body || {};
+  const opts = Array.isArray(options) ? options.map((o) => String(o).trim()).filter(Boolean) : [];
+  if (!question || !question.trim() || opts.length < 2) {
+    return res.status(400).json({ error: "A poll needs a question and at least 2 options." });
+  }
+  const poll = {
+    id: uid(),
+    question: question.trim(),
+    options: opts.map((text) => ({ text, votes: 0 })),
+    voterIds: [],
+    closed: false,
+    createdAt: Date.now(),
+  };
+  polls.unshift(poll);
+  saveData("polls", polls);
+  res.json({ poll });
+});
+app.post("/api/polls/:id/vote", requireAuth, (req, res) => {
+  const poll = polls.find((p) => p.id === req.params.id);
+  if (!poll) return res.status(404).json({ error: "No such poll." });
+  if (poll.closed) return res.status(400).json({ error: "This poll is closed." });
+  const { optionIndex, voterId } = req.body || {};
+  const vid = voterId || req.ip || "anon";
+  if (poll.voterIds.includes(vid)) return res.status(400).json({ error: "You've already voted on this poll." });
+  if (!poll.options[optionIndex]) return res.status(400).json({ error: "No such option." });
+  poll.options[optionIndex].votes += 1;
+  poll.voterIds.push(vid);
+  saveData("polls", polls);
+  res.json({ poll });
+});
+app.post("/api/polls/:id/close", requireAuth, (req, res) => {
+  const poll = polls.find((p) => p.id === req.params.id);
+  if (!poll) return res.status(404).json({ error: "No such poll." });
+  poll.closed = true;
+  saveData("polls", polls);
+  res.json({ poll });
+});
+app.delete("/api/polls/:id", requireAuth, (req, res) => {
+  polls = polls.filter((p) => p.id !== req.params.id);
+  saveData("polls", polls);
+  res.json({ ok: true });
 });
 
 app.use(express.static(path.join(__dirname, "public")));

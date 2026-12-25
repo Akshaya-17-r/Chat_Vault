@@ -2,10 +2,18 @@
 
 A fresh rebuild: one Node server (holds your Grok key and the app password in `.env`,
 never in the browser) serving one polished app (login screen, sidebar with Overview /
-Code & Syntax / Documents / Links / Secure Vault / AI Assistant / Settings). No
-Microsoft Graph, no Entra, no Teams-chat sync — those always needed your IT team's
-consent, so this version doesn't include them at all. Saved items still live only in
-your own browser (IndexedDB); only the AI calls go through the server.
+Code & Syntax / Documents / Links / Secure Vault / Tasks / Polls / AI Assistant /
+Settings). No Microsoft Graph, no Entra, no Teams-chat sync — those always needed your
+IT team's consent, so this version doesn't include them at all.
+
+Most saved items (code snippets, docs, links, vault entries) still live only in your
+own browser (IndexedDB) — the AI calls go through the server. **Tasks and Polls are
+different: they're shared.** Everyone who logs in with the same `APP_PASSWORD` sees the
+same task board and the same polls, stored in small JSON files on the server
+(`server/data/tasks.json`, `server/data/polls.json`). On Render's free tier this is
+plain local disk, not a real database — fine for a small team board, but it can reset
+if the service is redeployed or the plan is upgraded/moved. Ask if you ever want this
+moved to a real database (still fully doable with just your own keys, no IT needed).
 
 ## Where to paste your keys — exactly
 
@@ -49,7 +57,7 @@ no chat-sync feature).
 
 ## What's deliberately not here
 
-Multi-user accounts, roles/permissions, a shared database, a Teams message extension,
-and background chat sync all need either a database server or IT-granted Microsoft
-Graph consent. Building fake versions of those would either not work or quietly need
-something you said you don't want to ask for — so they're left out rather than faked.
+Multi-user accounts/roles, a Teams message extension, and background chat sync all need
+IT-granted Microsoft Graph consent. Building fake versions of those would either not
+work or quietly need something you said you don't want to ask for — so they're left out
+rather than faked.

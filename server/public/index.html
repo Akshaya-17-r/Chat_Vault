@@ -75,6 +75,21 @@ textarea,.in{width:100%;border:1px solid var(--line);border-radius:9px;padding:1
 .mut{color:var(--mut)}
 .empty{color:var(--mut);text-align:center;padding:50px 0}
 .section{display:none}.section.on{display:block}
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kcol{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:10px;min-height:80px}
+.kcol h4{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px;margin:4px 6px 10px;text-transform:uppercase;letter-spacing:.03em}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px;margin-bottom:8px;font-size:13px;box-shadow:var(--shadow)}
+.tcard .row{margin-top:8px}
+.tcard select{border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:3px 6px;font-size:12px}
+@media(max-width:820px){.kanban{grid-template-columns:1fr}}
+.pollopt{display:flex;gap:8px;margin-bottom:6px}
+.pollopt input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel2)}
+.pbar-wrap{margin:8px 0}
+.pbar-label{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px}
+.pbar-track{background:var(--panel2);border-radius:20px;height:10px;overflow:hidden}
+.pbar-fill{background:var(--ac);height:100%;border-radius:20px;transition:width .3s}
+.polloption-btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:8px 10px;margin-bottom:6px;cursor:pointer}
+.polloption-btn:hover{background:var(--line)}
 a{color:var(--ac2)}
 .ansbox{background:var(--panel2);border-radius:9px;padding:12px;margin-top:10px;white-space:pre-wrap;font-size:13.5px;min-height:20px}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;transform:translateY(8px);transition:.25s;z-index:60;max-width:320px}
@@ -104,6 +119,8 @@ a{color:var(--ac2)}
   <button class="navitem" data-v="docs"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/></svg>Documents<span class="count" id="cnt-docs"></span></button>
   <button class="navitem" data-v="links"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="12" r="3.3"/><circle cx="16" cy="12" r="3.3"/><path d="M10.5 12h3"/></svg>Links<span class="count" id="cnt-links"></span></button>
   <button class="navitem" data-v="vault"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure Vault<span class="count" id="cnt-vault"></span></button>
+  <button class="navitem" data-v="tasks"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="9.5" y="4" width="6" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>Tasks<span class="count" id="cnt-tasks"></span></button>
+  <button class="navitem" data-v="polls"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Polls<span class="count" id="cnt-polls"></span></button>
   <button class="navitem" data-v="ai"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18 9.3l-4.2 1.7L12 16l-1.8-5-4.2-1.7 4.2-1.7z"/></svg>AI Assistant</button>
   <button class="navitem" data-v="settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
   <div class="side-foot">
@@ -157,12 +174,41 @@ a{color:var(--ac2)}
    <div id="list-vault"></div>
   </section>
 
+  <section class="section" id="sec-tasks">
+   <div class="panel">
+    <h3>Add a task</h3>
+    <div class="row"><input id="taskinput" class="in" style="flex:1" placeholder="What needs doing?"><button class="btn p" id="taskadd">Add</button></div>
+   </div>
+   <div class="kanban">
+    <div class="kcol"><h4>To do<span class="count" id="cnt-todo"></span></h4><div id="col-todo"></div></div>
+    <div class="kcol"><h4>Doing<span class="count" id="cnt-doing"></span></h4><div id="col-doing"></div></div>
+    <div class="kcol"><h4>Done<span class="count" id="cnt-done"></span></h4><div id="col-done"></div></div>
+   </div>
+  </section>
+
+  <section class="section" id="sec-polls">
+   <div class="panel">
+    <h3>New poll</h3>
+    <div class="in" style="margin-bottom:8px"><input id="pollq" style="width:100%;border:none;background:none" placeholder="Ask your team a question"></div>
+    <div id="polloptions"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="polladdopt">+ Add option</button><button class="btn p" id="pollcreate">Create poll</button></div>
+   </div>
+   <div id="list-polls"></div>
+  </section>
+
   <section class="section" id="sec-ai">
    <div class="panel">
     <h3>Ask ChatVault</h3>
     <p class="mut" style="margin-top:-6px">Answers only from what you've actually saved — not a generic AI reply.</p>
     <div class="row"><input id="askq" class="in" style="flex:1" placeholder="e.g. have we used JSON_VALUE in any saved query?"><button class="btn p" id="askbtn">Ask</button></div>
     <div class="ansbox" id="askans"></div>
+   </div>
+   <div class="panel">
+    <h3>Summarize a conversation</h3>
+    <p class="mut" style="margin-top:-6px">Paste a long Teams chat or meeting transcript — get a short summary and the action items pulled out.</p>
+    <textarea id="sumtext" rows="6" placeholder="Paste the conversation or transcript here"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn p" id="sumbtn">Summarize</button></div>
+    <div class="ansbox" id="sumans"></div>
    </div>
   </section>
 
@@ -441,12 +487,14 @@ function drawCodeChips(hit){
 $("q").oninput=drawAll;
 
 /* ---------------- nav ---------------- */
-const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Encrypted on this device, never transmitted"],ai:["AI Assistant","Ask questions answered only from what you've saved"],settings:["Settings",""]};
+const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Encrypted on this device, never transmitted"],tasks:["Tasks","A shared board — everyone who logs in sees the same tasks"],polls:["Polls","Ask your team a quick question and see the results live"],ai:["AI Assistant","Ask questions answered only from what you've saved"],settings:["Settings",""]};
 document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".navitem[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
  $("sec-"+b.dataset.v).classList.add("on");
  $("viewtitle").textContent=TITLES[b.dataset.v][0];$("viewsub").textContent=TITLES[b.dataset.v][1];
+ if(b.dataset.v==="tasks")loadTasks();
+ if(b.dataset.v==="polls")loadPolls();
 });
 
 /* ---------------- actions ---------------- */
@@ -506,6 +554,95 @@ $("exportbtn").onclick=()=>{
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="chatvault-export.md";a.click();
 };
 let armed=false;$("wipe").onclick=async()=>{if(!armed){armed=true;$("wipe").textContent="Click again to confirm";setTimeout(()=>{armed=false;$("wipe").textContent="Delete all saved data"},3000);return}data={items:[]};vaultKey=null;await save();drawAll();toast("All saved data deleted.")};
+
+/* ---------------- tasks (shared kanban) ---------------- */
+async function loadTasks(){
+ let j={tasks:[]};try{j=await api("/api/tasks")}catch(e){toast(e.message);return}
+ const cols={todo:[],doing:[],done:[]};
+ (j.tasks||[]).forEach(t=>(cols[t.status]||cols.todo).push(t));
+ $("cnt-tasks").textContent=j.tasks.length;
+ ["todo","doing","done"].forEach(st=>{
+  $("cnt-"+st).textContent=cols[st].length;
+  $("col-"+st).replaceChildren(...(cols[st].length?cols[st].map(t=>taskCard(t)):[el("div","Nothing here.","empty")]));
+ });
+}
+function taskCard(t){
+ const c=el("div",null,"tcard");
+ c.append(el("div",t.title));
+ const row=el("div",null,"row");
+ const sel=document.createElement("select");
+ ["todo","doing","done"].forEach(st=>{const o=document.createElement("option");o.value=st;o.textContent=st==="todo"?"To do":st==="doing"?"Doing":"Done";if(st===t.status)o.selected=true;sel.append(o)});
+ sel.onchange=async()=>{try{await api("/api/tasks/"+t.id,{method:"PATCH",body:JSON.stringify({status:sel.value})});loadTasks()}catch(e){toast(e.message)}};
+ row.append(sel);
+ row.append(btn("Delete",async()=>{try{await api("/api/tasks/"+t.id,{method:"DELETE"});loadTasks()}catch(e){toast(e.message)}},"d"));
+ c.append(row);
+ return c;
+}
+$("taskadd").onclick=async()=>{
+ const title=$("taskinput").value.trim();if(!title)return;
+ try{await api("/api/tasks",{method:"POST",body:JSON.stringify({title})});$("taskinput").value="";loadTasks()}catch(e){toast(e.message)}
+};
+$("taskinput").onkeydown=e=>{if(e.key==="Enter")$("taskadd").click()};
+
+/* ---------------- polls (shared quick votes) ---------------- */
+function pollOptRow(val){
+ const row=el("div",null,"pollopt");
+ const inp=document.createElement("input");inp.placeholder="Option";inp.value=val||"";
+ row.append(inp);return row;
+}
+function resetPollForm(){$("polloptions").replaceChildren(pollOptRow(),pollOptRow())}
+$("polladdopt").onclick=()=>$("polloptions").append(pollOptRow());
+resetPollForm();
+$("pollcreate").onclick=async()=>{
+ const question=$("pollq").value.trim();
+ const options=[...$("polloptions").querySelectorAll("input")].map(i=>i.value.trim()).filter(Boolean);
+ if(!question||options.length<2){toast("Add a question and at least 2 options.");return}
+ try{await api("/api/polls",{method:"POST",body:JSON.stringify({question,options})});$("pollq").value="";resetPollForm();loadPolls()}catch(e){toast(e.message)}
+};
+function voterId(){let v=localStorage.getItem("cv_voter");if(!v){v="v"+Date.now()+Math.random().toString(36).slice(2,8);localStorage.setItem("cv_voter",v)}return v}
+async function loadPolls(){
+ let j={polls:[]};try{j=await api("/api/polls")}catch(e){toast(e.message);return}
+ $("cnt-polls").textContent=j.polls.length;
+ $("list-polls").replaceChildren(...(j.polls.length?j.polls.map(pollCard):[el("div","No polls yet — create one above.","empty")]));
+}
+function pollCard(p){
+ const c=el("div",null,"card");
+ c.append(el("div",p.question,"name"));
+ const total=p.options.reduce((a,o)=>a+o.votes,0);
+ const iVoted=p.voterIds.includes(voterId());
+ if(p.closed||iVoted){
+  p.options.forEach(o=>{
+   const pct=total?Math.round(o.votes/total*100):0;
+   const wrap=el("div",null,"pbar-wrap");
+   wrap.innerHTML=`<div class="pbar-label"><span>${o.text}</span><span>${o.votes} vote${o.votes===1?"":"s"} (${pct}%)</span></div><div class="pbar-track"><div class="pbar-fill" style="width:${pct}%"></div></div>`;
+   c.append(wrap);
+  });
+  if(p.closed)c.append(el("div","Poll closed.","meta"));
+ }else{
+  p.options.forEach((o,i)=>{
+   const b=document.createElement("button");b.type="button";b.className="polloption-btn";b.textContent=o.text;
+   b.onclick=async()=>{try{await api("/api/polls/"+p.id+"/vote",{method:"POST",body:JSON.stringify({optionIndex:i,voterId:voterId()})});loadPolls()}catch(e){toast(e.message)}};
+   c.append(b);
+  });
+ }
+ const actions=el("div",null,"row");actions.style.marginTop="8px";
+ if(!p.closed)actions.append(btn("Close poll",async()=>{try{await api("/api/polls/"+p.id+"/close",{method:"POST"});loadPolls()}catch(e){toast(e.message)}}));
+ actions.append(btn("Delete",async()=>{try{await api("/api/polls/"+p.id,{method:"DELETE"});loadPolls()}catch(e){toast(e.message)}},"d"));
+ c.append(actions);
+ return c;
+}
+
+/* ---------------- summarize a conversation ---------------- */
+$("sumbtn").onclick=async()=>{
+ const t=$("sumtext").value.trim();if(!t)return;
+ $("sumans").textContent="Summarizing…";
+ const health=await api("/api/health").catch(()=>({grokConfigured:false}));
+ if(!health.grokConfigured){$("sumans").textContent="No Grok key is set on the server yet — add GROK_API_KEY to the server's .env and restart.";return}
+ try{
+  const out=await grok([{role:"user",content:"Summarize this Teams conversation or meeting transcript in a short paragraph, then list clear action items as a bullet list (who owns each, if mentioned). If there are no action items, say so.\n\n"+t.slice(0,8000)}],700);
+  $("sumans").textContent=out||"(no summary)";
+ }catch(e){$("sumans").textContent="Couldn't reach Grok: "+e.message}
+};
 
 /* ---------------- boot ---------------- */
 async function boot(){
