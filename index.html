@@ -4,8 +4,8 @@
 <script src="https://res.cdn.office.net/teams-js/2.31.1/js/MicrosoftTeams.min.js"></script>
 <script src="msal-browser.min.js"></script>
 <style>
-:root{--bg:#f5f5f8;--card:#fff;--fg:#1f1f28;--mut:#666;--line:#ddd;--ac:#4f52b2;--bad:#b3261e}
-.dark,.contrast{--bg:#1f1f1f;--card:#2b2b2b;--fg:#f3f3f3;--mut:#aaa;--line:#444;--ac:#7f85f5;--bad:#ff8a80}
+:root{--bg:#f5f5f8;--card:#fff;--fg:#1f1f28;--mut:#666;--line:#ddd;--ac:#4f52b2}
+.dark,.contrast{--bg:#1f1f1f;--card:#2b2b2b;--fg:#f3f3f3;--mut:#aaa;--line:#444;--ac:#7f85f5}
 *{box-sizing:border-box}body{margin:0;font:14px "Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
 header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card)}
 header h1{font-size:18px;margin:0;margin-right:auto}
@@ -13,23 +13,17 @@ input,textarea,select,button{font:inherit;color:inherit;background:var(--card);b
 button{cursor:pointer}.p,.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .shell{display:flex;align-items:flex-start;min-height:calc(100vh - 50px)}
-nav.rail{width:220px;flex:0 0 220px;padding:10px;border-right:1px solid var(--line);position:sticky;top:0}
-nav.rail h2{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:14px 0 4px}
+nav.rail{width:150px;flex:0 0 150px;padding:10px;border-right:1px solid var(--line);position:sticky;top:0}
 nav.rail button{display:flex;justify-content:space-between;width:100%;text-align:left;border:none;background:none;padding:7px 8px;border-radius:6px;margin:1px 0}
 nav.rail button.on{background:var(--ac);color:#fff}
 nav.rail button:hover:not(.on){background:var(--bg)}
 section.content{flex:1;min-width:0;padding:14px}
 #q{width:100%}
 article{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
-article.overdue{border-color:var(--bad)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;margin:6px 0;font:13px Consolas,monospace}
 .mut{color:var(--mut);font-size:12px}
 .name{font-weight:600;margin:0 0 2px}
-.badge{display:inline-block;font-size:11px;border-radius:10px;padding:1px 8px;margin-left:6px;background:var(--bg);color:var(--mut)}
-.badge.due{color:var(--bad);border:1px solid var(--bad)}
-table{border-collapse:collapse;font-size:12px;margin:6px 0;max-width:100%;overflow:auto;display:block}
-td,th{border:1px solid var(--line);padding:3px 6px}
-@media(max-width:760px){.shell{flex-direction:column}nav.rail{width:100%;flex:none;position:static;border-right:none;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px}nav.rail h2{display:none}nav.rail button{width:auto}}
+@media(max-width:760px){.shell{flex-direction:column}nav.rail{width:100%;flex:none;position:static;border-right:none;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px}}
 </style></head><body>
 <header><h1>ChatVault</h1>
 <button id="sync" class="p">Sync my chats</button>
@@ -38,29 +32,36 @@ td,th{border:1px solid var(--line);padding:3px 6px}
 <div class="shell">
 <nav class="rail" id="rail"></nav>
 <section class="content">
-<div id="status" class="mut" role="status" style="margin-bottom:8px"></div>
+<div id="status" class="mut" style="margin-bottom:8px"></div>
 <details><summary>Add something yourself</summary>
 <div class="row" style="margin:8px 0"><textarea id="paste" rows="4" placeholder="Paste a query, code, link or notes" style="width:100%"></textarea></div>
-<div class="row"><button id="add">Save</button><button id="pickfile" type="button">Upload file</button><input id="file" type="file" multiple style="display:none"><input id="projfor" placeholder="Project (optional)" style="max-width:180px"></div>
+<div class="row"><button id="add">Save</button><button id="pickfile" type="button">Upload file</button><input id="file" type="file" multiple style="display:none"></div>
 </details>
-<div class="row" style="margin:10px 0"><input id="q" type="search" placeholder="Search by word, person or chat" aria-label="Search" style="flex:1;min-width:200px"><button id="export" type="button">Export this view</button></div>
+<details><summary>AI settings (optional — better file summaries)</summary>
+<div class="row" style="margin:8px 0"><input id="gkey" type="password" placeholder="Your Grok (xAI) API key" style="min-width:280px"><input id="gmodel" placeholder="Model" value="grok-4"><button id="gsave" type="button">Save</button></div>
+<div class="mut">Optional. Stored only in this browser, called directly from the page. Without a key, uploaded files still get a quick automatic summary — this just makes it smarter.</div>
+</details>
+<div class="row" style="margin:10px 0"><input id="q" type="search" placeholder="Search by word, person or chat" style="flex:1;min-width:200px"><button id="export" type="button">Export this view</button></div>
 <div id="list"></div>
 </section>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search),CID=params.get("c"),TID=params.get("t");
-const TYPEVIEWS=["Query","Code","Link","File","Important","Note"];
+const TYPEVIEWS=["File","JS","HTML","JSON","BPMN","Query"];
 let data={items:[],last:{}},view="All",pca,inTeams=false;
 const idb=new Promise((ok,no)=>{const r=indexedDB.open("chatvault",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=no});
 async function store(mode,fn){const db=await idb;return new Promise((ok,no)=>{const t=db.transaction("kv",mode),r=fn(t.objectStore("kv"));t.oncomplete=()=>ok(r.result);t.onerror=no})}
 const save=()=>store("readwrite",s=>s.put(data,"data"));
 const SECRET=/(password|passwd|pwd|secret|api[_ -]?key|access[_ -]?token|otp)\b\s*(is\s+|[:=]\s*)\S+|\bbearer\s+[\w.-]{20,}/i;
-function classify(t,isCode){
+function classify(t){
+ if(/xmlns:bpmn|<\s*bpmn:|camunda:/i.test(t))return"BPMN";
  if(/^\s*https?:\/\/\S+\s*$/.test(t))return"Link";
  if(/\b(select\s[\s\S]+?\sfrom|insert\s+into|update\s+\S+\s+set|delete\s+from|create\s+(table|view|procedure)|alter\s+table)\b/i.test(t))return"Query";
- if(/\b(important|remember|please note|note:|deadline|do not forget|assigned to you|action required|needs your action|please action|kindly action|you need to|due (by|date)|to be completed by|task\s*:)\b/i.test(t))return"Important";
- if(isCode||/^\s*(\$ )?(git|npm|npx|pip|docker|kubectl|curl|ssh|sudo|az|systemctl)\s+\S+/m.test(t)||/(=>|function\s*\w*\(|\b(const|let|var)\s+\w+\s*=|<\/[\w:-]+>|\{\s*"\w+"\s*:|\bsyntax\b)/.test(t))return"Code";
+ const trimmed=t.trim();
+ if(/^[\[{][\s\S]*[\]}]$/.test(trimmed)&&/"[\w]+"\s*:/.test(trimmed))return"JSON";
+ if(/<!doctype html|<html[\s>]|<\/html>|<div[\s>]|<table[\s>]|<script[\s>]/i.test(t))return"HTML";
+ if(/(=>|function\s*\w*\(|\b(const|let|var)\s+\w+\s*=|\bsyntax\b)/.test(t))return"JS";
  return null;
 }
 function add(item){if(SECRET.test(item.text))return 0;if(data.items.some(x=>x.id===item.id))return 0;data.items.push(item);return 1}
@@ -157,8 +158,8 @@ async function sync(){
      }
      const base={chat:name,who:m.from&&m.from.user?m.from.user.displayName:"Unknown",when:m.createdDateTime,url:`https://teams.microsoft.com/l/message/${encodeURIComponent(c.id)}/${m.id}?context=${encodeURIComponent('{"contextType":"chat"}')}`};
      const key=c.id+m.id;
-     code.forEach((t,i)=>found+=add({...base,id:key+"c"+i,type:classify(t,true),name:titleOf(t),text:stripLeadingComment(t)}));
-     const type=classify(text,false)||(m.importance!=="normal"&&m.importance?"Important":null);
+     code.forEach((t,i)=>found+=add({...base,id:key+"c"+i,type:classify(t)||"JS",name:titleOf(t),text:stripLeadingComment(t)}));
+     const type=classify(text);
      if(type&&text)found+=add({...base,id:key+"t",type,text});
      links.forEach((l,i)=>found+=add({...base,id:key+"l"+i,type:"Link",text:l}));
      files.forEach((f,i)=>found+=add({...base,id:key+"f"+i,type:"File",text:(f.name||"File")+"\n"+(f.contentUrl||"")}));
@@ -174,102 +175,106 @@ async function sync(){
 function btn(text,fn){const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=fn;return b}
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 function copy(t,b){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();b.textContent=document.execCommand("copy")?"Copied":"Copy failed";a.remove()}
-const scripts={};
-function loadScript(src){return scripts[src]||(scripts[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)}))}
-function isOverdue(x){return x.due&&x.due<new Date().toISOString().slice(0,10)}
-function matches(x,v){
- if(v==="All")return true;
- if(v==="Pinned")return!!x.pin;
- if(v==="Personal")return!!x.personal;
- if(v==="Due")return!!x.due;
- if(v.startsWith("project:"))return x.project===v.slice(8);
- return x.type===v;
+function kindOf(file){
+ const n=file.name.toLowerCase();
+ if(file.type.startsWith("image/"))return"image";
+ if(file.type==="application/pdf"||/\.pdf$/.test(n))return"pdf";
+ if(/\.(xlsx?|csv)$/.test(n)||/sheet|excel/i.test(file.type))return"sheet";
+ if(/\.(bpmn)$/.test(n))return"bpmn";
+ if(/\.(json)$/.test(n))return"json";
+ if(/\.(js|ts|html|htm|css|py|java|sql|txt|md|xml)$/.test(n)||file.type.startsWith("text/"))return"text";
+ return"other";
 }
-function projectsOf(items){return[...new Set(items.map(x=>x.project).filter(Boolean))].sort()}
+async function readTextSnippet(file,max){return(await file.text()).slice(0,max||6000)}
+async function heuristicSummary(file,kind){
+ const kb=Math.round(file.size/1024);
+ if(kind==="image")return`Image file (${file.type||"image"}), ${kb} KB.`;
+ if(kind==="pdf")return`PDF document, ${kb} KB.`;
+ if(kind==="sheet")return`Spreadsheet file, ${kb} KB.`;
+ if(kind==="other")return`${file.type||"Binary"} file, ${kb} KB.`;
+ try{
+  const txt=await readTextSnippet(file,2000);
+  const lines=txt.split("\n").map(l=>l.trim()).filter(Boolean).slice(0,2);
+  return lines.length?lines.join(" — ").slice(0,200):`${kb} KB ${kind} file.`;
+ }catch(e){return`${kb} KB file.`}
+}
+async function grokSummary(file,kind){
+ const key=localStorage.getItem("gkey");if(!key)return null;
+ const model=localStorage.getItem("gmodel")||"grok-4";
+ let content;
+ if(kind==="image"){
+  const dataUrl=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});
+  content=[{type:"text",text:"Describe this image in exactly two short lines, plain language."},{type:"image_url",image_url:{url:dataUrl}}];
+ }else if(["text","json","bpmn"].includes(kind)){
+  const txt=await readTextSnippet(file,6000);
+  content=[{type:"text",text:"Summarize what this file contains in exactly two short lines, plain language, for someone deciding whether to open it. Here is the file:\n\n"+txt}];
+ }else return null;
+ try{
+  const r=await fetch("https://api.x.ai/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+key},
+   body:JSON.stringify({model,messages:[{role:"user",content}],max_tokens:150})});
+  if(!r.ok)return null;
+  const j=await r.json();
+  const txt=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  return txt?txt.trim():null;
+ }catch(e){return null}
+}
+async function summarizeFile(file){
+ const kind=kindOf(file);
+ let ai=null;try{ai=await grokSummary(file,kind)}catch(e){}
+ return ai||await heuristicSummary(file,kind);
+}
+function matches(x,v){if(v==="All")return true;return x.type===v}
 function drawRail(hit){
  const rail=$("rail");rail.replaceChildren();
- const section=(title,views)=>{
-  if(title)rail.append(el("h2",title));
-  views.forEach(v=>{
-   const label=v.startsWith("project:")?v.slice(8):v;
-   const count=hit.filter(x=>matches(x,v)).length;
-   const b=btn(`${label} ${count}`,()=>{view=v;draw()});
-   if(v===view)b.className="on";
-   rail.append(b);
-  });
- };
- section(null,["All","Pinned","Personal","Due"]);
- const projects=projectsOf(data.items);
- if(projects.length)section("Projects",projects.map(p=>"project:"+p));
- section("Type",TYPEVIEWS);
-}
-async function previewFile(container,x){
- const t=(x.blob.type||"")+" "+x.text;
- if(x.blob.type.startsWith("image/")){
-  const img=document.createElement("img");img.src=URL.createObjectURL(x.blob);img.style.maxWidth="100%";img.style.maxHeight="240px";container.append(img);return;
- }
- if(x.blob.type==="application/pdf"){
-  const em=document.createElement("embed");em.src=URL.createObjectURL(x.blob);em.type="application/pdf";em.style.width="100%";em.style.height="300px";container.append(em);return;
- }
- if(/\.xlsx?$|\.csv$/i.test(x.text)||/sheet|excel/i.test(x.blob.type)){
-  const p=el("div","Loading preview…","mut");container.append(p);
-  try{
-   await loadScript("https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js");
-   const buf=await x.blob.arrayBuffer(),wb=XLSX.read(buf,{type:"array"});
-   const ws=wb.Sheets[wb.SheetNames[0]];
-   const html=XLSX.utils.sheet_to_html(ws,{editable:false});
-   const rows=[...new DOMParser().parseFromString(html,"text/html").querySelectorAll("tr")].slice(0,15);
-   const table=document.createElement("table");rows.forEach(r=>table.append(r));
-   p.replaceWith(table);
-  }catch(e){p.textContent="(couldn't preview this file)"}
- }
+ ["All",...TYPEVIEWS].forEach(v=>{
+  const count=hit.filter(x=>matches(x,v)).length;
+  const b=btn(`${v} ${count}`,()=>{view=v;draw()});
+  if(v===view)b.className="on";
+  rail.append(b);
+ });
 }
 function draw(){
  const words=$("q").value.toLowerCase().split(/\s+/).filter(Boolean);
- const hit=data.items.filter(x=>{const h=(x.text+" "+x.who+" "+x.chat+" "+x.type+" "+(x.name||"")+" "+(x.project||"")).toLowerCase();return words.every(w=>h.includes(w))});
+ const hit=data.items.filter(x=>{const h=(x.text+" "+x.who+" "+x.chat+" "+x.type+" "+(x.name||"")+" "+(x.summary||"")).toLowerCase();return words.every(w=>h.includes(w))});
  drawRail(hit);
- const shown=hit.filter(x=>matches(x,view)).sort((a,b)=>view==="Due"?(a.due||"").localeCompare(b.due||""):b.when.localeCompare(a.when));
+ const shown=hit.filter(x=>matches(x,view)).sort((a,b)=>b.when.localeCompare(a.when));
  $("list").replaceChildren(...shown.slice(0,200).map(x=>{
   const a=document.createElement("article"),r=el("div","","row");
-  if(isOverdue(x))a.className="overdue";
-  if(x.name)a.append(el("div",x.name,"name"));
+  a.append(el("div",x.name||x.text,"name"));
   const src=x.chat==="Added by me"?"Added from app":`From chat · ${x.who}`;
-  const head=el("div","","mut");head.append(src+(x.project?` · ${x.project}`:""));
-  if(x.due){const b=document.createElement("span");b.className="badge"+(isOverdue(x)?" due":"");b.textContent=(isOverdue(x)?"Overdue ":"Due ")+x.due;head.append(b)}
-  a.append(head);
+  a.append(el("div",src,"mut"));
   if(x.blob){
-   const dl=document.createElement("a");dl.textContent=x.text;dl.href=URL.createObjectURL(x.blob);dl.download=x.text;dl.target="_blank";a.append(dl);
-   const prev=el("div","","");a.append(prev);previewFile(prev,x);
+   if(x.summary)a.append(el("div",x.summary,"mut"));
+   const dl=document.createElement("a");dl.textContent="Open file";dl.href=URL.createObjectURL(x.blob);dl.download=x.text;dl.target="_blank";a.append(document.createElement("br"),dl);
   }else a.append(el("pre",x.text));
   a.append(r);
   if(!x.blob)r.append(btn("Copy",e=>copy(x.text,e.target)));
-  r.append(btn(x.pin?"Unpin":"Pin",()=>{x.pin=!x.pin;save();draw()}),btn(x.personal?"Unmark personal":"Make personal",()=>{x.personal=!x.personal;save();draw()}));
-  r.append(btn(x.due?"Change reminder":"Set reminder",()=>{const d=prompt("Due date (YYYY-MM-DD), blank to clear:",x.due||"");if(d!==null){x.due=d.trim()||undefined;save();draw()}}));
-  r.append(btn("Move to project",()=>{const p=prompt("Project name, blank to remove from a project:",x.project||"");if(p!==null){x.project=p.trim()||undefined;save();draw()}}));
   if(x.url)r.append(btn("Open in chat",()=>inTeams?microsoftTeams.app.openLink(x.url):window.open(x.url,"_blank","noopener")));
-  r.append(btn("Remove",()=>{x.pin=false;data.items.splice(data.items.indexOf(x),1);save();draw()}));return a}));
+  r.append(btn("Remove",()=>{data.items.splice(data.items.indexOf(x),1);save();draw()}));return a}));
  if(!shown.length)$("list").append(el("p",data.items.length?"Nothing matches.":"Nothing saved yet. Press Sync, or add something yourself.","mut"));
 }
 function exportView(){
  const words=$("q").value.toLowerCase().split(/\s+/).filter(Boolean);
- const hit=data.items.filter(x=>{const h=(x.text+" "+x.who+" "+x.chat+" "+x.type+" "+(x.name||"")+" "+(x.project||"")).toLowerCase();return words.every(w=>h.includes(w))});
+ const hit=data.items.filter(x=>{const h=(x.text+" "+x.who+" "+x.chat+" "+x.type+" "+(x.name||"")).toLowerCase();return words.every(w=>h.includes(w))});
  const shown=hit.filter(x=>matches(x,view)).sort((a,b)=>b.when.localeCompare(a.when));
  const lines=[`# ChatVault export — ${view} (${shown.length} items)`,""];
  shown.forEach(x=>{
-  lines.push(`## ${x.name||x.type}`,"",`_${x.type} · ${x.chat==="Added by me"?"Added from app":"From chat · "+x.who}${x.project?" · "+x.project:""}${x.due?" · Due "+x.due:""}_`,"");
-  lines.push(x.blob?`(file: ${x.text} — attached in the app, not included in this export)`:"```\n"+x.text+"\n```","");
+  lines.push(`## ${x.name||x.type}`,"",`_${x.type} · ${x.chat==="Added by me"?"Added from app":"From chat · "+x.who}_`,"");
+  lines.push(x.blob?`${x.summary||""} (file: ${x.text} — attached in the app, not included in this export)`:"```\n"+x.text+"\n```","");
  });
  const blob=new Blob([lines.join("\n")],{type:"text/markdown"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`chatvault-${view.replace(/[^\w-]/g,"_")}.md`;a.click();
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`chatvault-${view}.md`;a.click();
 }
 $("sync").onclick=sync;$("q").oninput=draw;$("export").onclick=exportView;
+$("gkey").value=localStorage.getItem("gkey")||"";$("gmodel").value=localStorage.getItem("gmodel")||"grok-4";
+$("gsave").onclick=()=>{localStorage.setItem("gkey",$("gkey").value.trim());localStorage.setItem("gmodel",$("gmodel").value.trim()||"grok-4");$("status").textContent="AI settings saved."};
 $("add").onclick=()=>{
  const t=$("paste").value.trim();if(!t)return;
- const parts=splitPaste(t),when=new Date().toISOString(),project=$("projfor").value.trim()||undefined;
+ const parts=splitPaste(t),when=new Date().toISOString();
  let saved=0,blocked=0;
  parts.forEach((p,i)=>{
   const name=titleOf(p),body=stripLeadingComment(p);
-  const ok=add({id:"n"+Date.now()+"_"+i,type:classify(body,false)||"Note",text:body,name,project,who:"Me",chat:"Added by me",when});
+  const ok=add({id:"n"+Date.now()+"_"+i,type:classify(body)||"Note",text:body,name,who:"Me",chat:"Added by me",when});
   ok?saved++:blocked++;
  });
  $("status").textContent=saved?`Saved ${saved} item${saved>1?"s":""} as separate cards.`+(blocked?` ${blocked} skipped — looked like a password/key.`:""):"Not saved: it looks like it holds a password or key.";
@@ -277,13 +282,17 @@ $("add").onclick=()=>{
  save();draw();
 };
 $("pickfile").onclick=()=>$("file").click();
-$("file").onchange=()=>{
- const when=new Date().toISOString();let n=0;const project=$("projfor").value.trim()||undefined;
- [...$("file").files].forEach((f,i)=>{
-  n+=add({id:"f"+Date.now()+"_"+i,type:"File",text:f.name,blob:f,project,who:"Me",chat:"Added by me",when});
- });
+$("file").onchange=async()=>{
+ const when=new Date().toISOString();let n=0;
+ const files=[...$("file").files];
+ $("status").textContent="Summarizing "+files.length+" file(s)…";
+ for(let i=0;i<files.length;i++){
+  const f=files[i],summary=await summarizeFile(f);
+  n+=add({id:"f"+Date.now()+"_"+i,type:"File",text:f.name,name:f.name,summary,blob:f,who:"Me",chat:"Added by me",when});
+  save();draw();
+ }
  $("status").textContent=`Saved ${n} file${n>1?"s":""}.`;
- $("file").value="";save();draw();
+ $("file").value="";
 };
 let armed=false;$("wipe").onclick=async()=>{if(!armed){armed=true;$("wipe").textContent="Click again to delete";setTimeout(()=>{armed=false;$("wipe").textContent="Delete saved data"},3000);return}data={items:[],last:{}};await save();draw()};
 store("readonly",s=>s.get("data")).then(d=>{if(d)data=d;draw()});
