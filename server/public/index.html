@@ -149,7 +149,7 @@ a{color:var(--ac2)}
     <h3>Add something yourself</h3>
     <textarea id="paste" rows="4" placeholder="Paste a query, code, config, link or notes — paste several at once, they'll be split into separate cards"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn p" id="add">Save</button><button class="btn" id="pickfile">Upload file</button><input id="file" type="file" multiple style="display:none"></div>
-    <div class="mut" id="status" style="margin-top:8px;font-size:12.5px"></div>
+    <div class="mut statusline" id="status" style="margin-top:8px;font-size:12.5px"></div>
    </div>
    <h3 style="margin:18px 0 10px">Recent</h3>
    <div id="list-overview"></div>
@@ -161,6 +161,12 @@ a{color:var(--ac2)}
   </section>
 
   <section class="section" id="sec-docs">
+   <div class="panel">
+    <h3>Add a document</h3>
+    <textarea id="pastedocs" rows="3" placeholder="Paste notes or text, or upload a file"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn p" id="adddocs">Save</button><button class="btn" id="pickfiledocs">Upload file</button></div>
+    <div class="mut statusline" id="docstatus" style="margin-top:8px;font-size:12.5px"></div>
+   </div>
    <div id="list-docs"></div>
   </section>
 
@@ -541,27 +547,31 @@ document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
 });
 
 /* ---------------- actions ---------------- */
-$("add").onclick=async()=>{
- const t=$("paste").value.trim();if(!t)return;
- $("status").textContent="Saving…";
+function setStatus(msg){document.querySelectorAll(".statusline").forEach(el=>el.textContent=msg)}
+async function saveFromPaste(taId){
+ const ta=$(taId);const t=ta.value.trim();if(!t)return;
+ setStatus("Saving…");
  let parts=null;try{parts=await grokSplit(t)}catch(e){}
  if(!parts)parts=heuristicParts(t);
  const when=new Date().toISOString();let saved=0,blocked=0,dupes=0;
  parts.forEach((p,i)=>{const r=add({id:"n"+Date.now()+"_"+i,type:p.type||"Note",text:p.text,name:p.name,who:"Me",chat:"Added by me",when});if(r>0)saved++;else if(r<0)dupes++;else blocked++});
- $("status").textContent=saved?`Saved ${saved} item${saved>1?"s":""}.`+(dupes?` ${dupes} skipped — already saved.`:"")+(blocked?` ${blocked} skipped — looked like a password/key (use the Secure Vault for that).`:""):"Nothing new saved."+(dupes?" Already have this.":"")+(blocked?" Looked like a password/key — use the Secure Vault.":"");
- if(saved)$("paste").value="";
+ setStatus(saved?`Saved ${saved} item${saved>1?"s":""}.`+(dupes?` ${dupes} skipped — already saved.`:"")+(blocked?` ${blocked} skipped — looked like a password/key (use the Secure Vault for that).`:""):"Nothing new saved."+(dupes?" Already have this.":"")+(blocked?" Looked like a password/key — use the Secure Vault.":""));
+ if(saved)ta.value="";
  save();drawAll();
-};
+}
+$("add").onclick=()=>saveFromPaste("paste");
+$("adddocs").onclick=()=>saveFromPaste("pastedocs");
 $("pickfile").onclick=()=>$("file").click();
+$("pickfiledocs").onclick=()=>$("file").click();
 $("file").onchange=async()=>{
  const when=new Date().toISOString();let n=0;const files=[...$("file").files];
- $("status").textContent=`Summarizing ${files.length} file(s)…`;
+ setStatus(`Summarizing ${files.length} file(s)…`);
  for(let i=0;i<files.length;i++){
   const f=files[i],{summary,indexText}=await summarizeFile(f);
   const r=add({id:"f"+Date.now()+"_"+i,type:"File",text:f.name,name:f.name,summary,indexText,blob:f,who:"Me",chat:"Added by me",when});
   if(r>0)n++;save();drawAll();
  }
- $("status").textContent=`Saved ${n} file${n>1?"s":""}.`;$("file").value="";
+ setStatus(`Saved ${n} file${n>1?"s":""}.`);$("file").value="";
 };
 $("vsave").onclick=async()=>{
  const name=$("vname").value.trim(),secret=$("vsecret").value.trim();
