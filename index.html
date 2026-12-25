@@ -5,7 +5,7 @@
 <script src="msal-browser.min.js"></script>
 <style>
 :root{--bg:#f5f5f8;--card:#fff;--fg:#1f1f28;--mut:#666;--line:#ddd;--ac:#4f52b2}
-.dark,.contrast{--bg:#1f1f1f;--card:#2b2b2b;--fg:#f3f3f3;--mut:#aaa;--line:#444;--ac:#7f85f5}
+.dark{--bg:#1f1f1f;--card:#2b2b2b;--fg:#f3f3f3;--mut:#aaa;--line:#444;--ac:#7f85f5}
 *{box-sizing:border-box}body{margin:0;font:14px "Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
 header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card)}
 header h1{font-size:18px;margin:0;margin-right:auto}
@@ -27,7 +27,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;m
 </style></head><body>
 <header><h1>ChatVault</h1>
 <button id="sync" class="p">Sync my chats</button>
-<select id="days" aria-label="How far back"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="365">Last year</option></select>
+<select id="days"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="365">Last year</option></select>
+<button id="theme">Light/Dark</button>
 <button id="wipe">Delete saved data</button></header>
 <div class="shell">
 <nav class="rail" id="rail"></nav>
@@ -37,9 +38,19 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;m
 <div class="row" style="margin:8px 0"><textarea id="paste" rows="4" placeholder="Paste a query, code, link or notes" style="width:100%"></textarea></div>
 <div class="row"><button id="add">Save</button><button id="pickfile" type="button">Upload file</button><input id="file" type="file" multiple style="display:none"></div>
 </details>
-<details><summary>AI settings (optional — better file summaries)</summary>
+<details><summary>Ask ChatVault (needs a Grok key below)</summary>
+<div class="row" style="margin:8px 0"><input id="askq" placeholder="e.g. have we used JSON_VALUE in any saved query?" style="flex:1;min-width:240px"><button id="askbtn" type="button">Ask</button></div>
+<div id="askans" class="mut"></div>
+</details>
+<details><summary>Secure Vault (passphrase, encrypted on this device)</summary>
+<div class="row" style="margin:8px 0"><input id="vname" placeholder="What is this (e.g. Test DB password)"></div>
+<div class="row" style="margin:8px 0"><textarea id="vsecret" rows="2" placeholder="The secret itself" style="width:100%"></textarea></div>
+<div class="row"><button id="vsave" type="button">Encrypt &amp; save</button><button id="vlock" type="button">Lock vault</button></div>
+<div class="mut">Encrypted with a passphrase only you know (AES-256, derived with PBKDF2). Nobody — including this app's code — can read it without that passphrase. If you forget it, the secret is unrecoverable. This is a personal-device vault, not an enterprise key-management system.</div>
+</details>
+<details><summary>AI settings (optional — Grok key, powers Ask ChatVault, smart capture, file summaries)</summary>
 <div class="row" style="margin:8px 0"><input id="gkey" type="password" placeholder="Your Grok (xAI) API key" style="min-width:280px"><input id="gmodel" placeholder="Model" value="grok-4"><button id="gsave" type="button">Save</button></div>
-<div class="mut">Optional. Stored only in this browser, called directly from the page. Without a key, uploaded files still get a quick automatic summary — this just makes it smarter.</div>
+<div class="mut">Stored only in this browser, called directly from the page — no backend, no IT involved.</div>
 </details>
 <div class="row" style="margin:10px 0"><input id="q" type="search" placeholder="Search by word, person or chat" style="flex:1;min-width:200px"><button id="export" type="button">Export this view</button></div>
 <div id="list"></div>
@@ -48,8 +59,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;m
 <script>
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search),CID=params.get("c"),TID=params.get("t");
-const TYPEVIEWS=["File","JS","HTML","JSON","BPMN","Query"];
-let data={items:[],last:{}},view="All",pca,inTeams=false;
+const TYPEVIEWS=["File","Link","JS","HTML","JSON","BPMN","Query","Vault"];
+let data={items:[],last:{}},view="All",pca,inTeams=false,vaultKey=null;
 const idb=new Promise((ok,no)=>{const r=indexedDB.open("chatvault",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=no});
 async function store(mode,fn){const db=await idb;return new Promise((ok,no)=>{const t=db.transaction("kv",mode),r=fn(t.objectStore("kv"));t.oncomplete=()=>ok(r.result);t.onerror=no})}
 const save=()=>store("readwrite",s=>s.put(data,"data"));
@@ -64,7 +75,20 @@ function classify(t){
  if(/(=>|function\s*\w*\(|\b(const|let|var)\s+\w+\s*=|\bsyntax\b)/.test(t))return"JS";
  return null;
 }
-function add(item){if(SECRET.test(item.text))return 0;if(data.items.some(x=>x.id===item.id))return 0;data.items.push(item);return 1}
+function jaccard(a,b){
+ const words=s=>new Set(s.toLowerCase().replace(/[^\w\s]/g," ").split(/\s+/).filter(Boolean));
+ const sa=words(a),sb=words(b);
+ if(!sa.size||!sb.size)return 0;
+ let inter=0;sa.forEach(w=>{if(sb.has(w))inter++});
+ return inter/new Set([...sa,...sb]).size;
+}
+function findDuplicate(text,type){return data.items.find(x=>x.type===type&&x.text&&jaccard(x.text,text)>0.85)}
+function add(item){
+ if(item.text&&SECRET.test(item.text))return 0;
+ if(data.items.some(x=>x.id===item.id))return 0;
+ if(item.text&&findDuplicate(item.text,item.type))return -1;
+ data.items.push(item);return 1;
+}
 function titleOf(t){
  const first=(t.trim().split("\n")[0]||"").trim();
  const m=first.match(/^(?:--+|\/\/+|#+)\s*(.+)$/);
@@ -95,7 +119,7 @@ function splitPaste(raw){
  while((m=fence.exec(raw))){
   const before=raw.slice(lastIndex,m.index);
   const h=[...before.matchAll(/^#{1,6}\s+(.+)$/gm)].pop();
-  if(h){heading=h[1].trim();seen[heading]=0}
+  if(h){heading=h[1].trim();if(!(heading in seen))seen[heading]=0}
   const body=m[1].replace(/\r\n/g,"\n").trim();
   splitBody(body).forEach(stmt=>{
    if(!heading){chunks.push(stmt);return}
@@ -107,6 +131,29 @@ function splitPaste(raw){
  }
  if(!chunks.length)splitBody(raw.replace(/\r\n/g,"\n")).forEach(s=>chunks.push(s));
  return chunks;
+}
+function heuristicParts(raw){
+ return splitPaste(raw).map(p=>{const body=stripLeadingComment(p);return{name:titleOf(p),type:classify(body)||"Note",text:body}});
+}
+async function grokChat(prompt,model,maxTokens){
+ const key=localStorage.getItem("gkey");if(!key)return null;
+ const r=await fetch("https://api.x.ai/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+key},
+  body:JSON.stringify({model:model||localStorage.getItem("gmodel")||"grok-4",messages:[{role:"user",content:prompt}],max_tokens:maxTokens||600})});
+ if(!r.ok)throw new Error("Grok API answered "+r.status);
+ const j=await r.json();
+ return(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim();
+}
+async function grokSplit(raw){
+ if(!localStorage.getItem("gkey"))return null;
+ const prompt=`Split the following pasted text into separate reusable technical knowledge items (it may be one thing or many — a query, a script, config, notes). Return ONLY a JSON array, no commentary, no markdown fence, each element shaped exactly {"name":"short title","type":"one of JS, HTML, JSON, BPMN, Query, Link, Note","text":"the content for this item, with any leading comment/heading removed"}.\n\nText:\n`+raw.slice(0,8000);
+ try{
+  const txt=await grokChat(prompt,null,2000);
+  const m=txt&&txt.match(/\[[\s\S]*\]/);
+  if(!m)return null;
+  const arr=JSON.parse(m[0]);
+  if(!Array.isArray(arr)||!arr.length)return null;
+  return arr.filter(x=>x&&x.text).map(x=>({name:String(x.name||"").slice(0,80),type:TYPEVIEWS.includes(x.type)||x.type==="Note"?x.type:(classify(String(x.text))||"Note"),text:String(x.text)}));
+ }catch(e){return null}
 }
 function parse(html){
  const d=new DOMParser().parseFromString(html||"","text/html");
@@ -158,11 +205,11 @@ async function sync(){
      }
      const base={chat:name,who:m.from&&m.from.user?m.from.user.displayName:"Unknown",when:m.createdDateTime,url:`https://teams.microsoft.com/l/message/${encodeURIComponent(c.id)}/${m.id}?context=${encodeURIComponent('{"contextType":"chat"}')}`};
      const key=c.id+m.id;
-     code.forEach((t,i)=>found+=add({...base,id:key+"c"+i,type:classify(t)||"JS",name:titleOf(t),text:stripLeadingComment(t)}));
+     code.forEach((t,i)=>{const r=add({...base,id:key+"c"+i,type:classify(t)||"JS",name:titleOf(t),text:stripLeadingComment(t)});if(r>0)found++});
      const type=classify(text);
-     if(type&&text)found+=add({...base,id:key+"t",type,text});
-     links.forEach((l,i)=>found+=add({...base,id:key+"l"+i,type:"Link",text:l}));
-     files.forEach((f,i)=>found+=add({...base,id:key+"f"+i,type:"File",text:(f.name||"File")+"\n"+(f.contentUrl||"")}));
+     if(type&&text){const r=add({...base,id:key+"t",type,text});if(r>0)found++}
+     links.forEach((l,i)=>{const r=add({...base,id:key+"l"+i,type:"Link",text:l});if(r>0)found++});
+     files.forEach((f,i)=>{const r=add({...base,id:key+"f"+i,type:"File",text:(f.name||"File")+"\n"+(f.contentUrl||"")});if(r>0)found++});
     }
     url=p["@odata.nextLink"];
    }
@@ -175,53 +222,97 @@ async function sync(){
 function btn(text,fn){const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=fn;return b}
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 function copy(t,b){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();b.textContent=document.execCommand("copy")?"Copied":"Copy failed";a.remove()}
+const scripts={};
+function loadScript(src){return scripts[src]||(scripts[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)}))}
 function kindOf(file){
  const n=file.name.toLowerCase();
  if(file.type.startsWith("image/"))return"image";
  if(file.type==="application/pdf"||/\.pdf$/.test(n))return"pdf";
+ if(/\.docx$/.test(n))return"docx";
  if(/\.(xlsx?|csv)$/.test(n)||/sheet|excel/i.test(file.type))return"sheet";
  if(/\.(bpmn)$/.test(n))return"bpmn";
  if(/\.(json)$/.test(n))return"json";
  if(/\.(js|ts|html|htm|css|py|java|sql|txt|md|xml)$/.test(n)||file.type.startsWith("text/"))return"text";
  return"other";
 }
-async function readTextSnippet(file,max){return(await file.text()).slice(0,max||6000)}
-async function heuristicSummary(file,kind){
+async function extractText(file,kind){
+ try{
+  if(kind==="pdf"){
+   await loadScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js");
+   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+   const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+   let text="";
+   for(let p=1;p<=Math.min(doc.numPages,15);p++){const page=await doc.getPage(p);const content=await page.getTextContent();text+=content.items.map(i=>i.str).join(" ")+"\n"}
+   return text.slice(0,8000);
+  }
+  if(kind==="docx"){
+   await loadScript("https://cdn.jsdelivr.net/npm/mammoth/mammoth.browser.min.js");
+   const r=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+   return r.value.slice(0,8000);
+  }
+  if(kind==="sheet"){
+   await loadScript("https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js");
+   const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
+   return wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n])).join("\n\n").slice(0,8000);
+  }
+  if(kind==="text"||kind==="json"||kind==="bpmn")return await file.text().then(t=>t.slice(0,8000));
+ }catch(e){return null}
+ return null;
+}
+async function heuristicSummary(file,kind,text){
  const kb=Math.round(file.size/1024);
  if(kind==="image")return`Image file (${file.type||"image"}), ${kb} KB.`;
- if(kind==="pdf")return`PDF document, ${kb} KB.`;
- if(kind==="sheet")return`Spreadsheet file, ${kb} KB.`;
- if(kind==="other")return`${file.type||"Binary"} file, ${kb} KB.`;
- try{
-  const txt=await readTextSnippet(file,2000);
-  const lines=txt.split("\n").map(l=>l.trim()).filter(Boolean).slice(0,2);
-  return lines.length?lines.join(" — ").slice(0,200):`${kb} KB ${kind} file.`;
- }catch(e){return`${kb} KB file.`}
+ if(text){
+  const lines=text.split("\n").map(l=>l.trim()).filter(Boolean).slice(0,2);
+  if(lines.length)return lines.join(" — ").slice(0,200);
+ }
+ return`${file.type||kind} file, ${kb} KB.`;
 }
-async function grokSummary(file,kind){
- const key=localStorage.getItem("gkey");if(!key)return null;
- const model=localStorage.getItem("gmodel")||"grok-4";
- let content;
- if(kind==="image"){
-  const dataUrl=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});
-  content=[{type:"text",text:"Describe this image in exactly two short lines, plain language."},{type:"image_url",image_url:{url:dataUrl}}];
- }else if(["text","json","bpmn"].includes(kind)){
-  const txt=await readTextSnippet(file,6000);
-  content=[{type:"text",text:"Summarize what this file contains in exactly two short lines, plain language, for someone deciding whether to open it. Here is the file:\n\n"+txt}];
- }else return null;
+async function grokFileSummary(file,kind,text){
+ if(!localStorage.getItem("gkey"))return null;
  try{
-  const r=await fetch("https://api.x.ai/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+key},
-   body:JSON.stringify({model,messages:[{role:"user",content}],max_tokens:150})});
-  if(!r.ok)return null;
-  const j=await r.json();
-  const txt=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-  return txt?txt.trim():null;
+  if(kind==="image"){
+   const dataUrl=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});
+   const key=localStorage.getItem("gkey"),model=localStorage.getItem("gmodel")||"grok-4";
+   const r=await fetch("https://api.x.ai/v1/chat/completions",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+key},
+    body:JSON.stringify({model,messages:[{role:"user",content:[{type:"text",text:"Describe this image in exactly two short lines."},{type:"image_url",image_url:{url:dataUrl}}]}],max_tokens:150})});
+   if(!r.ok)return null;
+   const j=await r.json();
+   return(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"").trim()||null;
+  }
+  if(text)return await grokChat("Summarize what this file contains in exactly two short lines, plain language, for someone deciding whether to open it:\n\n"+text,null,150);
  }catch(e){return null}
+ return null;
 }
 async function summarizeFile(file){
- const kind=kindOf(file);
- let ai=null;try{ai=await grokSummary(file,kind)}catch(e){}
- return ai||await heuristicSummary(file,kind);
+ const kind=kindOf(file),text=await extractText(file,kind);
+ let ai=null;try{ai=await grokFileSummary(file,kind,text)}catch(e){}
+ return{summary:ai||await heuristicSummary(file,kind,text),indexText:text};
+}
+function bufToB64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
+function b64ToBuf(b64){return Uint8Array.from(atob(b64),c=>c.charCodeAt(0))}
+async function deriveKey(pass,saltB64){
+ const salt=saltB64?b64ToBuf(saltB64):crypto.getRandomValues(new Uint8Array(16));
+ const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+ return{key,saltB64:bufToB64(salt)};
+}
+async function encryptVault(text){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},vaultKey,new TextEncoder().encode(text));
+ return{iv:bufToB64(iv),ct:bufToB64(ct)};
+}
+async function decryptVault(enc){
+ const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToBuf(enc.iv)},vaultKey,b64ToBuf(enc.ct));
+ return new TextDecoder().decode(pt);
+}
+async function unlockVault(){
+ const pass=prompt("Vault passphrase (first time, you're setting it — use the same one every time after; it is never stored anywhere):");
+ if(!pass)return false;
+ if(!data.vaultSalt){const{key,saltB64}=await deriveKey(pass);vaultKey=key;data.vaultSalt=saltB64;data.vaultCheck=await encryptVault("ok");await save();return true}
+ const{key}=await deriveKey(pass,data.vaultSalt);vaultKey=key;
+ try{await decryptVault(data.vaultCheck)}catch(e){vaultKey=null;alert("Wrong passphrase.");return false}
+ return true;
 }
 function matches(x,v){if(v==="All")return true;return x.type===v}
 function drawRail(hit){
@@ -235,7 +326,7 @@ function drawRail(hit){
 }
 function draw(){
  const words=$("q").value.toLowerCase().split(/\s+/).filter(Boolean);
- const hit=data.items.filter(x=>{const h=(x.text+" "+x.who+" "+x.chat+" "+x.type+" "+(x.name||"")+" "+(x.summary||"")).toLowerCase();return words.every(w=>h.includes(w))});
+ const hit=data.items.filter(x=>{const h=(x.type==="Vault"?x.name||"":(x.text||"")+" "+(x.indexText||"").slice(0,500)+" "+x.who+" "+x.chat+" "+x.type+" "+(x.name||"")+" "+(x.summary||"")).toLowerCase();return words.every(w=>h.includes(w))});
  drawRail(hit);
  const shown=hit.filter(x=>matches(x,view)).sort((a,b)=>b.when.localeCompare(a.when));
  $("list").replaceChildren(...shown.slice(0,200).map(x=>{
@@ -243,20 +334,22 @@ function draw(){
   a.append(el("div",x.name||x.text,"name"));
   const src=x.chat==="Added by me"?"Added from app":`From chat · ${x.who}`;
   a.append(el("div",src,"mut"));
-  if(x.blob){
+  if(x.type==="Vault"){
+   const body=el("div",vaultKey?"Decrypting…":"🔒 Locked — click Unlock to view","mut");a.append(body);
+   if(vaultKey)decryptVault(x.enc).then(t=>body.textContent=t).catch(()=>body.textContent="(wrong key for this item)");
+   r.append(btn(vaultKey?"Copy":"Unlock",async e=>{if(!vaultKey){if(!await unlockVault())return;draw();return}copy(await decryptVault(x.enc),e.target)}));
+  }else if(x.blob){
    if(x.summary)a.append(el("div",x.summary,"mut"));
    const dl=document.createElement("a");dl.textContent="Open file";dl.href=URL.createObjectURL(x.blob);dl.download=x.text;dl.target="_blank";a.append(document.createElement("br"),dl);
   }else a.append(el("pre",x.text));
   a.append(r);
-  if(!x.blob)r.append(btn("Copy",e=>copy(x.text,e.target)));
+  if(!x.blob&&x.type!=="Vault")r.append(btn("Copy",e=>copy(x.text,e.target)));
   if(x.url)r.append(btn("Open in chat",()=>inTeams?microsoftTeams.app.openLink(x.url):window.open(x.url,"_blank","noopener")));
   r.append(btn("Remove",()=>{data.items.splice(data.items.indexOf(x),1);save();draw()}));return a}));
  if(!shown.length)$("list").append(el("p",data.items.length?"Nothing matches.":"Nothing saved yet. Press Sync, or add something yourself.","mut"));
 }
 function exportView(){
- const words=$("q").value.toLowerCase().split(/\s+/).filter(Boolean);
- const hit=data.items.filter(x=>{const h=(x.text+" "+x.who+" "+x.chat+" "+x.type+" "+(x.name||"")).toLowerCase();return words.every(w=>h.includes(w))});
- const shown=hit.filter(x=>matches(x,view)).sort((a,b)=>b.when.localeCompare(a.when));
+ const shown=data.items.filter(x=>matches(x,view)&&x.type!=="Vault").sort((a,b)=>b.when.localeCompare(a.when));
  const lines=[`# ChatVault export — ${view} (${shown.length} items)`,""];
  shown.forEach(x=>{
   lines.push(`## ${x.name||x.type}`,"",`_${x.type} · ${x.chat==="Added by me"?"Added from app":"From chat · "+x.who}_`,"");
@@ -266,18 +359,51 @@ function exportView(){
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`chatvault-${view}.md`;a.click();
 }
 $("sync").onclick=sync;$("q").oninput=draw;$("export").onclick=exportView;
+$("theme").onclick=()=>{const dark=document.documentElement.classList.toggle("dark");localStorage.setItem("theme",dark?"dark":"light")};
+if(localStorage.getItem("theme"))document.documentElement.className=localStorage.getItem("theme")==="dark"?"dark":"";
 $("gkey").value=localStorage.getItem("gkey")||"";$("gmodel").value=localStorage.getItem("gmodel")||"grok-4";
 $("gsave").onclick=()=>{localStorage.setItem("gkey",$("gkey").value.trim());localStorage.setItem("gmodel",$("gmodel").value.trim()||"grok-4");$("status").textContent="AI settings saved."};
-$("add").onclick=()=>{
+$("askbtn").onclick=async()=>{
+ const q=$("askq").value.trim();if(!q)return;
+ $("askans").textContent="Thinking…";
+ if(!localStorage.getItem("gkey")){$("askans").textContent="Add a Grok API key under AI settings first.";return}
+ const qwords=new Set(q.toLowerCase().split(/\W+/).filter(w=>w.length>2));
+ const scored=data.items.filter(x=>x.type!=="Vault").map(x=>{
+  const hay=((x.text||"")+" "+(x.indexText||"")+" "+(x.name||"")).toLowerCase();
+  let score=0;qwords.forEach(w=>{if(hay.includes(w))score++});
+  return{x,score};
+ }).filter(s=>s.score>0).sort((a,b)=>b.score-a.score).slice(0,6);
+ if(!scored.length){$("askans").textContent="I don't have anything saved that matches this.";return}
+ const context=scored.map((s,i)=>`[${i+1}] ${s.x.name||s.x.type}\n${(s.x.indexText||s.x.text||"").slice(0,1500)}`).join("\n\n");
+ try{
+  const answer=await grokChat(`Answer the question using ONLY the saved items below. Reference which [number] you used. If the answer isn't in them, say so plainly rather than guessing.\n\nQuestion: ${q}\n\nSaved items:\n${context}`,null,700);
+  $("askans").textContent=(answer||"(no answer)")+"\n\nFrom: "+scored.map((s,i)=>`[${i+1}] ${s.x.name||s.x.type}`).join(", ");
+ }catch(e){$("askans").textContent="Couldn't reach Grok: "+e.message}
+};
+$("vsave").onclick=async()=>{
+ const name=$("vname").value.trim(),secret=$("vsecret").value.trim();
+ if(!name||!secret){$("status").textContent="Enter both a name and the secret.";return}
+ if(!vaultKey&&!await unlockVault())return;
+ const enc=await encryptVault(secret);
+ data.items.push({id:"v"+Date.now(),type:"Vault",name,enc,who:"Me",chat:"Added by me",when:new Date().toISOString()});
+ $("vname").value="";$("vsecret").value="";
+ $("status").textContent="Saved to the secure vault.";
+ save();draw();
+};
+$("vlock").onclick=()=>{vaultKey=null;$("status").textContent="Vault locked.";draw()};
+$("add").onclick=async()=>{
  const t=$("paste").value.trim();if(!t)return;
- const parts=splitPaste(t),when=new Date().toISOString();
- let saved=0,blocked=0;
+ $("status").textContent="Saving…";
+ const when=new Date().toISOString();
+ let parts=null;
+ try{parts=await grokSplit(t)}catch(e){}
+ if(!parts)parts=heuristicParts(t);
+ let saved=0,blocked=0,dupes=0;
  parts.forEach((p,i)=>{
-  const name=titleOf(p),body=stripLeadingComment(p);
-  const ok=add({id:"n"+Date.now()+"_"+i,type:classify(body)||"Note",text:body,name,who:"Me",chat:"Added by me",when});
-  ok?saved++:blocked++;
+  const r=add({id:"n"+Date.now()+"_"+i,type:p.type||"Note",text:p.text,name:p.name,who:"Me",chat:"Added by me",when});
+  if(r>0)saved++;else if(r<0)dupes++;else blocked++;
  });
- $("status").textContent=saved?`Saved ${saved} item${saved>1?"s":""} as separate cards.`+(blocked?` ${blocked} skipped — looked like a password/key.`:""):"Not saved: it looks like it holds a password or key.";
+ $("status").textContent=saved?`Saved ${saved} item${saved>1?"s":""} as separate cards.`+(dupes?` ${dupes} skipped — already saved.`:"")+(blocked?` ${blocked} skipped — looked like a password/key (use the Secure Vault for that).`:""):"Nothing new saved."+(dupes?" Already have this.":"")+(blocked?" Looked like a password/key — use the Secure Vault.":"");
  if(saved)$("paste").value="";
  save();draw();
 };
@@ -287,14 +413,15 @@ $("file").onchange=async()=>{
  const files=[...$("file").files];
  $("status").textContent="Summarizing "+files.length+" file(s)…";
  for(let i=0;i<files.length;i++){
-  const f=files[i],summary=await summarizeFile(f);
-  n+=add({id:"f"+Date.now()+"_"+i,type:"File",text:f.name,name:f.name,summary,blob:f,who:"Me",chat:"Added by me",when});
+  const f=files[i],{summary,indexText}=await summarizeFile(f);
+  const r=add({id:"f"+Date.now()+"_"+i,type:"File",text:f.name,name:f.name,summary,indexText,blob:f,who:"Me",chat:"Added by me",when});
+  if(r>0)n++;
   save();draw();
  }
  $("status").textContent=`Saved ${n} file${n>1?"s":""}.`;
  $("file").value="";
 };
-let armed=false;$("wipe").onclick=async()=>{if(!armed){armed=true;$("wipe").textContent="Click again to delete";setTimeout(()=>{armed=false;$("wipe").textContent="Delete saved data"},3000);return}data={items:[],last:{}};await save();draw()};
+let armed=false;$("wipe").onclick=async()=>{if(!armed){armed=true;$("wipe").textContent="Click again to delete";setTimeout(()=>{armed=false;$("wipe").textContent="Delete saved data"},3000);return}data={items:[],last:{}};vaultKey=null;await save();draw()};
 store("readonly",s=>s.get("data")).then(d=>{if(d)data=d;draw()});
-if(window.microsoftTeams){const a=microsoftTeams.app;a.initialize().then(()=>{inTeams=true;a.getContext().then(c=>document.documentElement.className=c.app.theme);a.registerOnThemeChangeHandler(t=>document.documentElement.className=t)}).catch(()=>{})}
+if(window.microsoftTeams){const a=microsoftTeams.app;a.initialize().then(()=>{inTeams=true;if(!localStorage.getItem("theme")){a.getContext().then(c=>document.documentElement.className=c.app.theme==="dark"||c.app.theme==="contrast"?"dark":"");a.registerOnThemeChangeHandler(t=>{if(!localStorage.getItem("theme"))document.documentElement.className=t==="dark"||t==="contrast"?"dark":""})}}).catch(()=>{})}
 </script></body></html>
