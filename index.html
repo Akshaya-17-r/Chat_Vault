@@ -40,6 +40,22 @@ function classify(t,isCode){
  return null;
 }
 function add(item){if(SECRET.test(item.text))return 0;if(data.items.some(x=>x.id===item.id))return 0;data.items.push(item);return 1}
+function splitPaste(raw){
+ const chunks=[];let lastIndex=0,heading="";
+ const fence=/```[a-zA-Z]*\n([\s\S]*?)```/g;let m;
+ while((m=fence.exec(raw))){
+  const before=raw.slice(lastIndex,m.index);
+  const h=[...before.matchAll(/^#{1,6}\s+(.+)$/gm)].pop();
+  if(h)heading=h[1].trim();
+  const body=m[1].replace(/\r\n/g,"\n").trim();
+  body.split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).forEach(stmt=>{
+   chunks.push(heading?`-- ${heading}\n${stmt}`:stmt);
+  });
+  lastIndex=fence.lastIndex;
+ }
+ if(!chunks.length)raw.split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).forEach(s=>chunks.push(s));
+ return chunks;
+}
 function parse(html){
  const d=new DOMParser().parseFromString(html||"","text/html");
  d.querySelectorAll("br").forEach(e=>e.replaceWith("\n"));
@@ -122,7 +138,18 @@ function draw(){
  if(!shown.length)$("list").append(el("p",data.items.length?"Nothing matches.":"Nothing saved yet. Press Sync, or add something yourself.","mut"));
 }
 $("sync").onclick=sync;$("q").oninput=draw;
-$("add").onclick=()=>{const t=$("paste").value.trim();if(!t)return;const ok=add({id:"n"+Date.now(),type:classify(t,false)||"Note",text:t,who:"Me",chat:"Added by me",when:new Date().toISOString()});$("status").textContent=ok?"Saved.":"Not saved: it looks like it holds a password or key.";if(ok)$("paste").value="";save();draw()};
+$("add").onclick=()=>{
+ const t=$("paste").value.trim();if(!t)return;
+ const parts=splitPaste(t),when=new Date().toISOString();
+ let saved=0,blocked=0;
+ parts.forEach((p,i)=>{
+  const ok=add({id:"n"+Date.now()+"_"+i,type:classify(p,true)||"Note",text:p,who:"Me",chat:"Added by me",when});
+  ok?saved++:blocked++;
+ });
+ $("status").textContent=saved?`Saved ${saved} item${saved>1?"s":""} as separate cards.`+(blocked?` ${blocked} skipped — looked like a password/key.`:""):"Not saved: it looks like it holds a password or key.";
+ if(saved)$("paste").value="";
+ save();draw();
+};
 let armed=false;$("wipe").onclick=async()=>{if(!armed){armed=true;$("wipe").textContent="Click again to delete";setTimeout(()=>{armed=false;$("wipe").textContent="Delete saved data"},3000);return}data={items:[],last:{}};await save();draw()};
 store("readonly",s=>s.get("data")).then(d=>{if(d)data=d;draw()});
 if(window.microsoftTeams){const a=microsoftTeams.app;a.initialize().then(()=>{inTeams=true;a.getContext().then(c=>document.documentElement.className=c.app.theme);a.registerOnThemeChangeHandler(t=>document.documentElement.className=t)}).catch(()=>{})}
