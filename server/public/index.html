@@ -121,6 +121,7 @@ a{color:var(--ac2)}
   <button class="navitem" data-v="vault"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure Vault<span class="count" id="cnt-vault"></span></button>
   <button class="navitem" data-v="tasks"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="9.5" y="4" width="6" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>Tasks<span class="count" id="cnt-tasks"></span></button>
   <button class="navitem" data-v="polls"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Polls<span class="count" id="cnt-polls"></span></button>
+  <button class="navitem" data-v="checklists"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6l2 2 4-4M4 14l2 2 4-4M11 6h9M11 14h9M4 20h16"/></svg>Checklists<span class="count" id="cnt-checklists"></span></button>
   <button class="navitem" data-v="ai"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18 9.3l-4.2 1.7L12 16l-1.8-5-4.2-1.7 4.2-1.7z"/></svg>AI Assistant</button>
   <button class="navitem" data-v="settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
   <div class="side-foot">
@@ -140,6 +141,10 @@ a{color:var(--ac2)}
 
   <section class="section on" id="sec-overview">
    <div class="stats" id="stats"></div>
+   <div class="panel" id="analyticspanel">
+    <h3>By type</h3>
+    <div id="analytics"></div>
+   </div>
    <div class="panel">
     <h3>Add something yourself</h3>
     <textarea id="paste" rows="4" placeholder="Paste a query, code, config, link or notes — paste several at once, they'll be split into separate cards"></textarea>
@@ -176,9 +181,14 @@ a{color:var(--ac2)}
 
   <section class="section" id="sec-tasks">
    <div class="panel">
-    <h3>Add a task</h3>
-    <div class="row"><input id="taskinput" class="in" style="flex:1" placeholder="What needs doing?"><button class="btn p" id="taskadd">Add</button></div>
+    <h3>Add a task or a knowledge request</h3>
+    <div class="row">
+     <input id="taskinput" class="in" style="flex:1" placeholder="What needs doing — or what documentation/knowledge is missing?">
+     <select id="taskkind"><option value="task">Task</option><option value="request">Knowledge request</option></select>
+     <button class="btn p" id="taskadd">Add</button>
+    </div>
    </div>
+   <div class="row" style="margin-bottom:14px" id="taskchips"></div>
    <div class="kanban">
     <div class="kcol"><h4>To do<span class="count" id="cnt-todo"></span></h4><div id="col-todo"></div></div>
     <div class="kcol"><h4>Doing<span class="count" id="cnt-doing"></span></h4><div id="col-doing"></div></div>
@@ -196,6 +206,17 @@ a{color:var(--ac2)}
    <div id="list-polls"></div>
   </section>
 
+  <section class="section" id="sec-checklists">
+   <div class="panel">
+    <h3>New checklist</h3>
+    <p class="mut" style="margin-top:-6px">A reusable, shared checklist — deployment steps, a review process, an onboarding list.</p>
+    <div class="in" style="margin-bottom:8px"><input id="clname" style="width:100%;border:none;background:none" placeholder="Checklist title (e.g. Deployment checklist)"></div>
+    <textarea id="clitems" rows="4" placeholder="One item per line"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn p" id="clcreate">Create checklist</button></div>
+   </div>
+   <div id="list-checklists"></div>
+  </section>
+
   <section class="section" id="sec-ai">
    <div class="panel">
     <h3>Ask ChatVault</h3>
@@ -205,10 +226,17 @@ a{color:var(--ac2)}
    </div>
    <div class="panel">
     <h3>Summarize a conversation</h3>
-    <p class="mut" style="margin-top:-6px">Paste a long Teams chat or meeting transcript — get a short summary and the action items pulled out.</p>
+    <p class="mut" style="margin-top:-6px">Paste a long Teams chat or meeting transcript — get the technical topics, decisions, code/config mentioned, and action items pulled out.</p>
     <textarea id="sumtext" rows="6" placeholder="Paste the conversation or transcript here"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn p" id="sumbtn">Summarize</button></div>
     <div class="ansbox" id="sumans"></div>
+   </div>
+   <div class="panel">
+    <h3>Generate a quiz</h3>
+    <p class="mut" style="margin-top:-6px">Paste a document or notes — get a short quiz to test or train on it.</p>
+    <textarea id="quiztext" rows="5" placeholder="Paste the material to quiz on"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn p" id="quizbtn">Generate quiz</button></div>
+    <div id="quizout"></div>
    </div>
   </section>
 
@@ -468,6 +496,20 @@ function drawAll(){
  $("list-links").replaceChildren(...renderList(hit.filter(x=>x.type==="Link")));
  $("list-vault").replaceChildren(...renderList(hit.filter(x=>x.type==="Vault")));
  drawCodeChips(hit);
+ drawAnalytics(all);
+}
+function drawAnalytics(all){
+ const box=$("analytics");if(!box)return;
+ if(!all.length){box.replaceChildren(el("div","Nothing saved yet — the breakdown will show up here.","empty"));return}
+ const counts={};
+ all.forEach(x=>{counts[x.type]=(counts[x.type]||0)+1});
+ const max=Math.max(...Object.values(counts));
+ box.replaceChildren(...Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).map(type=>{
+  const pct=max?Math.round(counts[type]/max*100):0;
+  const wrap=el("div",null,"pbar-wrap");
+  wrap.innerHTML=`<div class="pbar-label"><span>${type}</span><span>${counts[type]}</span></div><div class="pbar-track"><div class="pbar-fill" style="width:${pct}%"></div></div>`;
+  return wrap;
+ }));
 }
 function statCard(n,l){const d=el("div",null,"stat");d.append(el("div",n,"n"),el("div",l,"l"));return d}
 function renderList(items){
@@ -487,7 +529,7 @@ function drawCodeChips(hit){
 $("q").oninput=drawAll;
 
 /* ---------------- nav ---------------- */
-const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Encrypted on this device, never transmitted"],tasks:["Tasks","A shared board — everyone who logs in sees the same tasks"],polls:["Polls","Ask your team a quick question and see the results live"],ai:["AI Assistant","Ask questions answered only from what you've saved"],settings:["Settings",""]};
+const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Encrypted on this device, never transmitted"],tasks:["Tasks","A shared board — everyone who logs in sees the same tasks and requests"],polls:["Polls","Ask your team a quick question and see the results live"],checklists:["Checklists","Reusable, shared checklists — everyone sees the same ones"],ai:["AI Assistant","Ask questions, summarize, or generate a quiz — all answered only from what you've saved or pasted"],settings:["Settings",""]};
 document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".navitem[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
@@ -495,6 +537,7 @@ document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  $("viewtitle").textContent=TITLES[b.dataset.v][0];$("viewsub").textContent=TITLES[b.dataset.v][1];
  if(b.dataset.v==="tasks")loadTasks();
  if(b.dataset.v==="polls")loadPolls();
+ if(b.dataset.v==="checklists")loadChecklists();
 });
 
 /* ---------------- actions ---------------- */
@@ -555,12 +598,25 @@ $("exportbtn").onclick=()=>{
 };
 let armed=false;$("wipe").onclick=async()=>{if(!armed){armed=true;$("wipe").textContent="Click again to confirm";setTimeout(()=>{armed=false;$("wipe").textContent="Delete all saved data"},3000);return}data={items:[]};vaultKey=null;await save();drawAll();toast("All saved data deleted.")};
 
-/* ---------------- tasks (shared kanban) ---------------- */
+/* ---------------- tasks (shared kanban + knowledge requests) ---------------- */
+let taskFilter="All";
+let lastTasks=[];
 async function loadTasks(){
  let j={tasks:[]};try{j=await api("/api/tasks")}catch(e){toast(e.message);return}
+ lastTasks=j.tasks||[];
+ $("cnt-tasks").textContent=lastTasks.length;
+ drawTaskChips();
+}
+function drawTaskChips(){
+ const wrap=$("taskchips");wrap.replaceChildren();
+ ["All","Tasks","Requests"].forEach(t=>{
+  const c=el("button",t,"chip"+(t===taskFilter?" on":""));c.type="button";
+  c.onclick=()=>{taskFilter=t;drawTaskChips()};
+  wrap.append(c);
+ });
+ const visible=lastTasks.filter(t=>taskFilter==="All"||(taskFilter==="Tasks"&&t.kind!=="request")||(taskFilter==="Requests"&&t.kind==="request"));
  const cols={todo:[],doing:[],done:[]};
- (j.tasks||[]).forEach(t=>(cols[t.status]||cols.todo).push(t));
- $("cnt-tasks").textContent=j.tasks.length;
+ visible.forEach(t=>(cols[t.status]||cols.todo).push(t));
  ["todo","doing","done"].forEach(st=>{
   $("cnt-"+st).textContent=cols[st].length;
   $("col-"+st).replaceChildren(...(cols[st].length?cols[st].map(t=>taskCard(t)):[el("div","Nothing here.","empty")]));
@@ -568,6 +624,9 @@ async function loadTasks(){
 }
 function taskCard(t){
  const c=el("div",null,"tcard");
+ const top=el("div",null,"row");
+ if(t.kind==="request")top.innerHTML=`<span class="badge">Request</span>`;
+ c.append(top);
  c.append(el("div",t.title));
  const row=el("div",null,"row");
  const sel=document.createElement("select");
@@ -580,7 +639,8 @@ function taskCard(t){
 }
 $("taskadd").onclick=async()=>{
  const title=$("taskinput").value.trim();if(!title)return;
- try{await api("/api/tasks",{method:"POST",body:JSON.stringify({title})});$("taskinput").value="";loadTasks()}catch(e){toast(e.message)}
+ const kind=$("taskkind").value;
+ try{await api("/api/tasks",{method:"POST",body:JSON.stringify({title,kind})});$("taskinput").value="";loadTasks()}catch(e){toast(e.message)}
 };
 $("taskinput").onkeydown=e=>{if(e.key==="Enter")$("taskadd").click()};
 
@@ -639,9 +699,75 @@ $("sumbtn").onclick=async()=>{
  const health=await api("/api/health").catch(()=>({grokConfigured:false}));
  if(!health.grokConfigured){$("sumans").textContent="No Grok key is set on the server yet — add GROK_API_KEY to the server's .env and restart.";return}
  try{
-  const out=await grok([{role:"user",content:"Summarize this Teams conversation or meeting transcript in a short paragraph, then list clear action items as a bullet list (who owns each, if mentioned). If there are no action items, say so.\n\n"+t.slice(0,8000)}],700);
+  const out=await grok([{role:"user",content:"Summarize this Teams conversation or meeting transcript. Give: 1) a short paragraph summary, 2) technical topics / configs / code mentioned (if any), 3) decisions made (if any), 4) errors and their solutions (if any), 5) clear action items as a bullet list (who owns each, if mentioned). Skip any section that doesn't apply — don't pad it.\n\n"+t.slice(0,8000)}],900);
   $("sumans").textContent=out||"(no summary)";
  }catch(e){$("sumans").textContent="Couldn't reach Grok: "+e.message}
+};
+
+/* ---------------- quiz generator ---------------- */
+$("quizbtn").onclick=async()=>{
+ const t=$("quiztext").value.trim();if(!t)return;
+ $("quizout").replaceChildren(el("div","Generating quiz…","mut"));
+ const health=await api("/api/health").catch(()=>({grokConfigured:false}));
+ if(!health.grokConfigured){$("quizout").replaceChildren(el("div","No Grok key is set on the server yet — add GROK_API_KEY to the server's .env and restart.","mut"));return}
+ try{
+  const prompt=`Write a short quiz (4-6 questions) testing understanding of the material below. Return ONLY a JSON array, no commentary, no markdown fence, each element shaped exactly {"q":"question text","options":["a","b","c","d"],"correct":0}, where "correct" is the index of the right option.\n\nMaterial:\n`+t.slice(0,6000);
+  const out=await grok([{role:"user",content:prompt}],1200);
+  const m=out&&out.match(/\[[\s\S]*\]/);
+  const qs=m?JSON.parse(m[0]):null;
+  if(!Array.isArray(qs)||!qs.length){$("quizout").replaceChildren(el("div","Couldn't generate a quiz from that.","mut"));return}
+  $("quizout").replaceChildren(...qs.map(quizCard));
+ }catch(e){$("quizout").replaceChildren(el("div","Couldn't generate a quiz: "+e.message,"mut"))}
+};
+function quizCard(q){
+ const c=el("div",null,"card");
+ c.append(el("div",q.q,"name"));
+ const ansbox=el("div",null,"mut");ansbox.style.marginTop="6px";ansbox.style.fontSize="13px";
+ (q.options||[]).forEach((opt,i)=>{
+  const b=document.createElement("button");b.type="button";b.className="polloption-btn";b.textContent=opt;
+  b.onclick=()=>{ansbox.textContent=i===q.correct?"✓ Correct":"✗ Not quite — correct answer: "+(q.options[q.correct]||"");};
+  c.append(b);
+ });
+ c.append(ansbox);
+ return c;
+}
+
+/* ---------------- checklists (shared) ---------------- */
+async function loadChecklists(){
+ let j={checklists:[]};try{j=await api("/api/checklists")}catch(e){toast(e.message);return}
+ $("cnt-checklists").textContent=j.checklists.length;
+ $("list-checklists").replaceChildren(...(j.checklists.length?j.checklists.map(checklistCard):[el("div","No checklists yet — create one above.","empty")]));
+}
+function checklistCard(c){
+ const card=el("div",null,"card");
+ card.append(el("div",c.title,"name"));
+ const done=c.items.filter(i=>i.done).length;
+ card.append(el("div",`${done} / ${c.items.length} done`,"meta"));
+ c.items.forEach(item=>{
+  const row=el("label",null,"row");row.style.margin="4px 0";row.style.cursor="pointer";
+  const cb=document.createElement("input");cb.type="checkbox";cb.checked=item.done;
+  cb.onchange=async()=>{try{await api("/api/checklists/"+c.id+"/items/"+item.id,{method:"PATCH",body:JSON.stringify({done:cb.checked})});loadChecklists()}catch(e){toast(e.message)}};
+  row.append(cb,el("span",item.text));
+  card.append(row);
+ });
+ const addrow=el("div",null,"row");addrow.style.marginTop="8px";
+ const inp=document.createElement("input");inp.className="in";inp.style.flex="1";inp.placeholder="Add an item";
+ const addbtn=btn("Add item",async()=>{
+  const text=inp.value.trim();if(!text)return;
+  try{await api("/api/checklists/"+c.id+"/items",{method:"POST",body:JSON.stringify({text})});loadChecklists()}catch(e){toast(e.message)}
+ });
+ addrow.append(inp,addbtn);
+ card.append(addrow);
+ const actions=el("div",null,"row");actions.style.marginTop="8px";
+ actions.append(btn("Delete checklist",async()=>{try{await api("/api/checklists/"+c.id,{method:"DELETE"});loadChecklists()}catch(e){toast(e.message)}},"d"));
+ card.append(actions);
+ return card;
+}
+$("clcreate").onclick=async()=>{
+ const title=$("clname").value.trim();
+ const items=$("clitems").value.split("\n").map(s=>s.trim()).filter(Boolean);
+ if(!title){toast("Give the checklist a title.");return}
+ try{await api("/api/checklists",{method:"POST",body:JSON.stringify({title,items})});$("clname").value="";$("clitems").value="";loadChecklists()}catch(e){toast(e.message)}
 };
 
 /* ---------------- boot ---------------- */

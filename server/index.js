@@ -44,6 +44,7 @@ function uid() {
 }
 let tasks = loadData("tasks", []);
 let polls = loadData("polls", []);
+let checklists = loadData("checklists", []);
 
 const app = express();
 app.use(cors());
@@ -102,9 +103,15 @@ app.get("/api/tasks", requireAuth, (req, res) => {
   res.json({ tasks });
 });
 app.post("/api/tasks", requireAuth, (req, res) => {
-  const { title } = req.body || {};
+  const { title, kind } = req.body || {};
   if (!title || !title.trim()) return res.status(400).json({ error: "Task needs a title." });
-  const task = { id: uid(), title: title.trim(), status: "todo", createdAt: Date.now() };
+  const task = {
+    id: uid(),
+    title: title.trim(),
+    status: "todo",
+    kind: kind === "request" ? "request" : "task",
+    createdAt: Date.now(),
+  };
   tasks.unshift(task);
   saveData("tasks", tasks);
   res.json({ task });
@@ -169,6 +176,49 @@ app.post("/api/polls/:id/close", requireAuth, (req, res) => {
 app.delete("/api/polls/:id", requireAuth, (req, res) => {
   polls = polls.filter((p) => p.id !== req.params.id);
   saveData("polls", polls);
+  res.json({ ok: true });
+});
+
+// --- Checklists (shared reusable checklists, e.g. deployment checklist) ---
+app.get("/api/checklists", requireAuth, (req, res) => {
+  res.json({ checklists });
+});
+app.post("/api/checklists", requireAuth, (req, res) => {
+  const { title, items } = req.body || {};
+  if (!title || !title.trim()) return res.status(400).json({ error: "Checklist needs a title." });
+  const its = Array.isArray(items) ? items.map((t) => String(t).trim()).filter(Boolean) : [];
+  const checklist = {
+    id: uid(),
+    title: title.trim(),
+    items: its.map((text) => ({ id: uid(), text, done: false })),
+    createdAt: Date.now(),
+  };
+  checklists.unshift(checklist);
+  saveData("checklists", checklists);
+  res.json({ checklist });
+});
+app.post("/api/checklists/:id/items", requireAuth, (req, res) => {
+  const c = checklists.find((x) => x.id === req.params.id);
+  if (!c) return res.status(404).json({ error: "No such checklist." });
+  const { text } = req.body || {};
+  if (!text || !text.trim()) return res.status(400).json({ error: "Item needs text." });
+  c.items.push({ id: uid(), text: text.trim(), done: false });
+  saveData("checklists", checklists);
+  res.json({ checklist: c });
+});
+app.patch("/api/checklists/:id/items/:itemId", requireAuth, (req, res) => {
+  const c = checklists.find((x) => x.id === req.params.id);
+  if (!c) return res.status(404).json({ error: "No such checklist." });
+  const item = c.items.find((i) => i.id === req.params.itemId);
+  if (!item) return res.status(404).json({ error: "No such item." });
+  const { done } = req.body || {};
+  if (typeof done === "boolean") item.done = done;
+  saveData("checklists", checklists);
+  res.json({ checklist: c });
+});
+app.delete("/api/checklists/:id", requireAuth, (req, res) => {
+  checklists = checklists.filter((x) => x.id !== req.params.id);
+  saveData("checklists", checklists);
   res.json({ ok: true });
 });
 
