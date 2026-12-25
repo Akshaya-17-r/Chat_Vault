@@ -19,25 +19,24 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;m
 <h1>ChatVault</h1>
 <div class="row"><button id="sync" class="p">Sync my chats</button><select id="days" aria-label="How far back"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="365">Last year</option></select><button id="wipe">Delete saved data</button></div>
 <div id="status" class="mut" role="status" style="margin-bottom:8px"></div>
-<details class="row"><summary>Add something yourself</summary><textarea id="paste" rows="4" placeholder="Paste a query, command, syntax or steps"></textarea><button id="add">Save</button></details>
+<details class="row"><summary>Add something yourself</summary><textarea id="paste" rows="4" placeholder="Paste a query, code, link or notes"></textarea><div class="row"><button id="add">Save</button><button id="pickfile" type="button">Upload file</button><input id="file" type="file" multiple style="display:none"></div></details>
 <div class="row"><input id="q" type="search" placeholder="Search by word, person or chat" aria-label="Search"></div>
 <div id="tabs" class="row"></div><div id="list"></div>
 <div class="mut">Saved only on this device.</div>
 </main><script>
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search),CID=params.get("c"),TID=params.get("t");
-const TYPES=["All","Pinned","Query","Code","Command","Workflow","Link","File","Important","Note"];
+const TYPES=["All","Pinned","Personal","Query","Code","Link","File","Important","Note"];
 let data={items:[],last:{}},tab="All",pca,inTeams=false;
 const idb=new Promise((ok,no)=>{const r=indexedDB.open("chatvault",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=no});
 async function store(mode,fn){const db=await idb;return new Promise((ok,no)=>{const t=db.transaction("kv",mode),r=fn(t.objectStore("kv"));t.oncomplete=()=>ok(r.result);t.onerror=no})}
 const save=()=>store("readwrite",s=>s.put(data,"data"));
 const SECRET=/(password|passwd|pwd|secret|api[_ -]?key|access[_ -]?token|otp)\b\s*(is\s+|[:=]\s*)\S+|\bbearer\s+[\w.-]{20,}/i;
 function classify(t,isCode){
+ if(/^\s*https?:\/\/\S+\s*$/.test(t))return"Link";
  if(/\b(select\s[\s\S]+?\sfrom|insert\s+into|update\s+\S+\s+set|delete\s+from|create\s+(table|view|procedure)|alter\s+table)\b/i.test(t))return"Query";
- if(/^\s*(\$ )?(git|npm|npx|pip|docker|kubectl|curl|ssh|sudo|az|systemctl)\s+\S+/m.test(t))return"Command";
- if(isCode||/(=>|function\s*\w*\(|\b(const|let|var)\s+\w+\s*=|<\/\w+>|\{\s*"\w+"\s*:|\bsyntax\b)/.test(t))return"Code";
- if(/\b(workflow|bpmn|process flow|steps to|step 1)\b/i.test(t)||(t.match(/^\s*\d+[.)]\s/gm)||[]).length>=3)return"Workflow";
- if(/\b(important|remember|please note|note:|deadline|do not forget)\b/i.test(t))return"Important";
+ if(/\b(important|remember|please note|note:|deadline|do not forget|assigned to you|action required|needs your action|please action|kindly action|you need to|due (by|date)|to be completed by|task\s*:)\b/i.test(t))return"Important";
+ if(isCode||/^\s*(\$ )?(git|npm|npx|pip|docker|kubectl|curl|ssh|sudo|az|systemctl)\s+\S+/m.test(t)||/(=>|function\s*\w*\(|\b(const|let|var)\s+\w+\s*=|<\/[\w:-]+>|\{\s*"\w+"\s*:|\bsyntax\b)/.test(t))return"Code";
  return null;
 }
 function add(item){if(SECRET.test(item.text))return 0;if(data.items.some(x=>x.id===item.id))return 0;data.items.push(item);return 1}
@@ -68,15 +67,18 @@ function splitBody(body){
  return out.filter(Boolean);
 }
 function splitPaste(raw){
- const chunks=[];let lastIndex=0,heading="";
+ const chunks=[];let lastIndex=0,heading="";const seen={};
  const fence=/```[a-zA-Z]*\n([\s\S]*?)```/g;let m;
  while((m=fence.exec(raw))){
   const before=raw.slice(lastIndex,m.index);
   const h=[...before.matchAll(/^#{1,6}\s+(.+)$/gm)].pop();
-  if(h)heading=h[1].trim();
+  if(h){heading=h[1].trim();seen[heading]=0}
   const body=m[1].replace(/\r\n/g,"\n").trim();
   splitBody(body).forEach(stmt=>{
-   chunks.push(heading?`-- ${heading}\n${stmt}`:stmt);
+   if(!heading){chunks.push(stmt);return}
+   seen[heading]=(seen[heading]||0)+1;
+   const label=seen[heading]>1?`${heading} (${seen[heading]})`:heading;
+   chunks.push(`-- ${label}\n${stmt}`);
   });
   lastIndex=fence.lastIndex;
  }
@@ -153,14 +155,19 @@ function copy(t,b){const a=document.createElement("textarea");a.value=t;document
 function draw(){
  const words=$("q").value.toLowerCase().split(/\s+/).filter(Boolean);
  const hit=data.items.filter(x=>{const h=(x.text+" "+x.who+" "+x.chat+" "+x.type+" "+(x.name||"")).toLowerCase();return words.every(w=>h.includes(w))});
- const inTab=(x,t)=>t==="All"||(t==="Pinned"?x.pin:x.type===t);
+ const inTab=(x,t)=>t==="All"||(t==="Pinned"?x.pin:t==="Personal"?x.personal:x.type===t);
  $("tabs").replaceChildren(...TYPES.map(t=>{const b=btn(`${t} ${hit.filter(x=>inTab(x,t)).length}`,()=>{tab=t;draw()});if(t===tab)b.className="on";return b}));
  const shown=hit.filter(x=>inTab(x,tab)).sort((a,b)=>b.when.localeCompare(a.when));
  $("list").replaceChildren(...shown.slice(0,200).map(x=>{
   const a=document.createElement("article"),r=el("div","","row");
   if(x.name)a.append(el("div",x.name,"name"));
-  a.append(el("div",`${x.type} · ${x.who} · ${x.chat} · ${new Date(x.when).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}`,"mut"),el("pre",x.text),r);
-  r.append(btn("Copy",e=>copy(x.text,e.target)),btn(x.pin?"Unpin":"Pin",()=>{x.pin=!x.pin;save();draw()}));
+  const src=x.chat==="Added by me"?"Added from app":`From chat · ${x.who}`;
+  a.append(el("div",src+(x.personal?" · Personal":""),"mut"));
+  if(x.blob){const dl=document.createElement("a");dl.textContent=x.text;dl.href=URL.createObjectURL(x.blob);dl.download=x.text;dl.target="_blank";a.append(dl)}
+  else a.append(el("pre",x.text));
+  a.append(r);
+  if(!x.blob)r.append(btn("Copy",e=>copy(x.text,e.target)));
+  r.append(btn(x.pin?"Unpin":"Pin",()=>{x.pin=!x.pin;save();draw()}),btn(x.personal?"Unmark personal":"Make personal",()=>{x.personal=!x.personal;save();draw()}));
   if(x.url)r.append(btn("Open in chat",()=>inTeams?microsoftTeams.app.openLink(x.url):window.open(x.url,"_blank","noopener")));
   r.append(btn("Remove",()=>{x.pin=false;data.items.splice(data.items.indexOf(x),1);save();draw()}));return a}));
  if(!shown.length)$("list").append(el("p",data.items.length?"Nothing matches.":"Nothing saved yet. Press Sync, or add something yourself.","mut"));
@@ -172,12 +179,21 @@ $("add").onclick=()=>{
  let saved=0,blocked=0;
  parts.forEach((p,i)=>{
   const name=titleOf(p),body=stripLeadingComment(p);
-  const ok=add({id:"n"+Date.now()+"_"+i,type:classify(body,true)||"Note",text:body,name,who:"Me",chat:"Added by me",when});
+  const ok=add({id:"n"+Date.now()+"_"+i,type:classify(body,false)||"Note",text:body,name,who:"Me",chat:"Added by me",when});
   ok?saved++:blocked++;
  });
  $("status").textContent=saved?`Saved ${saved} item${saved>1?"s":""} as separate cards.`+(blocked?` ${blocked} skipped — looked like a password/key.`:""):"Not saved: it looks like it holds a password or key.";
  if(saved)$("paste").value="";
  save();draw();
+};
+$("pickfile").onclick=()=>$("file").click();
+$("file").onchange=()=>{
+ const when=new Date().toISOString();let n=0;
+ [...$("file").files].forEach((f,i)=>{
+  n+=add({id:"f"+Date.now()+"_"+i,type:"File",text:f.name,blob:f,who:"Me",chat:"Added by me",when});
+ });
+ $("status").textContent=`Saved ${n} file${n>1?"s":""}.`;
+ $("file").value="";save();draw();
 };
 let armed=false;$("wipe").onclick=async()=>{if(!armed){armed=true;$("wipe").textContent="Click again to delete";setTimeout(()=>{armed=false;$("wipe").textContent="Delete saved data"},3000);return}data={items:[],last:{}};await save();draw()};
 store("readonly",s=>s.get("data")).then(d=>{if(d)data=d;draw()});
