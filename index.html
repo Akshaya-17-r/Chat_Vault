@@ -14,6 +14,7 @@ button{cursor:pointer}.p,.on{background:var(--ac);border-color:var(--ac);color:#
 article{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;margin:6px 0;font:13px Consolas,monospace}
 .mut{color:var(--mut);font-size:12px}
+.name{font-weight:600;margin:0 0 2px}
 </style></head><body><main>
 <h1>ChatVault</h1>
 <div class="row"><button id="sync" class="p">Sync my chats</button><select id="days" aria-label="How far back"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="365">Last year</option></select><button id="wipe">Delete saved data</button></div>
@@ -40,6 +41,16 @@ function classify(t,isCode){
  return null;
 }
 function add(item){if(SECRET.test(item.text))return 0;if(data.items.some(x=>x.id===item.id))return 0;data.items.push(item);return 1}
+function titleOf(t){
+ const first=(t.trim().split("\n")[0]||"").trim();
+ const m=first.match(/^(?:--+|\/\/+|#+)\s*(.+)$/);
+ if(m)return m[1].trim().replace(/[:\-]\s*$/,"").slice(0,80);
+ return first.replace(/[;{]\s*$/,"").trim().slice(0,60);
+}
+function stripLeadingComment(t){
+ const body=t.replace(/^(?:\s*(?:--|\/\/|#)[^\n]*\n)+/,"").trim();
+ return body||t.trim();
+}
 function splitBody(body){
  const blanks=body.split(/\n{2,}/).map(s=>s.trim()).filter(Boolean);
  if(blanks.length>1)return blanks;
@@ -122,7 +133,7 @@ async function sync(){
      }
      const base={chat:name,who:m.from&&m.from.user?m.from.user.displayName:"Unknown",when:m.createdDateTime,url:`https://teams.microsoft.com/l/message/${encodeURIComponent(c.id)}/${m.id}?context=${encodeURIComponent('{"contextType":"chat"}')}`};
      const key=c.id+m.id;
-     code.forEach((t,i)=>found+=add({...base,id:key+"c"+i,type:classify(t,true),text:t}));
+     code.forEach((t,i)=>found+=add({...base,id:key+"c"+i,type:classify(t,true),name:titleOf(t),text:stripLeadingComment(t)}));
      const type=classify(text,false)||(m.importance!=="normal"&&m.importance?"Important":null);
      if(type&&text)found+=add({...base,id:key+"t",type,text});
      links.forEach((l,i)=>found+=add({...base,id:key+"l"+i,type:"Link",text:l}));
@@ -141,12 +152,13 @@ function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text
 function copy(t,b){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();b.textContent=document.execCommand("copy")?"Copied":"Copy failed";a.remove()}
 function draw(){
  const words=$("q").value.toLowerCase().split(/\s+/).filter(Boolean);
- const hit=data.items.filter(x=>{const h=(x.text+" "+x.who+" "+x.chat+" "+x.type).toLowerCase();return words.every(w=>h.includes(w))});
+ const hit=data.items.filter(x=>{const h=(x.text+" "+x.who+" "+x.chat+" "+x.type+" "+(x.name||"")).toLowerCase();return words.every(w=>h.includes(w))});
  const inTab=(x,t)=>t==="All"||(t==="Pinned"?x.pin:x.type===t);
  $("tabs").replaceChildren(...TYPES.map(t=>{const b=btn(`${t} ${hit.filter(x=>inTab(x,t)).length}`,()=>{tab=t;draw()});if(t===tab)b.className="on";return b}));
  const shown=hit.filter(x=>inTab(x,tab)).sort((a,b)=>b.when.localeCompare(a.when));
  $("list").replaceChildren(...shown.slice(0,200).map(x=>{
   const a=document.createElement("article"),r=el("div","","row");
+  if(x.name)a.append(el("div",x.name,"name"));
   a.append(el("div",`${x.type} · ${x.who} · ${x.chat} · ${new Date(x.when).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}`,"mut"),el("pre",x.text),r);
   r.append(btn("Copy",e=>copy(x.text,e.target)),btn(x.pin?"Unpin":"Pin",()=>{x.pin=!x.pin;save();draw()}));
   if(x.url)r.append(btn("Open in chat",()=>inTeams?microsoftTeams.app.openLink(x.url):window.open(x.url,"_blank","noopener")));
@@ -159,7 +171,8 @@ $("add").onclick=()=>{
  const parts=splitPaste(t),when=new Date().toISOString();
  let saved=0,blocked=0;
  parts.forEach((p,i)=>{
-  const ok=add({id:"n"+Date.now()+"_"+i,type:classify(p,true)||"Note",text:p,who:"Me",chat:"Added by me",when});
+  const name=titleOf(p),body=stripLeadingComment(p);
+  const ok=add({id:"n"+Date.now()+"_"+i,type:classify(body,true)||"Note",text:body,name,who:"Me",chat:"Added by me",when});
   ok?saved++:blocked++;
  });
  $("status").textContent=saved?`Saved ${saved} item${saved>1?"s":""} as separate cards.`+(blocked?` ${blocked} skipped — looked like a password/key.`:""):"Not saved: it looks like it holds a password or key.";
