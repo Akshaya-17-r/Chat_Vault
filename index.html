@@ -4,34 +4,54 @@
 <script src="https://res.cdn.office.net/teams-js/2.31.1/js/MicrosoftTeams.min.js"></script>
 <script src="msal-browser.min.js"></script>
 <style>
-:root{--bg:#f5f5f8;--card:#fff;--fg:#1f1f28;--mut:#666;--line:#ddd;--ac:#4f52b2}
-.dark,.contrast{--bg:#1f1f1f;--card:#2b2b2b;--fg:#f3f3f3;--mut:#aaa;--line:#444;--ac:#7f85f5}
-*{box-sizing:border-box}body{margin:0;padding:12px;font:14px "Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
-main{max-width:900px;margin:auto}h1{font-size:21px;margin:0 0 8px}
+:root{--bg:#f5f5f8;--card:#fff;--fg:#1f1f28;--mut:#666;--line:#ddd;--ac:#4f52b2;--bad:#b3261e}
+.dark,.contrast{--bg:#1f1f1f;--card:#2b2b2b;--fg:#f3f3f3;--mut:#aaa;--line:#444;--ac:#7f85f5;--bad:#ff8a80}
+*{box-sizing:border-box}body{margin:0;font:14px "Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card)}
+header h1{font-size:18px;margin:0;margin-right:auto}
 input,textarea,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px}
 button{cursor:pointer}.p,.on{background:var(--ac);border-color:var(--ac);color:#fff}
-.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}#q,textarea{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.shell{display:flex;align-items:flex-start;min-height:calc(100vh - 50px)}
+nav.rail{width:220px;flex:0 0 220px;padding:10px;border-right:1px solid var(--line);position:sticky;top:0}
+nav.rail h2{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:14px 0 4px}
+nav.rail button{display:flex;justify-content:space-between;width:100%;text-align:left;border:none;background:none;padding:7px 8px;border-radius:6px;margin:1px 0}
+nav.rail button.on{background:var(--ac);color:#fff}
+nav.rail button:hover:not(.on){background:var(--bg)}
+section.content{flex:1;min-width:0;padding:14px}
+#q{width:100%}
 article{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;margin:6px 0;font:13px Consolas,monospace}
+article.overdue{border-color:var(--bad)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;margin:6px 0;font:13px Consolas,monospace}
 .mut{color:var(--mut);font-size:12px}
 .name{font-weight:600;margin:0 0 2px}
-</style></head><body><main>
-<h1>ChatVault</h1>
-<div class="row"><button id="sync" class="p">Sync my chats</button><select id="days" aria-label="How far back"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="365">Last year</option></select><button id="wipe">Delete saved data</button></div>
+.badge{display:inline-block;font-size:11px;border-radius:10px;padding:1px 8px;margin-left:6px;background:var(--bg);color:var(--mut)}
+.badge.due{color:var(--bad);border:1px solid var(--bad)}
+table{border-collapse:collapse;font-size:12px;margin:6px 0;max-width:100%;overflow:auto;display:block}
+td,th{border:1px solid var(--line);padding:3px 6px}
+@media(max-width:760px){.shell{flex-direction:column}nav.rail{width:100%;flex:none;position:static;border-right:none;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px}nav.rail h2{display:none}nav.rail button{width:auto}}
+</style></head><body>
+<header><h1>ChatVault</h1>
+<button id="sync" class="p">Sync my chats</button>
+<select id="days" aria-label="How far back"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="365">Last year</option></select>
+<button id="wipe">Delete saved data</button></header>
+<div class="shell">
+<nav class="rail" id="rail"></nav>
+<section class="content">
 <div id="status" class="mut" role="status" style="margin-bottom:8px"></div>
-<details class="row"><summary>Add something yourself</summary><textarea id="paste" rows="4" placeholder="Paste a query, code, link or notes"></textarea><div class="row"><button id="add">Save</button><button id="pickfile" type="button">Upload file</button><input id="file" type="file" multiple style="display:none"></div></details>
-<details class="row"><summary>AI settings (for summarizing videos)</summary>
-<div class="row"><input id="akey" type="password" placeholder="Your Anthropic API key (console.anthropic.com)" style="min-width:320px"><input id="amodel" placeholder="Model" value="claude-sonnet-4-5"><button id="asave" type="button">Save</button></div>
-<div class="mut">Stored only in this browser. Used to call Anthropic's API directly from this page — nothing goes through a server.</div>
+<details><summary>Add something yourself</summary>
+<div class="row" style="margin:8px 0"><textarea id="paste" rows="4" placeholder="Paste a query, code, link or notes" style="width:100%"></textarea></div>
+<div class="row"><button id="add">Save</button><button id="pickfile" type="button">Upload file</button><input id="file" type="file" multiple style="display:none"><input id="projfor" placeholder="Project (optional)" style="max-width:180px"></div>
 </details>
-<div class="row"><input id="q" type="search" placeholder="Search by word, person or chat" aria-label="Search"></div>
-<div id="tabs" class="row"></div><div id="list"></div>
-<div class="mut">Saved only on this device.</div>
-</main><script>
+<div class="row" style="margin:10px 0"><input id="q" type="search" placeholder="Search by word, person or chat" aria-label="Search" style="flex:1;min-width:200px"><button id="export" type="button">Export this view</button></div>
+<div id="list"></div>
+</section>
+</div>
+<script>
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search),CID=params.get("c"),TID=params.get("t");
-const TYPES=["All","Pinned","Personal","Query","Code","Link","File","Important","Note"];
-let data={items:[],last:{}},tab="All",pca,inTeams=false;
+const TYPEVIEWS=["Query","Code","Link","File","Important","Note"];
+let data={items:[],last:{}},view="All",pca,inTeams=false;
 const idb=new Promise((ok,no)=>{const r=indexedDB.open("chatvault",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=no});
 async function store(mode,fn){const db=await idb;return new Promise((ok,no)=>{const t=db.transaction("kv",mode),r=fn(t.objectStore("kv"));t.oncomplete=()=>ok(r.result);t.onerror=no})}
 const save=()=>store("readwrite",s=>s.put(data,"data"));
@@ -57,8 +77,6 @@ function stripLeadingComment(t){
 function splitBody(body){
  const blanks=body.split(/\n{2,}/).map(s=>s.trim()).filter(Boolean);
  if(blanks.length>1)return blanks;
- // No blank-line separators (common when pasting from rendered chat text):
- // start a new chunk at each comment line that follows an already-terminated statement.
  const lines=body.split("\n");
  const out=[];let cur=[],terminated=false;
  for(const line of lines){
@@ -153,132 +171,116 @@ async function sync(){
  }catch(e){$("status").textContent=/consent|AADSTS65001|AADSTS90094|AADSTS90095/i.test(e.message)?"Your IT admin needs to approve Chat.Read for this app.":"Sync stopped: "+e.message}
  $("sync").disabled=false;
 }
-const scripts={};
-function loadScript(src){return scripts[src]||(scripts[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)}))}
-async function getFrames(file,n){
- const url=URL.createObjectURL(file);
- const v=document.createElement("video");v.src=url;v.muted=true;v.playsInline=true;
- await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no});
- const dur=v.duration||1,cv=document.createElement("canvas");
- cv.width=Math.min(640,v.videoWidth||640);cv.height=Math.round(cv.width*(v.videoHeight||360)/(v.videoWidth||640));
- const ctx=cv.getContext("2d"),frames=[];
- for(let i=0;i<n;i++){
-  const t=dur*(i+0.5)/n;
-  await new Promise((ok)=>{v.currentTime=t;v.onseeked=ok});
-  ctx.drawImage(v,0,0,cv.width,cv.height);
-  frames.push(cv.toDataURL("image/jpeg",0.7).split(",")[1]);
- }
- URL.revokeObjectURL(url);
- return frames;
-}
-async function callClaude(prompt,images){
- const key=localStorage.getItem("akey"),model=localStorage.getItem("amodel")||"claude-sonnet-4-5";
- if(!key)throw new Error("Add your Anthropic API key under AI settings first.");
- const content=[{type:"text",text:prompt},...images.map(b64=>({type:"image",source:{type:"base64",media_type:"image/jpeg",data:b64}}))];
- const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
-  "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"
- },body:JSON.stringify({model,max_tokens:1500,messages:[{role:"user",content}]})});
- if(!r.ok)throw new Error("Anthropic API answered "+r.status+": "+(await r.text()).slice(0,200));
- const j=await r.json();
- return (j.content||[]).map(c=>c.text||"").join("");
-}
-function splitSummary(raw){
- const m=raw.match(/```mermaid\n([\s\S]*?)```/);
- const mermaidCode=m?m[1].trim():"";
- const summary=raw.replace(/```mermaid\n[\s\S]*?```/,"").trim();
- return{summary,mermaidCode};
-}
-async function renderMermaid(container,code){
- await loadScript("https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js");
- if(!window.__mermaidInit){mermaid.initialize({startOnLoad:false,theme:document.documentElement.className==="dark"?"dark":"default"});window.__mermaidInit=true}
- try{const{svg}=await mermaid.render("m"+Date.now(),code);container.innerHTML=svg}catch(e){container.textContent="(couldn't render the diagram)"}
-}
-function wordBlob(title,text){
- const html=`<html><head><meta charset="utf-8"><title>${title}</title></head><body><h1>${title}</h1><p>${text.replace(/\n/g,"</p><p>")}</p></body></html>`;
- return new Blob([html],{type:"application/msword"});
-}
-async function pdfBlob(title,text){
- await loadScript("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js");
- const doc=new jspdf.jsPDF();
- doc.setFontSize(16);doc.text(title,14,18);
- doc.setFontSize(11);
- const lines=doc.splitTextToSize(text,180);
- doc.text(lines,14,30);
- return doc.output("blob");
-}
-function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click()}
-async function summarizeVideo(x,btnEl){
- btnEl.disabled=true;const was=btnEl.textContent;
- try{
-  btnEl.textContent="Reading frames…";
-  const frames=await getFrames(x.blob,10);
-  btnEl.textContent="Asking Claude…";
-  const prompt="These are frames sampled evenly through a screen-recording video of a workflow/process. "+
-   "Write a clear numbered-step summary of what happens, in plain language, suitable for someone who needs to redo the same steps. "+
-   "Then, on a new section, give a flowchart of the same steps as a Mermaid 'flowchart TD' diagram, in a ```mermaid code fence.";
-  const raw=await callClaude(prompt,frames);
-  const{summary,mermaidCode}=splitSummary(raw);
-  add({id:"sum"+Date.now(),type:"Important",name:"Summary: "+x.text,text:summary,mermaid:mermaidCode,who:"Me",chat:"Added by me",when:new Date().toISOString()});
-  save();draw();
- }catch(e){$("status").textContent="Couldn't summarize: "+e.message}
- finally{btnEl.disabled=false;btnEl.textContent=was}
-}
 function btn(text,fn){const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=fn;return b}
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 function copy(t,b){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();b.textContent=document.execCommand("copy")?"Copied":"Copy failed";a.remove()}
+const scripts={};
+function loadScript(src){return scripts[src]||(scripts[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)}))}
+function isOverdue(x){return x.due&&x.due<new Date().toISOString().slice(0,10)}
+function matches(x,v){
+ if(v==="All")return true;
+ if(v==="Pinned")return!!x.pin;
+ if(v==="Personal")return!!x.personal;
+ if(v==="Due")return!!x.due;
+ if(v.startsWith("project:"))return x.project===v.slice(8);
+ return x.type===v;
+}
+function projectsOf(items){return[...new Set(items.map(x=>x.project).filter(Boolean))].sort()}
+function drawRail(hit){
+ const rail=$("rail");rail.replaceChildren();
+ const section=(title,views)=>{
+  if(title)rail.append(el("h2",title));
+  views.forEach(v=>{
+   const label=v.startsWith("project:")?v.slice(8):v;
+   const count=hit.filter(x=>matches(x,v)).length;
+   const b=btn(`${label} ${count}`,()=>{view=v;draw()});
+   if(v===view)b.className="on";
+   rail.append(b);
+  });
+ };
+ section(null,["All","Pinned","Personal","Due"]);
+ const projects=projectsOf(data.items);
+ if(projects.length)section("Projects",projects.map(p=>"project:"+p));
+ section("Type",TYPEVIEWS);
+}
+async function previewFile(container,x){
+ const t=(x.blob.type||"")+" "+x.text;
+ if(x.blob.type.startsWith("image/")){
+  const img=document.createElement("img");img.src=URL.createObjectURL(x.blob);img.style.maxWidth="100%";img.style.maxHeight="240px";container.append(img);return;
+ }
+ if(x.blob.type==="application/pdf"){
+  const em=document.createElement("embed");em.src=URL.createObjectURL(x.blob);em.type="application/pdf";em.style.width="100%";em.style.height="300px";container.append(em);return;
+ }
+ if(/\.xlsx?$|\.csv$/i.test(x.text)||/sheet|excel/i.test(x.blob.type)){
+  const p=el("div","Loading preview…","mut");container.append(p);
+  try{
+   await loadScript("https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js");
+   const buf=await x.blob.arrayBuffer(),wb=XLSX.read(buf,{type:"array"});
+   const ws=wb.Sheets[wb.SheetNames[0]];
+   const html=XLSX.utils.sheet_to_html(ws,{editable:false});
+   const rows=[...new DOMParser().parseFromString(html,"text/html").querySelectorAll("tr")].slice(0,15);
+   const table=document.createElement("table");rows.forEach(r=>table.append(r));
+   p.replaceWith(table);
+  }catch(e){p.textContent="(couldn't preview this file)"}
+ }
+}
 function draw(){
  const words=$("q").value.toLowerCase().split(/\s+/).filter(Boolean);
- const hit=data.items.filter(x=>{const h=(x.text+" "+x.who+" "+x.chat+" "+x.type+" "+(x.name||"")).toLowerCase();return words.every(w=>h.includes(w))});
- const inTab=(x,t)=>t==="All"||(t==="Pinned"?x.pin:t==="Personal"?x.personal:x.type===t);
- $("tabs").replaceChildren(...TYPES.map(t=>{const b=btn(`${t} ${hit.filter(x=>inTab(x,t)).length}`,()=>{tab=t;draw()});if(t===tab)b.className="on";return b}));
- const shown=hit.filter(x=>inTab(x,tab)).sort((a,b)=>b.when.localeCompare(a.when));
+ const hit=data.items.filter(x=>{const h=(x.text+" "+x.who+" "+x.chat+" "+x.type+" "+(x.name||"")+" "+(x.project||"")).toLowerCase();return words.every(w=>h.includes(w))});
+ drawRail(hit);
+ const shown=hit.filter(x=>matches(x,view)).sort((a,b)=>view==="Due"?(a.due||"").localeCompare(b.due||""):b.when.localeCompare(a.when));
  $("list").replaceChildren(...shown.slice(0,200).map(x=>{
   const a=document.createElement("article"),r=el("div","","row");
+  if(isOverdue(x))a.className="overdue";
   if(x.name)a.append(el("div",x.name,"name"));
   const src=x.chat==="Added by me"?"Added from app":`From chat · ${x.who}`;
-  a.append(el("div",src+(x.personal?" · Personal":""),"mut"));
-  if(x.blob){const dl=document.createElement("a");dl.textContent=x.text;dl.href=URL.createObjectURL(x.blob);dl.download=x.text;dl.target="_blank";a.append(dl)}
-  else a.append(el("pre",x.text));
-  if(x.mermaid){const d=el("div","","mermaid");d.style.margin="8px 0";a.append(d);renderMermaid(d,x.mermaid)}
+  const head=el("div","","mut");head.append(src+(x.project?` · ${x.project}`:""));
+  if(x.due){const b=document.createElement("span");b.className="badge"+(isOverdue(x)?" due":"");b.textContent=(isOverdue(x)?"Overdue ":"Due ")+x.due;head.append(b)}
+  a.append(head);
+  if(x.blob){
+   const dl=document.createElement("a");dl.textContent=x.text;dl.href=URL.createObjectURL(x.blob);dl.download=x.text;dl.target="_blank";a.append(dl);
+   const prev=el("div","","");a.append(prev);previewFile(prev,x);
+  }else a.append(el("pre",x.text));
   a.append(r);
   if(!x.blob)r.append(btn("Copy",e=>copy(x.text,e.target)));
   r.append(btn(x.pin?"Unpin":"Pin",()=>{x.pin=!x.pin;save();draw()}),btn(x.personal?"Unmark personal":"Make personal",()=>{x.personal=!x.personal;save();draw()}));
+  r.append(btn(x.due?"Change reminder":"Set reminder",()=>{const d=prompt("Due date (YYYY-MM-DD), blank to clear:",x.due||"");if(d!==null){x.due=d.trim()||undefined;save();draw()}}));
+  r.append(btn("Move to project",()=>{const p=prompt("Project name, blank to remove from a project:",x.project||"");if(p!==null){x.project=p.trim()||undefined;save();draw()}}));
   if(x.url)r.append(btn("Open in chat",()=>inTeams?microsoftTeams.app.openLink(x.url):window.open(x.url,"_blank","noopener")));
-  if(x.blob&&x.blob.type&&x.blob.type.startsWith("video/")){const sb=btn("Summarize with AI",()=>summarizeVideo(x,sb));r.append(sb)}
-  if(x.mermaid!==undefined){
-   r.append(btn("Download as Word",()=>download(wordBlob(x.name||"Summary",x.text),(x.name||"summary")+".doc")));
-   r.append(btn("Download as PDF",async e=>{e.target.textContent="Building…";download(await pdfBlob(x.name||"Summary",x.text),(x.name||"summary")+".pdf");e.target.textContent="Download as PDF"}));
-   if(x.mermaid)r.append(btn("Download diagram (SVG)",()=>{const svg=a.querySelector(".mermaid svg");if(svg)download(new Blob([svg.outerHTML],{type:"image/svg+xml"}),(x.name||"flowchart")+".svg")}));
-  }
   r.append(btn("Remove",()=>{x.pin=false;data.items.splice(data.items.indexOf(x),1);save();draw()}));return a}));
  if(!shown.length)$("list").append(el("p",data.items.length?"Nothing matches.":"Nothing saved yet. Press Sync, or add something yourself.","mut"));
 }
-$("sync").onclick=sync;$("q").oninput=draw;
+function exportView(){
+ const words=$("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+ const hit=data.items.filter(x=>{const h=(x.text+" "+x.who+" "+x.chat+" "+x.type+" "+(x.name||"")+" "+(x.project||"")).toLowerCase();return words.every(w=>h.includes(w))});
+ const shown=hit.filter(x=>matches(x,view)).sort((a,b)=>b.when.localeCompare(a.when));
+ const lines=[`# ChatVault export — ${view} (${shown.length} items)`,""];
+ shown.forEach(x=>{
+  lines.push(`## ${x.name||x.type}`,"",`_${x.type} · ${x.chat==="Added by me"?"Added from app":"From chat · "+x.who}${x.project?" · "+x.project:""}${x.due?" · Due "+x.due:""}_`,"");
+  lines.push(x.blob?`(file: ${x.text} — attached in the app, not included in this export)`:"```\n"+x.text+"\n```","");
+ });
+ const blob=new Blob([lines.join("\n")],{type:"text/markdown"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`chatvault-${view.replace(/[^\w-]/g,"_")}.md`;a.click();
+}
+$("sync").onclick=sync;$("q").oninput=draw;$("export").onclick=exportView;
 $("add").onclick=()=>{
  const t=$("paste").value.trim();if(!t)return;
- const parts=splitPaste(t),when=new Date().toISOString();
+ const parts=splitPaste(t),when=new Date().toISOString(),project=$("projfor").value.trim()||undefined;
  let saved=0,blocked=0;
  parts.forEach((p,i)=>{
   const name=titleOf(p),body=stripLeadingComment(p);
-  const ok=add({id:"n"+Date.now()+"_"+i,type:classify(body,false)||"Note",text:body,name,who:"Me",chat:"Added by me",when});
+  const ok=add({id:"n"+Date.now()+"_"+i,type:classify(body,false)||"Note",text:body,name,project,who:"Me",chat:"Added by me",when});
   ok?saved++:blocked++;
  });
  $("status").textContent=saved?`Saved ${saved} item${saved>1?"s":""} as separate cards.`+(blocked?` ${blocked} skipped — looked like a password/key.`:""):"Not saved: it looks like it holds a password or key.";
  if(saved)$("paste").value="";
  save();draw();
 };
-$("akey").value=localStorage.getItem("akey")||"";
-$("amodel").value=localStorage.getItem("amodel")||"claude-sonnet-4-5";
-$("asave").onclick=()=>{
- localStorage.setItem("akey",$("akey").value.trim());
- localStorage.setItem("amodel",$("amodel").value.trim()||"claude-sonnet-4-5");
- $("status").textContent="AI settings saved.";
-};
 $("pickfile").onclick=()=>$("file").click();
 $("file").onchange=()=>{
- const when=new Date().toISOString();let n=0;
+ const when=new Date().toISOString();let n=0;const project=$("projfor").value.trim()||undefined;
  [...$("file").files].forEach((f,i)=>{
-  n+=add({id:"f"+Date.now()+"_"+i,type:"File",text:f.name,blob:f,who:"Me",chat:"Added by me",when});
+  n+=add({id:"f"+Date.now()+"_"+i,type:"File",text:f.name,blob:f,project,who:"Me",chat:"Added by me",when});
  });
  $("status").textContent=`Saved ${n} file${n>1?"s":""}.`;
  $("file").value="";save();draw();
