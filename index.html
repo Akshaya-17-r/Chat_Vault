@@ -40,6 +40,22 @@ function classify(t,isCode){
  return null;
 }
 function add(item){if(SECRET.test(item.text))return 0;if(data.items.some(x=>x.id===item.id))return 0;data.items.push(item);return 1}
+function splitBody(body){
+ const blanks=body.split(/\n{2,}/).map(s=>s.trim()).filter(Boolean);
+ if(blanks.length>1)return blanks;
+ // No blank-line separators (common when pasting from rendered chat text):
+ // start a new chunk at each comment line that follows an already-terminated statement.
+ const lines=body.split("\n");
+ const out=[];let cur=[],terminated=false;
+ for(const line of lines){
+  const isComment=/^\s*(--|\/\/|#)\s*\S/.test(line);
+  if(isComment&&terminated&&cur.length){out.push(cur.join("\n").trim());cur=[];terminated=false}
+  cur.push(line);
+  if(/;\s*$/.test(line.trim()))terminated=true;
+ }
+ if(cur.length)out.push(cur.join("\n").trim());
+ return out.filter(Boolean);
+}
 function splitPaste(raw){
  const chunks=[];let lastIndex=0,heading="";
  const fence=/```[a-zA-Z]*\n([\s\S]*?)```/g;let m;
@@ -48,12 +64,12 @@ function splitPaste(raw){
   const h=[...before.matchAll(/^#{1,6}\s+(.+)$/gm)].pop();
   if(h)heading=h[1].trim();
   const body=m[1].replace(/\r\n/g,"\n").trim();
-  body.split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).forEach(stmt=>{
+  splitBody(body).forEach(stmt=>{
    chunks.push(heading?`-- ${heading}\n${stmt}`:stmt);
   });
   lastIndex=fence.lastIndex;
  }
- if(!chunks.length)raw.split(/\n{2,}/).map(s=>s.trim()).filter(Boolean).forEach(s=>chunks.push(s));
+ if(!chunks.length)splitBody(raw.replace(/\r\n/g,"\n")).forEach(s=>chunks.push(s));
  return chunks;
 }
 function parse(html){
