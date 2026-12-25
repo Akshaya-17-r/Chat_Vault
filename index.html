@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatVault</title>
+<script src="https://res.cdn.office.net/teams-js/2.31.1/js/MicrosoftTeams.min.js"></script>
+<script src="msal-browser.min.js"></script>
+<style>
+:root{--bg:#f5f5f8;--card:#fff;--fg:#1f1f28;--mut:#666;--line:#ddd;--ac:#4f52b2}
+.dark,.contrast{--bg:#1f1f1f;--card:#2b2b2b;--fg:#f3f3f3;--mut:#aaa;--line:#444;--ac:#7f85f5}
+*{box-sizing:border-box}body{margin:0;padding:12px;font:14px "Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:900px;margin:auto}h1{font-size:21px;margin:0 0 8px}
+input,textarea,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px}
+button{cursor:pointer}.p,.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}#q,textarea{width:100%}
+article{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;margin:6px 0;font:13px Consolas,monospace}
+.mut{color:var(--mut);font-size:12px}
+</style></head><body><main>
+<h1>ChatVault</h1>
+<div class="row"><button id="sync" class="p">Sync my chats</button><select id="days" aria-label="How far back"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="365">Last year</option></select><button id="wipe">Delete saved data</button></div>
+<div id="status" class="mut" role="status" style="margin-bottom:8px"></div>
+<details class="row"><summary>Add something yourself</summary><textarea id="paste" rows="4" placeholder="Paste a query, command, syntax or steps"></textarea><button id="add">Save</button></details>
+<div class="row"><input id="q" type="search" placeholder="Search by word, person or chat" aria-label="Search"></div>
+<div id="tabs" class="row"></div><div id="list"></div>
+<div class="mut">Saved only on this device.</div>
+</main><script>
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search),CID=params.get("c"),TID=params.get("t");
+const TYPES=["All","Pinned","Query","Code","Command","Workflow","Link","File","Important","Note"];
+let data={items:[],last:{}},tab="All",pca,inTeams=false;
+const idb=new Promise((ok,no)=>{const r=indexedDB.open("chatvault",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=no});
+async function store(mode,fn){const db=await idb;return new Promise((ok,no)=>{const t=db.transaction("kv",mode),r=fn(t.objectStore("kv"));t.oncomplete=()=>ok(r.result);t.onerror=no})}
+const save=()=>store("readwrite",s=>s.put(data,"data"));
+const SECRET=/(password|passwd|pwd|secret|api[_ -]?key|access[_ -]?token|otp)\b\s*(is\s+|[:=]\s*)\S+|\bbearer\s+[\w.-]{20,}/i;
+function classify(t,isCode){
+ if(/\b(select\s[\s\S]+?\sfrom|insert\s+into|update\s+\S+\s+set|delete\s+from|create\s+(table|view|procedure)|alter\s+table)\b/i.test(t))return"Query";
+ if(/^\s*(\$ )?(git|npm|npx|pip|docker|kubectl|curl|ssh|sudo|az|systemctl)\s+\S+/m.test(t))return"Command";
+ if(isCode||/(=>|function\s*\w*\(|\b(const|let|var)\s+\w+\s*=|<\/\w+>|\{\s*"\w+"\s*:|\bsyntax\b)/.test(t))return"Code";
+ if(/\b(workflow|bpmn|process flow|steps to|step 1)\b/i.test(t)||(t.match(/^\s*\d+[.)]\s/gm)||[]).length>=3)return"Workflow";
+ if(/\b(important|remember|please note|note:|deadline|do not forget)\b/i.test(t))return"Important";
+ return null;
+}
+function add(item){if(SECRET.test(item.text))return 0;if(data.items.some(x=>x.id===item.id))return 0;data.items.push(item);return 1}
+function parse(html){
+ const d=new DOMParser().parseFromString(html||"","text/html");
+ d.querySelectorAll("br").forEach(e=>e.replaceWith("\n"));
+ d.querySelectorAll("p,div,li,pre,codeblock").forEach(e=>e.append("\n"));
+ const code=[...d.querySelectorAll("pre,codeblock")].map(e=>e.textContent.trim()).filter(Boolean);
+ d.querySelectorAll("pre,codeblock").forEach(e=>e.remove());
+ const links=[...d.querySelectorAll("a[href^='http']")].map(a=>a.getAttribute("href"));
+ const text=d.body.textContent.replace(/\n{3,}/g,"\n\n").trim();
+ (text.match(/https?:\/\/[^\s<>"]+/g)||[]).forEach(u=>links.push(u));
+ return{text,code,links:[...new Set(links)]};
+}
+async function graph(url,token,asText){
+ for(let i=0;i<5;i++){
+  const r=await fetch(url.startsWith("https:")?url:"https://graph.microsoft.com/v1.0"+url,{headers:{Authorization:"Bearer "+token}});
+  if(r.status===429){await new Promise(f=>setTimeout(f,(+r.headers.get("Retry-After")||5)*1000));continue}
+  if(!r.ok)throw new Error("Microsoft Graph answered "+r.status);
+  return asText?r.text():r.json();
+ }
+ throw new Error("Teams is busy. Try again in a few minutes.");
+}
+async function getToken(){
+ pca=pca||await msal.createNestablePublicClientApplication({auth:{clientId:CID,authority:"https://login.microsoftonline.com/"+TID}});
+ const req={scopes:["Chat.Read"]};
+ try{return(await pca.acquireTokenSilent(req)).accessToken}catch(e){return(await pca.acquireTokenPopup(req)).accessToken}
+}
+async function sync(){
+ if(!CID||!TID){$("status").textContent="Sync isn't set up yet. You can still add items yourself.";return}
+ $("sync").disabled=true;let found=0,n=0;
+ try{
+  const token=await getToken(),days=+$("days").value,oldest=new Date(Date.now()-days*864e5).toISOString();
+  let next="/me/chats?$expand=members&$top=50",chats=[];
+  while(next){const p=await graph(next,token);chats.push(...p.value);next=p["@odata.nextLink"]}
+  for(const c of chats){
+   const name=c.topic||(c.members||[]).map(m=>m.displayName).filter(Boolean).slice(0,3).join(", ")||"Chat";
+   $("status").textContent=`Reading chat ${++n} of ${chats.length}: ${name}`;
+   const prev=data.last[c.id],since=prev&&prev.days>=days?prev.at:oldest,at=new Date().toISOString();
+   let url=`/chats/${encodeURIComponent(c.id)}/messages?$top=50`,more=true;
+   while(url&&more){
+    const p=await graph(url,token);
+    for(const m of p.value){
+     if(m.createdDateTime<since){more=false;break}
+     if(m.messageType!=="message"||m.deletedDateTime)continue;
+     const{text,code,links}=parse(m.body&&m.body.content);
+     const files=[];
+     for(const a of m.attachments||[]){
+      if(a.contentType==="reference")files.push(a);
+      else if(/codesnippet/i.test(a.contentType)){try{const u=JSON.parse(a.content).codeSnippetUrl;if(u.startsWith("https://graph.microsoft.com/"))code.push(await graph(u,token,true))}catch(e){}}
+     }
+     const base={chat:name,who:m.from&&m.from.user?m.from.user.displayName:"Unknown",when:m.createdDateTime,url:`https://teams.microsoft.com/l/message/${encodeURIComponent(c.id)}/${m.id}?context=${encodeURIComponent('{"contextType":"chat"}')}`};
+     const key=c.id+m.id;
+     code.forEach((t,i)=>found+=add({...base,id:key+"c"+i,type:classify(t,true),text:t}));
+     const type=classify(text,false)||(m.importance!=="normal"&&m.importance?"Important":null);
+     if(type&&text)found+=add({...base,id:key+"t",type,text});
+     links.forEach((l,i)=>found+=add({...base,id:key+"l"+i,type:"Link",text:l}));
+     files.forEach((f,i)=>found+=add({...base,id:key+"f"+i,type:"File",text:(f.name||"File")+"\n"+(f.contentUrl||"")}));
+    }
+    url=p["@odata.nextLink"];
+   }
+   data.last[c.id]={at,days};await save();draw();
+  }
+  $("status").textContent=`Sync done. ${found} new items from ${chats.length} chats.`;
+ }catch(e){$("status").textContent=/consent|AADSTS65001|AADSTS90094|AADSTS90095/i.test(e.message)?"Your IT admin needs to approve Chat.Read for this app.":"Sync stopped: "+e.message}
+ $("sync").disabled=false;
+}
+function btn(text,fn){const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=fn;return b}
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function copy(t,b){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();b.textContent=document.execCommand("copy")?"Copied":"Copy failed";a.remove()}
+function draw(){
+ const words=$("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+ const hit=data.items.filter(x=>{const h=(x.text+" "+x.who+" "+x.chat+" "+x.type).toLowerCase();return words.every(w=>h.includes(w))});
+ const inTab=(x,t)=>t==="All"||(t==="Pinned"?x.pin:x.type===t);
+ $("tabs").replaceChildren(...TYPES.map(t=>{const b=btn(`${t} ${hit.filter(x=>inTab(x,t)).length}`,()=>{tab=t;draw()});if(t===tab)b.className="on";return b}));
+ const shown=hit.filter(x=>inTab(x,tab)).sort((a,b)=>b.when.localeCompare(a.when));
+ $("list").replaceChildren(...shown.slice(0,200).map(x=>{
+  const a=document.createElement("article"),r=el("div","","row");
+  a.append(el("div",`${x.type} · ${x.who} · ${x.chat} · ${new Date(x.when).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}`,"mut"),el("pre",x.text),r);
+  r.append(btn("Copy",e=>copy(x.text,e.target)),btn(x.pin?"Unpin":"Pin",()=>{x.pin=!x.pin;save();draw()}));
+  if(x.url)r.append(btn("Open in chat",()=>inTeams?microsoftTeams.app.openLink(x.url):window.open(x.url,"_blank","noopener")));
+  r.append(btn("Remove",()=>{x.pin=false;data.items.splice(data.items.indexOf(x),1);save();draw()}));return a}));
+ if(!shown.length)$("list").append(el("p",data.items.length?"Nothing matches.":"Nothing saved yet. Press Sync, or add something yourself.","mut"));
+}
+$("sync").onclick=sync;$("q").oninput=draw;
+$("add").onclick=()=>{const t=$("paste").value.trim();if(!t)return;const ok=add({id:"n"+Date.now(),type:classify(t,false)||"Note",text:t,who:"Me",chat:"Added by me",when:new Date().toISOString()});$("status").textContent=ok?"Saved.":"Not saved: it looks like it holds a password or key.";if(ok)$("paste").value="";save();draw()};
+let armed=false;$("wipe").onclick=async()=>{if(!armed){armed=true;$("wipe").textContent="Click again to delete";setTimeout(()=>{armed=false;$("wipe").textContent="Delete saved data"},3000);return}data={items:[],last:{}};await save();draw()};
+store("readonly",s=>s.get("data")).then(d=>{if(d)data=d;draw()});
+if(window.microsoftTeams){const a=microsoftTeams.app;a.initialize().then(()=>{inTeams=true;a.getContext().then(c=>document.documentElement.className=c.app.theme);a.registerOnThemeChangeHandler(t=>document.documentElement.className=t)}).catch(()=>{})}
+</script></body></html>

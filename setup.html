@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Build the Teams package</title></head>
+<body style="font-family:'Segoe UI',sans-serif;max-width:520px;margin:40px auto">
+<h1>ChatVault package</h1><p>Type the web address where ChatVault is hosted, then download the Teams zip. You can open this page from your computer.</p>
+<p><input id="url" placeholder="https://yourname.github.io/chatvault/" size="44"></p>
+<p>For chat sync, fill in both IDs from your Entra app registration. Leave both empty for paste-only use.</p><p><input id="cid" placeholder="Application (client) ID" size="44"><br><br><input id="tid" placeholder="Directory (tenant) ID" size="44"></p>
+<button id="go" style="font-size:16px;padding:10px">Download Teams app zip</button><p id="msg"></p>
+<script>
+if(location.protocol==="https:")addEventListener("load",()=>document.getElementById("url").value=new URL(".",location.href).href);
+function manifest(base,q){
+ const u=p=>new URL(p,base).href;
+ return {$schema:"https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",manifestVersion:"1.19",version:"1.0.0",
+ id:"e91c3f57-2a84-4b6d-a0f3-7c5d18e4b2a6",
+ developer:{name:"ChatVault",websiteUrl:u("index.html"),privacyUrl:u("privacy.html"),termsOfUseUrl:u("terms.html")},
+ name:{short:"ChatVault",full:"ChatVault"},
+ description:{short:"Find queries, code and links from your chats",full:"Sync your Teams chats and get queries, code, commands, workflows, links and files grouped and searchable."},
+ icons:{color:"color.png",outline:"outline.png"},accentColor:"#4F52B2",
+ staticTabs:[{entityId:"home",name:"ChatVault",contentUrl:u("index.html")+q,websiteUrl:u("index.html"),scopes:["personal"]}],
+ validDomains:[new URL(base).hostname]};
+}
+const T=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+const crc=d=>(d.reduce((c,b)=>T[(c^b)&255]^(c>>>8),0xFFFFFFFF)^0xFFFFFFFF)>>>0;
+function zip(files){
+ const le=(...f)=>{const o=[];for(const[v,n]of f)for(let i=0;i<n;i++)o.push((v>>>(8*i))&255);return new Uint8Array(o)};
+ const parts=[],dir=[];let off=0;
+ for(const[name,data]of files){
+  const n=new TextEncoder().encode(name),common=[[20,2],[0,2],[0,2],[0,2],[33,2],[crc(data),4],[data.length,4],[data.length,4],[n.length,2],[0,2]];
+  const h=le([0x04034b50,4],...common);parts.push(h,n,data);
+  dir.push(le([0x02014b50,4],[20,2],...common,[0,2],[0,2],[0,2],[0,4],[off,4]),n);
+  off+=h.length+n.length+data.length;
+ }
+ const size=dir.reduce((a,p)=>a+p.length,0);
+ return [...parts,...dir,le([0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[size,4],[off,4],[0,2])];
+}
+function icon(size,outline){
+ const c=document.createElement("canvas");c.width=c.height=size;const x=c.getContext("2d");
+ if(!outline){x.fillStyle="#4F52B2";x.fillRect(0,0,size,size)}
+ const r=size*(outline?.42:.28),m=size/2;x.strokeStyle="#fff";x.lineWidth=outline?2:12;x.lineCap="round";
+ x.beginPath();x.arc(m,m,r,0,7);x.moveTo(m,m-r*.6);x.lineTo(m,m);x.lineTo(m+r*.45,m+r*.25);x.stroke();
+ return new Promise(ok=>c.toBlob(async b=>ok(new Uint8Array(await b.arrayBuffer())),"image/png"));
+}
+document.getElementById("go").onclick=async()=>{
+ const msg=document.getElementById("msg");
+ let base=document.getElementById("url").value.trim();
+ if(!/^https:\/\/[^\/\s]+\.[^\/\s]+/.test(base)||/yourname|your-username/i.test(base)){msg.textContent="Enter your real https web address.";return}
+ base=base.replace(/(index|setup)\.html.*$/,"").replace(/\/?$/,"/");
+ const cid=document.getElementById("cid").value.trim(),tid=document.getElementById("tid").value.trim(),g=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+ if((cid||tid)&&!(g.test(cid)&&g.test(tid))){msg.textContent="Check the two IDs.";return}
+ const q=cid?"?c="+cid+"&t="+tid:"";
+ const files=[["manifest.json",new TextEncoder().encode(JSON.stringify(manifest(base,q),null,2))],["color.png",await icon(192,false)],["outline.png",await icon(32,true)]];
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(zip(files),{type:"application/zip"}));a.download="chatvault-teams.zip";a.click();
+ msg.textContent="Downloaded chatvault-teams.zip";
+};
+</script></body></html>
