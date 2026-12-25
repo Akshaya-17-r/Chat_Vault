@@ -20,6 +20,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;m
 <div class="row"><button id="sync" class="p">Sync my chats</button><select id="days" aria-label="How far back"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="365">Last year</option></select><button id="wipe">Delete saved data</button></div>
 <div id="status" class="mut" role="status" style="margin-bottom:8px"></div>
 <details class="row"><summary>Add something yourself</summary><textarea id="paste" rows="4" placeholder="Paste a query, code, link or notes"></textarea><div class="row"><button id="add">Save</button><button id="pickfile" type="button">Upload file</button><input id="file" type="file" multiple style="display:none"></div></details>
+<details class="row"><summary>AI settings (for summarizing videos)</summary>
+<div class="row"><input id="akey" type="password" placeholder="Your Anthropic API key (console.anthropic.com)" style="min-width:320px"><input id="amodel" placeholder="Model" value="claude-sonnet-4-5"><button id="asave" type="button">Save</button></div>
+<div class="mut">Stored only in this browser. Used to call Anthropic's API directly from this page — nothing goes through a server.</div>
+</details>
 <div class="row"><input id="q" type="search" placeholder="Search by word, person or chat" aria-label="Search"></div>
 <div id="tabs" class="row"></div><div id="list"></div>
 <div class="mut">Saved only on this device.</div>
@@ -149,6 +153,76 @@ async function sync(){
  }catch(e){$("status").textContent=/consent|AADSTS65001|AADSTS90094|AADSTS90095/i.test(e.message)?"Your IT admin needs to approve Chat.Read for this app.":"Sync stopped: "+e.message}
  $("sync").disabled=false;
 }
+const scripts={};
+function loadScript(src){return scripts[src]||(scripts[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)}))}
+async function getFrames(file,n){
+ const url=URL.createObjectURL(file);
+ const v=document.createElement("video");v.src=url;v.muted=true;v.playsInline=true;
+ await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no});
+ const dur=v.duration||1,cv=document.createElement("canvas");
+ cv.width=Math.min(640,v.videoWidth||640);cv.height=Math.round(cv.width*(v.videoHeight||360)/(v.videoWidth||640));
+ const ctx=cv.getContext("2d"),frames=[];
+ for(let i=0;i<n;i++){
+  const t=dur*(i+0.5)/n;
+  await new Promise((ok)=>{v.currentTime=t;v.onseeked=ok});
+  ctx.drawImage(v,0,0,cv.width,cv.height);
+  frames.push(cv.toDataURL("image/jpeg",0.7).split(",")[1]);
+ }
+ URL.revokeObjectURL(url);
+ return frames;
+}
+async function callClaude(prompt,images){
+ const key=localStorage.getItem("akey"),model=localStorage.getItem("amodel")||"claude-sonnet-4-5";
+ if(!key)throw new Error("Add your Anthropic API key under AI settings first.");
+ const content=[{type:"text",text:prompt},...images.map(b64=>({type:"image",source:{type:"base64",media_type:"image/jpeg",data:b64}}))];
+ const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{
+  "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"
+ },body:JSON.stringify({model,max_tokens:1500,messages:[{role:"user",content}]})});
+ if(!r.ok)throw new Error("Anthropic API answered "+r.status+": "+(await r.text()).slice(0,200));
+ const j=await r.json();
+ return (j.content||[]).map(c=>c.text||"").join("");
+}
+function splitSummary(raw){
+ const m=raw.match(/```mermaid\n([\s\S]*?)```/);
+ const mermaidCode=m?m[1].trim():"";
+ const summary=raw.replace(/```mermaid\n[\s\S]*?```/,"").trim();
+ return{summary,mermaidCode};
+}
+async function renderMermaid(container,code){
+ await loadScript("https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js");
+ if(!window.__mermaidInit){mermaid.initialize({startOnLoad:false,theme:document.documentElement.className==="dark"?"dark":"default"});window.__mermaidInit=true}
+ try{const{svg}=await mermaid.render("m"+Date.now(),code);container.innerHTML=svg}catch(e){container.textContent="(couldn't render the diagram)"}
+}
+function wordBlob(title,text){
+ const html=`<html><head><meta charset="utf-8"><title>${title}</title></head><body><h1>${title}</h1><p>${text.replace(/\n/g,"</p><p>")}</p></body></html>`;
+ return new Blob([html],{type:"application/msword"});
+}
+async function pdfBlob(title,text){
+ await loadScript("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js");
+ const doc=new jspdf.jsPDF();
+ doc.setFontSize(16);doc.text(title,14,18);
+ doc.setFontSize(11);
+ const lines=doc.splitTextToSize(text,180);
+ doc.text(lines,14,30);
+ return doc.output("blob");
+}
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+async function summarizeVideo(x,btnEl){
+ btnEl.disabled=true;const was=btnEl.textContent;
+ try{
+  btnEl.textContent="Reading frames…";
+  const frames=await getFrames(x.blob,10);
+  btnEl.textContent="Asking Claude…";
+  const prompt="These are frames sampled evenly through a screen-recording video of a workflow/process. "+
+   "Write a clear numbered-step summary of what happens, in plain language, suitable for someone who needs to redo the same steps. "+
+   "Then, on a new section, give a flowchart of the same steps as a Mermaid 'flowchart TD' diagram, in a ```mermaid code fence.";
+  const raw=await callClaude(prompt,frames);
+  const{summary,mermaidCode}=splitSummary(raw);
+  add({id:"sum"+Date.now(),type:"Important",name:"Summary: "+x.text,text:summary,mermaid:mermaidCode,who:"Me",chat:"Added by me",when:new Date().toISOString()});
+  save();draw();
+ }catch(e){$("status").textContent="Couldn't summarize: "+e.message}
+ finally{btnEl.disabled=false;btnEl.textContent=was}
+}
 function btn(text,fn){const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=fn;return b}
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
 function copy(t,b){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();b.textContent=document.execCommand("copy")?"Copied":"Copy failed";a.remove()}
@@ -165,10 +239,17 @@ function draw(){
   a.append(el("div",src+(x.personal?" · Personal":""),"mut"));
   if(x.blob){const dl=document.createElement("a");dl.textContent=x.text;dl.href=URL.createObjectURL(x.blob);dl.download=x.text;dl.target="_blank";a.append(dl)}
   else a.append(el("pre",x.text));
+  if(x.mermaid){const d=el("div","","mermaid");d.style.margin="8px 0";a.append(d);renderMermaid(d,x.mermaid)}
   a.append(r);
   if(!x.blob)r.append(btn("Copy",e=>copy(x.text,e.target)));
   r.append(btn(x.pin?"Unpin":"Pin",()=>{x.pin=!x.pin;save();draw()}),btn(x.personal?"Unmark personal":"Make personal",()=>{x.personal=!x.personal;save();draw()}));
   if(x.url)r.append(btn("Open in chat",()=>inTeams?microsoftTeams.app.openLink(x.url):window.open(x.url,"_blank","noopener")));
+  if(x.blob&&x.blob.type&&x.blob.type.startsWith("video/")){const sb=btn("Summarize with AI",()=>summarizeVideo(x,sb));r.append(sb)}
+  if(x.mermaid!==undefined){
+   r.append(btn("Download as Word",()=>download(wordBlob(x.name||"Summary",x.text),(x.name||"summary")+".doc")));
+   r.append(btn("Download as PDF",async e=>{e.target.textContent="Building…";download(await pdfBlob(x.name||"Summary",x.text),(x.name||"summary")+".pdf");e.target.textContent="Download as PDF"}));
+   if(x.mermaid)r.append(btn("Download diagram (SVG)",()=>{const svg=a.querySelector(".mermaid svg");if(svg)download(new Blob([svg.outerHTML],{type:"image/svg+xml"}),(x.name||"flowchart")+".svg")}));
+  }
   r.append(btn("Remove",()=>{x.pin=false;data.items.splice(data.items.indexOf(x),1);save();draw()}));return a}));
  if(!shown.length)$("list").append(el("p",data.items.length?"Nothing matches.":"Nothing saved yet. Press Sync, or add something yourself.","mut"));
 }
@@ -185,6 +266,13 @@ $("add").onclick=()=>{
  $("status").textContent=saved?`Saved ${saved} item${saved>1?"s":""} as separate cards.`+(blocked?` ${blocked} skipped — looked like a password/key.`:""):"Not saved: it looks like it holds a password or key.";
  if(saved)$("paste").value="";
  save();draw();
+};
+$("akey").value=localStorage.getItem("akey")||"";
+$("amodel").value=localStorage.getItem("amodel")||"claude-sonnet-4-5";
+$("asave").onclick=()=>{
+ localStorage.setItem("akey",$("akey").value.trim());
+ localStorage.setItem("amodel",$("amodel").value.trim()||"claude-sonnet-4-5");
+ $("status").textContent="AI settings saved.";
 };
 $("pickfile").onclick=()=>$("file").click();
 $("file").onchange=()=>{
