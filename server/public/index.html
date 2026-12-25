@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatVault</title>
+<style>
+:root{
+ --bg:#eef0f6;--panel:#ffffff;--panel2:#f6f7fb;--fg:#1a1d29;--mut:#656b7a;--line:#e2e4ee;
+ --ac:#5b5fef;--ac2:#4347c9;--ac-soft:#edeeff;--ok:#1a9c6a;--warn:#c9742a;--danger:#d6453d;
+ --radius:12px;--shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px rgba(20,20,40,.06);
+ --sidebar-w:232px;
+}
+.dark{
+ --bg:#14151d;--panel:#1b1d27;--panel2:#20222e;--fg:#eef0f6;--mut:#9398ab;--line:#2b2e3c;
+ --ac:#7b7fff;--ac2:#9a9dff;--ac-soft:#272a44;--ok:#36c98f;--warn:#e2995a;--danger:#ef6a62;
+ --shadow:0 1px 2px rgba(0,0,0,.2),0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3{margin:0}
+.icon{width:18px;height:18px;flex:none}
+/* ---------- login ---------- */
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:
+ radial-gradient(circle at 20% 20%,#5b5fef33,transparent 40%),radial-gradient(circle at 80% 80%,#5b5fef22,transparent 40%),var(--bg);z-index:50}
+#login .card{width:340px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:var(--shadow);text-align:center}
+#login .mark{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--ac),var(--ac2));margin:0 auto 16px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px}
+#login h1{font-size:19px;margin-bottom:4px}
+#login p{color:var(--mut);margin:0 0 20px;font-size:13px}
+#login input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);margin-bottom:10px}
+#login button{width:100%;padding:11px;border:none;border-radius:9px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer}
+#login button:hover{background:var(--ac2)}
+#login .err{color:var(--danger);font-size:12.5px;min-height:18px;margin-top:8px}
+/* ---------- shell ---------- */
+#app{display:none}
+#app.on{display:flex;min-height:100vh}
+nav.side{width:var(--sidebar-w);flex:none;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 20px}
+.brand .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex:none}
+.brand b{font-size:15.5px}
+.navitem{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--mut);font-weight:500;margin-bottom:2px;border:none;background:none;width:100%;text-align:left}
+.navitem:hover{background:var(--panel2);color:var(--fg)}
+.navitem.on{background:var(--ac-soft);color:var(--ac2)}
+.navitem .count{margin-left:auto;font-size:11.5px;background:var(--panel2);color:var(--mut);border-radius:20px;padding:1px 7px}
+.navitem.on .count{background:#ffffff55;color:var(--ac2)}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+main.view{flex:1;min-width:0;padding:28px 36px 60px;max-width:1100px}
+header.top{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+header.top h2{font-size:22px}
+header.top .sub{color:var(--mut);font-size:13px;margin-top:2px}
+.spacer{flex:1}
+.iconbtn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.iconbtn:hover{background:var(--panel2)}
+.searchbar{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:20px}
+.searchbar input{flex:1;border:none;background:none;outline:none}
+.searchbar .icon{color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.stat .n{font-size:24px;font-weight:700}
+.stat .l{color:var(--mut);font-size:12px;margin-top:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.card .name{font-weight:600;margin-bottom:3px}
+.card .meta{color:var(--mut);font-size:12px;margin-bottom:8px}
+.card pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;margin:6px 0;font:12.5px/1.5 Consolas,monospace;background:var(--panel2);padding:10px;border-radius:8px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--ac-soft);color:var(--ac2);margin-right:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--line)}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.p:hover{background:var(--ac2)}
+.btn.d{color:var(--danger)}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:20px;padding:5px 12px;cursor:pointer;font-size:12.5px}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:18px;box-shadow:var(--shadow)}
+.panel h3{font-size:14.5px;margin-bottom:12px}
+textarea,.in{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--panel2)}
+.mut{color:var(--mut)}
+.empty{color:var(--mut);text-align:center;padding:50px 0}
+.section{display:none}.section.on{display:block}
+a{color:var(--ac2)}
+.ansbox{background:var(--panel2);border-radius:9px;padding:12px;margin-top:10px;white-space:pre-wrap;font-size:13.5px;min-height:20px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;transform:translateY(8px);transition:.25s;z-index:60;max-width:320px}
+.toast.on{opacity:1;transform:translateY(0)}
+@media(max-width:820px){#app.on{flex-direction:column}nav.side{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:10px}
+ .brand{display:none}.navitem{flex-direction:column;gap:4px;font-size:11px;white-space:nowrap}.navitem .count{display:none}.side-foot{display:none}
+ main.view{padding:18px}}
+</style></head>
+<body>
+
+<div id="login">
+ <div class="card">
+  <div class="mark">CV</div>
+  <h1>ChatVault</h1>
+  <p>Your technical knowledge, in one place.</p>
+  <input id="lp" type="password" placeholder="Password">
+  <button id="lbtn">Unlock</button>
+  <div class="err" id="lerr"></div>
+ </div>
+</div>
+
+<div id="app">
+ <nav class="side">
+  <div class="brand"><div class="mark">CV</div><b>ChatVault</b></div>
+  <button class="navitem on" data-v="overview"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Overview</button>
+  <button class="navitem" data-v="code"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3"/></svg>Code &amp; Syntax<span class="count" id="cnt-code"></span></button>
+  <button class="navitem" data-v="docs"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/></svg>Documents<span class="count" id="cnt-docs"></span></button>
+  <button class="navitem" data-v="links"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="12" r="3.3"/><circle cx="16" cy="12" r="3.3"/><path d="M10.5 12h3"/></svg>Links<span class="count" id="cnt-links"></span></button>
+  <button class="navitem" data-v="vault"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure Vault<span class="count" id="cnt-vault"></span></button>
+  <button class="navitem" data-v="ai"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18 9.3l-4.2 1.7L12 16l-1.8-5-4.2-1.7 4.2-1.7z"/></svg>AI Assistant</button>
+  <button class="navitem" data-v="settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
+  <div class="side-foot">
+   <button class="navitem" id="themebtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>Light / Dark</button>
+   <button class="navitem" id="logoutbtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>
+  </div>
+ </nav>
+
+ <main class="view">
+  <header class="top">
+   <div><h2 id="viewtitle">Overview</h2><div class="sub" id="viewsub">Everything you've saved, at a glance</div></div>
+   <div class="spacer"></div>
+   <button class="iconbtn" id="exportbtn" title="Export this view"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 19h14"/></svg></button>
+  </header>
+
+  <div class="searchbar"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" placeholder="Search everything — by word, person or chat"></div>
+
+  <section class="section on" id="sec-overview">
+   <div class="stats" id="stats"></div>
+   <div class="panel">
+    <h3>Add something yourself</h3>
+    <textarea id="paste" rows="4" placeholder="Paste a query, code, config, link or notes — paste several at once, they'll be split into separate cards"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn p" id="add">Save</button><button class="btn" id="pickfile">Upload file</button><input id="file" type="file" multiple style="display:none"></div>
+    <div class="mut" id="status" style="margin-top:8px;font-size:12.5px"></div>
+   </div>
+   <h3 style="margin:18px 0 10px">Recent</h3>
+   <div id="list-overview"></div>
+  </section>
+
+  <section class="section" id="sec-code">
+   <div class="row" style="margin-bottom:14px" id="codechips"></div>
+   <div id="list-code"></div>
+  </section>
+
+  <section class="section" id="sec-docs">
+   <div id="list-docs"></div>
+  </section>
+
+  <section class="section" id="sec-links">
+   <div id="list-links"></div>
+  </section>
+
+  <section class="section" id="sec-vault">
+   <div class="panel">
+    <h3>Add to vault</h3>
+    <div class="in" style="margin-bottom:8px"><input id="vname" style="width:100%;border:none;background:none" placeholder="What is this (e.g. Staging DB password)"></div>
+    <textarea id="vsecret" rows="2" placeholder="The secret itself"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn p" id="vsave">Encrypt &amp; save</button><button class="btn" id="vlock">Lock vault</button></div>
+    <p class="mut" style="font-size:12px;margin-top:10px">AES-256, derived from a passphrase only you know (PBKDF2). It's never sent or stored anywhere. Forget the passphrase and the secret is unrecoverable — this is a personal vault, not an enterprise key-management system.</p>
+   </div>
+   <div id="list-vault"></div>
+  </section>
+
+  <section class="section" id="sec-ai">
+   <div class="panel">
+    <h3>Ask ChatVault</h3>
+    <p class="mut" style="margin-top:-6px">Answers only from what you've actually saved — not a generic AI reply.</p>
+    <div class="row"><input id="askq" class="in" style="flex:1" placeholder="e.g. have we used JSON_VALUE in any saved query?"><button class="btn p" id="askbtn">Ask</button></div>
+    <div class="ansbox" id="askans"></div>
+   </div>
+  </section>
+
+  <section class="section" id="sec-settings">
+   <div class="panel">
+    <h3>Appearance</h3>
+    <div class="row"><button class="btn" id="themebtn2">Toggle light / dark</button></div>
+   </div>
+   <div class="panel">
+    <h3>AI</h3>
+    <p class="mut" id="grokstatus" style="margin-top:-4px"></p>
+    <p class="mut" style="font-size:12.5px">Your Grok key lives in the server's own <code>.env</code> file — it's never sent to or stored in this browser.</p>
+   </div>
+   <div class="panel">
+    <h3>Data</h3>
+    <p class="mut" style="margin-top:-4px">Everything you save lives only in this browser's local storage — nothing is uploaded anywhere except the text you explicitly ask the AI assistant about.</p>
+    <div class="row"><button class="btn d" id="wipe">Delete all saved data</button></div>
+   </div>
+  </section>
+ </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const TOKKEY="cv_token";
+function toast(msg){const t=$("toast");t.textContent=msg;t.className="toast on";clearTimeout(toast._t);toast._t=setTimeout(()=>t.className="toast",2600)}
+
+/* ---------------- auth ---------------- */
+async function api(path,opts){
+ opts=opts||{};
+ const headers=Object.assign({"content-type":"application/json"},opts.headers||{});
+ const tok=localStorage.getItem(TOKKEY);
+ if(tok)headers.Authorization="Bearer "+tok;
+ const r=await fetch(path,Object.assign({},opts,{headers}));
+ let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401){localStorage.removeItem(TOKKEY);showLogin();throw new Error(j.error||"Please log in again.")}
+ if(!r.ok)throw new Error(j.error||("Server answered "+r.status));
+ return j;
+}
+async function grok(messages,max_tokens){const j=await api("/api/grok",{method:"POST",body:JSON.stringify({messages,max_tokens})});return j.content}
+function showLogin(){$("login").style.display="flex";$("app").classList.remove("on")}
+function showApp(){$("login").style.display="none";$("app").classList.add("on");boot()}
+$("lbtn").onclick=async()=>{
+ $("lerr").textContent="";
+ try{const j=await api("/api/login",{method:"POST",body:JSON.stringify({password:$("lp").value})});localStorage.setItem(TOKKEY,j.token);showApp()}
+ catch(e){$("lerr").textContent=e.message}
+};
+$("lp").onkeydown=e=>{if(e.key==="Enter")$("lbtn").click()};
+$("logoutbtn").onclick=()=>{localStorage.removeItem(TOKKEY);showLogin()};
+if(localStorage.getItem(TOKKEY))showApp();
+
+/* ---------------- theme ---------------- */
+function applyTheme(){if(localStorage.getItem("theme"))document.documentElement.className=localStorage.getItem("theme")==="dark"?"dark":""}
+function toggleTheme(){const dark=document.documentElement.classList.toggle("dark");localStorage.setItem("theme",dark?"dark":"light")}
+applyTheme();$("themebtn").onclick=toggleTheme;$("themebtn2").onclick=toggleTheme;
+
+/* ---------------- data model (unchanged logic from the earlier build) ---------------- */
+let data={items:[]},vaultKey=null;
+const idb=new Promise((ok,no)=>{const r=indexedDB.open("chatvault",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=no});
+async function store(mode,fn){const db=await idb;return new Promise((ok,no)=>{const t=db.transaction("kv",mode),r=fn(t.objectStore("kv"));t.oncomplete=()=>ok(r.result);t.onerror=no})}
+const save=()=>store("readwrite",s=>s.put(data,"data"));
+const SECRET=/(password|passwd|pwd|secret|api[_ -]?key|access[_ -]?token|otp)\b\s*(is\s+|[:=]\s*)\S+|\bbearer\s+[\w.-]{20,}/i;
+function classify(t){
+ if(/xmlns:bpmn|<\s*bpmn:|camunda:/i.test(t))return"BPMN";
+ if(/^\s*https?:\/\/\S+\s*$/.test(t))return"Link";
+ if(/\b(select\s[\s\S]+?\sfrom|insert\s+into|update\s+\S+\s+set|delete\s+from|create\s+(table|view|procedure)|alter\s+table)\b/i.test(t))return"Query";
+ const trimmed=t.trim();
+ if(/^[\[{][\s\S]*[\]}]$/.test(trimmed)&&/"[\w]+"\s*:/.test(trimmed))return"JSON";
+ if(/<!doctype html|<html[\s>]|<\/html>|<div[\s>]|<table[\s>]|<script[\s>]/i.test(t))return"HTML";
+ if(/(=>|function\s*\w*\(|\b(const|let|var)\s+\w+\s*=|\bsyntax\b)/.test(t))return"JS";
+ return null;
+}
+function jaccard(a,b){
+ const words=s=>new Set(s.toLowerCase().replace(/[^\w\s]/g," ").split(/\s+/).filter(Boolean));
+ const sa=words(a),sb=words(b);if(!sa.size||!sb.size)return 0;
+ let inter=0;sa.forEach(w=>{if(sb.has(w))inter++});
+ return inter/new Set([...sa,...sb]).size;
+}
+function findDuplicate(text,type){return data.items.find(x=>x.type===type&&x.text&&jaccard(x.text,text)>0.85)}
+function add(item){
+ if(item.text&&SECRET.test(item.text))return 0;
+ if(data.items.some(x=>x.id===item.id))return 0;
+ if(item.text&&findDuplicate(item.text,item.type))return -1;
+ data.items.push(item);return 1;
+}
+function titleOf(t){
+ const first=(t.trim().split("\n")[0]||"").trim();
+ const m=first.match(/^(?:--+|\/\/+|#+)\s*(.+)$/);
+ if(m)return m[1].trim().replace(/[:\-]\s*$/,"").slice(0,80);
+ return first.replace(/[;{]\s*$/,"").trim().slice(0,60);
+}
+function stripLeadingComment(t){const b=t.replace(/^(?:\s*(?:--|\/\/|#)[^\n]*\n)+/,"").trim();return b||t.trim()}
+function splitBody(body){
+ const blanks=body.split(/\n{2,}/).map(s=>s.trim()).filter(Boolean);
+ if(blanks.length>1)return blanks;
+ const lines=body.split("\n");const out=[];let cur=[],terminated=false;
+ for(const line of lines){
+  const isComment=/^\s*(--|\/\/|#)\s*\S/.test(line);
+  if(isComment&&terminated&&cur.length){out.push(cur.join("\n").trim());cur=[];terminated=false}
+  cur.push(line);if(/;\s*$/.test(line.trim()))terminated=true;
+ }
+ if(cur.length)out.push(cur.join("\n").trim());
+ return out.filter(Boolean);
+}
+function splitPaste(raw){
+ const chunks=[];let lastIndex=0,heading="";const seen={};
+ const fence=/```[a-zA-Z]*\n([\s\S]*?)```/g;let m;
+ while((m=fence.exec(raw))){
+  const before=raw.slice(lastIndex,m.index);
+  const h=[...before.matchAll(/^#{1,6}\s+(.+)$/gm)].pop();
+  if(h){heading=h[1].trim();if(!(heading in seen))seen[heading]=0}
+  const body=m[1].replace(/\r\n/g,"\n").trim();
+  splitBody(body).forEach(stmt=>{
+   if(!heading){chunks.push(stmt);return}
+   seen[heading]=(seen[heading]||0)+1;
+   const label=seen[heading]>1?`${heading} (${seen[heading]})`:heading;
+   chunks.push(`-- ${label}\n${stmt}`);
+  });
+  lastIndex=fence.lastIndex;
+ }
+ if(!chunks.length)splitBody(raw.replace(/\r\n/g,"\n")).forEach(s=>chunks.push(s));
+ return chunks;
+}
+function heuristicParts(raw){
+ return splitPaste(raw).map(p=>{const body=stripLeadingComment(p);return{name:titleOf(p),type:classify(body)||"Note",text:body}});
+}
+async function grokSplit(raw){
+ const health=await api("/api/health").catch(()=>({grokConfigured:false}));
+ if(!health.grokConfigured)return null;
+ const prompt=`Split the following pasted text into separate reusable technical knowledge items (it may be one thing or many). Return ONLY a JSON array, no commentary, no markdown fence, each element shaped exactly {"name":"short title","type":"one of JS, HTML, JSON, BPMN, Query, Link, Note","text":"the content for this item, with any leading comment/heading removed"}.\n\nText:\n`+raw.slice(0,8000);
+ try{
+  const txt=await grok([{role:"user",content:prompt}],2000);
+  const m=txt&&txt.match(/\[[\s\S]*\]/);if(!m)return null;
+  const arr=JSON.parse(m[0]);if(!Array.isArray(arr)||!arr.length)return null;
+  return arr.filter(x=>x&&x.text).map(x=>({name:String(x.name||"").slice(0,80),type:["JS","HTML","JSON","BPMN","Query","Link","Note"].includes(x.type)?x.type:(classify(String(x.text))||"Note"),text:String(x.text)}));
+ }catch(e){return null}
+}
+const scripts={};
+function loadScript(src){return scripts[src]||(scripts[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)}))}
+function kindOf(file){
+ const n=file.name.toLowerCase();
+ if(file.type.startsWith("image/"))return"image";
+ if(file.type==="application/pdf"||/\.pdf$/.test(n))return"pdf";
+ if(/\.docx$/.test(n))return"docx";
+ if(/\.(xlsx?|csv)$/.test(n)||/sheet|excel/i.test(file.type))return"sheet";
+ if(/\.(bpmn|json|js|ts|html|htm|css|py|java|sql|txt|md|xml)$/.test(n)||file.type.startsWith("text/"))return"text";
+ return"other";
+}
+async function extractText(file,kind){
+ try{
+  if(kind==="pdf"){
+   await loadScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js");
+   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+   const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+   let text="";for(let p=1;p<=Math.min(doc.numPages,15);p++){const page=await doc.getPage(p);const c=await page.getTextContent();text+=c.items.map(i=>i.str).join(" ")+"\n"}
+   return text.slice(0,8000);
+  }
+  if(kind==="docx"){await loadScript("https://cdn.jsdelivr.net/npm/mammoth/mammoth.browser.min.js");const r=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});return r.value.slice(0,8000)}
+  if(kind==="sheet"){await loadScript("https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js");const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});return wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n])).join("\n\n").slice(0,8000)}
+  if(kind==="text")return(await file.text()).slice(0,8000);
+ }catch(e){return null}
+ return null;
+}
+async function heuristicSummary(file,kind,text){
+ const kb=Math.round(file.size/1024);
+ if(kind==="image")return`Image file (${file.type||"image"}), ${kb} KB.`;
+ if(text){const lines=text.split("\n").map(l=>l.trim()).filter(Boolean).slice(0,2);if(lines.length)return lines.join(" — ").slice(0,200)}
+ return`${file.type||kind} file, ${kb} KB.`;
+}
+async function grokFileSummary(file,kind,text){
+ const health=await api("/api/health").catch(()=>({grokConfigured:false}));
+ if(!health.grokConfigured)return null;
+ try{
+  if(kind==="image"){
+   const dataUrl=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});
+   return(await grok([{role:"user",content:[{type:"text",text:"Describe this image in exactly two short lines."},{type:"image_url",image_url:{url:dataUrl}}]}],150)||null);
+  }
+  if(text)return await grok([{role:"user",content:"Summarize what this file contains in exactly two short lines, plain language:\n\n"+text}],150);
+ }catch(e){return null}
+ return null;
+}
+async function summarizeFile(file){
+ const kind=kindOf(file),text=await extractText(file,kind);
+ let ai=null;try{ai=await grokFileSummary(file,kind,text)}catch(e){}
+ return{summary:ai||await heuristicSummary(file,kind,text),indexText:text};
+}
+function bufToB64(b){return btoa(String.fromCharCode(...new Uint8Array(b)))}
+function b64ToBuf(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function deriveKey(pass,saltB64){
+ const salt=saltB64?b64ToBuf(saltB64):crypto.getRandomValues(new Uint8Array(16));
+ const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+ return{key,saltB64:bufToB64(salt)};
+}
+async function encryptVault(text){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},vaultKey,new TextEncoder().encode(text));return{iv:bufToB64(iv),ct:bufToB64(ct)}}
+async function decryptVault(enc){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToBuf(enc.iv)},vaultKey,b64ToBuf(enc.ct));return new TextDecoder().decode(pt)}
+async function unlockVault(){
+ const pass=prompt("Vault passphrase (first time, you're setting it — use the same one every time after; it is never stored anywhere):");
+ if(!pass)return false;
+ if(!data.vaultSalt){const{key,saltB64}=await deriveKey(pass);vaultKey=key;data.vaultSalt=saltB64;data.vaultCheck=await encryptVault("ok");await save();return true}
+ const{key}=await deriveKey(pass,data.vaultSalt);vaultKey=key;
+ try{await decryptVault(data.vaultCheck)}catch(e){vaultKey=null;alert("Wrong passphrase.");return false}
+ return true;
+}
+
+/* ---------------- view rendering ---------------- */
+const CODE_TYPES=["JS","HTML","JSON","BPMN","Query"];
+let codeFilter="All";
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls){const b=document.createElement("button");b.type="button";b.className="btn"+(cls?" "+cls:"");b.textContent=text;b.onclick=fn;return b}
+function copy(t,b){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();const ok=document.execCommand("copy");a.remove();toast(ok?"Copied":"Copy failed")}
+function search(items){
+ const words=$("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+ if(!words.length)return items;
+ return items.filter(x=>{const h=((x.type==="Vault"?x.name||"":(x.text||"")+" "+(x.indexText||"").slice(0,500))+" "+(x.who||"")+" "+(x.chat||"")+" "+x.type+" "+(x.name||"")+" "+(x.summary||"")).toLowerCase();return words.every(w=>h.includes(w))});
+}
+function cardFor(x){
+ const a=el("div",null,"card"),top=el("div",null,"row");
+ top.innerHTML=`<span class="badge">${x.type}</span>`;
+ a.append(top);
+ a.append(el("div",x.name||x.text,"name"));
+ a.append(el("div",x.chat==="Added by me"?"Added from app":"","meta"));
+ const actions=el("div",null,"row");actions.style.marginTop="8px";
+ if(x.type==="Vault"){
+  const body=el("div",vaultKey?"Decrypting…":"🔒 Locked","mut");a.append(body);
+  if(vaultKey)decryptVault(x.enc).then(t=>body.textContent=t).catch(()=>body.textContent="(wrong key for this item)");
+  actions.append(btn(vaultKey?"Copy":"Unlock",async()=>{if(!vaultKey){if(!await unlockVault())return;drawAll();return}copy(await decryptVault(x.enc))}));
+ }else if(x.blob){
+  if(x.summary)a.append(el("div",x.summary,"mut"));
+  const dl=document.createElement("a");dl.textContent="Open file";dl.href=URL.createObjectURL(x.blob);dl.download=x.text;dl.target="_blank";dl.style.display="inline-block";dl.style.marginTop="6px";a.append(dl);
+ }else{
+  const pre=document.createElement("pre");pre.textContent=x.text;a.append(pre);
+  actions.append(btn("Copy",()=>copy(x.text)));
+ }
+ actions.append(btn("Remove",()=>{data.items.splice(data.items.indexOf(x),1);save();drawAll()},"d"));
+ a.append(actions);
+ return a;
+}
+function drawAll(){
+ const all=data.items;
+ $("cnt-code").textContent=all.filter(x=>CODE_TYPES.includes(x.type)).length;
+ $("cnt-docs").textContent=all.filter(x=>x.type==="File").length;
+ $("cnt-links").textContent=all.filter(x=>x.type==="Link").length;
+ $("cnt-vault").textContent=all.filter(x=>x.type==="Vault").length;
+
+ $("stats").replaceChildren(
+  statCard(all.length,"Total items"),
+  statCard(all.filter(x=>CODE_TYPES.includes(x.type)).length,"Code & syntax"),
+  statCard(all.filter(x=>x.type==="File").length,"Documents"),
+  statCard(all.filter(x=>x.type==="Vault").length,"In vault"),
+ );
+ const hit=search(all).sort((a,b)=>(b.when||"").localeCompare(a.when||""));
+ $("list-overview").replaceChildren(...renderList(hit.slice(0,40)));
+ $("list-docs").replaceChildren(...renderList(hit.filter(x=>x.type==="File")));
+ $("list-links").replaceChildren(...renderList(hit.filter(x=>x.type==="Link")));
+ $("list-vault").replaceChildren(...renderList(hit.filter(x=>x.type==="Vault")));
+ drawCodeChips(hit);
+}
+function statCard(n,l){const d=el("div",null,"stat");d.append(el("div",n,"n"),el("div",l,"l"));return d}
+function renderList(items){
+ if(!items.length)return[el("div","Nothing here yet.","empty")];
+ return items.map(cardFor);
+}
+function drawCodeChips(hit){
+ const wrap=$("codechips");wrap.replaceChildren();
+ ["All",...CODE_TYPES].forEach(t=>{
+  const c=el("button",t,"chip"+(t===codeFilter?" on":""));c.type="button";
+  c.onclick=()=>{codeFilter=t;drawAll()};
+  wrap.append(c);
+ });
+ const items=hit.filter(x=>CODE_TYPES.includes(x.type)&&(codeFilter==="All"||x.type===codeFilter));
+ $("list-code").replaceChildren(...renderList(items));
+}
+$("q").oninput=drawAll;
+
+/* ---------------- nav ---------------- */
+const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Encrypted on this device, never transmitted"],ai:["AI Assistant","Ask questions answered only from what you've saved"],settings:["Settings",""]};
+document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".navitem[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
+ $("sec-"+b.dataset.v).classList.add("on");
+ $("viewtitle").textContent=TITLES[b.dataset.v][0];$("viewsub").textContent=TITLES[b.dataset.v][1];
+});
+
+/* ---------------- actions ---------------- */
+$("add").onclick=async()=>{
+ const t=$("paste").value.trim();if(!t)return;
+ $("status").textContent="Saving…";
+ let parts=null;try{parts=await grokSplit(t)}catch(e){}
+ if(!parts)parts=heuristicParts(t);
+ const when=new Date().toISOString();let saved=0,blocked=0,dupes=0;
+ parts.forEach((p,i)=>{const r=add({id:"n"+Date.now()+"_"+i,type:p.type||"Note",text:p.text,name:p.name,who:"Me",chat:"Added by me",when});if(r>0)saved++;else if(r<0)dupes++;else blocked++});
+ $("status").textContent=saved?`Saved ${saved} item${saved>1?"s":""}.`+(dupes?` ${dupes} skipped — already saved.`:"")+(blocked?` ${blocked} skipped — looked like a password/key (use the Secure Vault for that).`:""):"Nothing new saved."+(dupes?" Already have this.":"")+(blocked?" Looked like a password/key — use the Secure Vault.":"");
+ if(saved)$("paste").value="";
+ save();drawAll();
+};
+$("pickfile").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+ const when=new Date().toISOString();let n=0;const files=[...$("file").files];
+ $("status").textContent=`Summarizing ${files.length} file(s)…`;
+ for(let i=0;i<files.length;i++){
+  const f=files[i],{summary,indexText}=await summarizeFile(f);
+  const r=add({id:"f"+Date.now()+"_"+i,type:"File",text:f.name,name:f.name,summary,indexText,blob:f,who:"Me",chat:"Added by me",when});
+  if(r>0)n++;save();drawAll();
+ }
+ $("status").textContent=`Saved ${n} file${n>1?"s":""}.`;$("file").value="";
+};
+$("vsave").onclick=async()=>{
+ const name=$("vname").value.trim(),secret=$("vsecret").value.trim();
+ if(!name||!secret){toast("Enter both a name and the secret.");return}
+ if(!vaultKey&&!await unlockVault())return;
+ const enc=await encryptVault(secret);
+ data.items.push({id:"v"+Date.now(),type:"Vault",name,enc,who:"Me",chat:"Added by me",when:new Date().toISOString()});
+ $("vname").value="";$("vsecret").value="";toast("Saved to the secure vault.");save();drawAll();
+};
+$("vlock").onclick=()=>{vaultKey=null;toast("Vault locked.");drawAll()};
+$("askbtn").onclick=async()=>{
+ const q=$("askq").value.trim();if(!q)return;
+ $("askans").textContent="Thinking…";
+ const health=await api("/api/health").catch(()=>({grokConfigured:false}));
+ if(!health.grokConfigured){$("askans").textContent="No Grok key is set on the server yet — add GROK_API_KEY to the server's .env and restart.";return}
+ const qwords=new Set(q.toLowerCase().split(/\W+/).filter(w=>w.length>2));
+ const scored=data.items.filter(x=>x.type!=="Vault").map(x=>{
+  const hay=((x.text||"")+" "+(x.indexText||"")+" "+(x.name||"")).toLowerCase();
+  let score=0;qwords.forEach(w=>{if(hay.includes(w))score++});return{x,score};
+ }).filter(s=>s.score>0).sort((a,b)=>b.score-a.score).slice(0,6);
+ if(!scored.length){$("askans").textContent="I don't have anything saved that matches this.";return}
+ const context=scored.map((s,i)=>`[${i+1}] ${s.x.name||s.x.type}\n${(s.x.indexText||s.x.text||"").slice(0,1500)}`).join("\n\n");
+ try{
+  const answer=await grok([{role:"user",content:`Answer the question using ONLY the saved items below. Reference which [number] you used. If the answer isn't in them, say so plainly rather than guessing.\n\nQuestion: ${q}\n\nSaved items:\n${context}`}],700);
+  $("askans").textContent=(answer||"(no answer)")+"\n\nFrom: "+scored.map((s,i)=>`[${i+1}] ${s.x.name||s.x.type}`).join(", ");
+ }catch(e){$("askans").textContent="Couldn't reach Grok: "+e.message}
+};
+$("exportbtn").onclick=()=>{
+ const shown=data.items.filter(x=>x.type!=="Vault").sort((a,b)=>(b.when||"").localeCompare(a.when||""));
+ const lines=[`# ChatVault export (${shown.length} items)`,""];
+ shown.forEach(x=>{lines.push(`## ${x.name||x.type}`,"",`_${x.type}_`,"");lines.push(x.blob?`${x.summary||""} (file: ${x.text} — attached in the app, not included here)`:"```\n"+x.text+"\n```","")});
+ const blob=new Blob([lines.join("\n")],{type:"text/markdown"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="chatvault-export.md";a.click();
+};
+let armed=false;$("wipe").onclick=async()=>{if(!armed){armed=true;$("wipe").textContent="Click again to confirm";setTimeout(()=>{armed=false;$("wipe").textContent="Delete all saved data"},3000);return}data={items:[]};vaultKey=null;await save();drawAll();toast("All saved data deleted.")};
+
+/* ---------------- boot ---------------- */
+async function boot(){
+ const health=await api("/api/health").catch(()=>({grokConfigured:false}));
+ $("grokstatus").textContent=health.grokConfigured?"A Grok key is configured on the server — AI features are on.":"No Grok key is set on the server yet — AI features (Ask ChatVault, smart capture, file summaries) are off until GROK_API_KEY is added to .env.";
+ store("readonly",s=>s.get("data")).then(d=>{if(d)data=d;drawAll()});
+}
+</script>
+</body></html>

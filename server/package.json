@@ -1,0 +1,17 @@
+{
+  "name": "chatvault-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ChatVault backend: holds your Grok key and login password in .env, proxies AI calls, serves the app. No database — your saved items stay in your browser.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
