@@ -14,7 +14,7 @@
  --shadow:0 1px 2px rgba(0,0,0,.2),0 10px 30px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);background-image:radial-gradient(circle at 10% -10%,var(--ac-soft) 0,transparent 35%);background-attachment:fixed;color:var(--fg);-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
 h1,h2,h3{margin:0}
 .icon{width:18px;height:18px;flex:none}
@@ -41,8 +41,12 @@ header.top .sub{color:var(--mut);font-size:13px;margin-top:2px}
 .searchbar input{flex:1;border:none;background:none;outline:none}
 .searchbar .icon{color:var(--mut)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:24px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
-.stat .n{font-size:24px;font-weight:700}
+.stat{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
+.stat:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(20,20,40,.1)}
+.stat:nth-child(2){border-left-color:var(--ok)}
+.stat:nth-child(3){border-left-color:var(--warn)}
+.stat:nth-child(4){border-left-color:var(--danger)}
+.stat .n{font-size:26px;font-weight:700}
 .stat .l{color:var(--mut);font-size:12px;margin-top:2px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:10px;box-shadow:var(--shadow)}
 .card .name{font-weight:600;margin-bottom:3px}
@@ -98,10 +102,29 @@ textarea,.in{width:100%;border:1px solid var(--line);border-radius:9px;padding:1
 .jprio.Low{color:var(--ok)}
 .javatar{width:22px;height:22px;border-radius:50%;background:var(--ac-soft);color:var(--ac2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex:none}
 .jcard select{border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:3px 6px;font-size:12px}
+.duebadge{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--panel2);color:var(--mut);margin-left:auto}
+.duebadge.today{background:#e2995a22;color:var(--warn)}
+.duebadge.over{background:#ef6a6222;color:var(--danger)}
+.jcomments{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.jcbtn{border:none;background:none;color:var(--mut);font-size:12px;font-weight:600;cursor:pointer;padding:2px 0}
+.jcbtn:hover{color:var(--ac2)}
+.jcbody{margin-top:8px}
+.jcitem{background:var(--panel2);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12.5px}
+.jcwho{font-weight:600;margin-right:8px}
+.jcwhen{color:var(--mut);font-size:11px}
+.jctext{margin-top:4px;white-space:pre-wrap}
+.jcbody textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--panel2);resize:vertical;min-height:34px}
+/* ---------- analytics ---------- */
+.analyticsgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:980px){.analyticsgrid{grid-template-columns:1fr}}
 /* ---------- polls + checklists combined page ---------- */
-.subtabs{margin-bottom:16px}
+.subtabs{margin-bottom:18px;background:var(--panel2);display:inline-flex;padding:4px;border-radius:12px;border:1px solid var(--line)}
+.subtabs .chip{border:none;background:none;border-radius:8px}
+.subtabs .chip.on{background:var(--ac);color:#fff}
 .pollopt{display:flex;gap:8px;margin-bottom:6px}
 .pollopt input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel2)}
+.clitem{padding:6px 8px;border-radius:7px}
+.clitem:hover{background:var(--panel2)}
 .pbar-wrap{margin:8px 0}
 .pbar-label{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px}
 .pbar-track{background:var(--panel2);border-radius:20px;height:10px;overflow:hidden}
@@ -115,6 +138,18 @@ a{color:var(--ac2)}
 @media(max-width:820px){#app.on{flex-direction:column}nav.side{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:10px}
  .brand{display:none}.navitem{flex-direction:column;gap:4px;font-size:11px;white-space:nowrap}.navitem .count{display:none}.side-foot{display:none}
  main.view{padding:18px}}
+@media(max-width:700px){
+ header.top{flex-wrap:wrap}
+ .panel .row input,.panel .row select,.panel .row textarea{flex:1 1 130px}
+ .panel .row>button{flex:1 1 100%}
+ .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){
+ main.view{padding:14px}
+ .panel{padding:14px}
+ header.top h2{font-size:19px}
+ .stats{grid-template-columns:1fr 1fr}
+}
 </style></head>
 <body>
 
@@ -147,9 +182,19 @@ a{color:var(--ac2)}
 
   <section class="section on" id="sec-overview">
    <div class="stats" id="stats"></div>
-   <div class="panel" id="analyticspanel">
-    <h3>By type</h3>
-    <div id="analytics"></div>
+   <div class="analyticsgrid">
+    <div class="panel" id="analyticspanel">
+     <h3>By type</h3>
+     <div id="analytics"></div>
+    </div>
+    <div class="panel">
+     <h3>Tasks by status</h3>
+     <div id="analytics-tasks"></div>
+    </div>
+    <div class="panel">
+     <h3>Board by status</h3>
+     <div id="analytics-board"></div>
+    </div>
    </div>
    <div class="panel">
     <h3>Add something yourself</h3>
@@ -195,8 +240,9 @@ a{color:var(--ac2)}
    <div class="panel">
     <h3>Add a task or a knowledge request</h3>
     <div class="row">
-     <input id="taskinput" class="in" style="flex:1" placeholder="What needs doing — or what documentation/knowledge is missing?">
+     <input id="taskinput" class="in" style="flex:1;min-width:200px" placeholder="What needs doing — or what documentation/knowledge is missing?">
      <select id="taskkind"><option value="task">Task</option><option value="request">Knowledge request</option></select>
+     <input id="taskdue" class="in" type="date" style="max-width:150px" title="Due date (optional)">
      <button class="btn p" id="taskadd">Add</button>
     </div>
    </div>
@@ -216,7 +262,8 @@ a{color:var(--ac2)}
     <div class="row" style="margin-top:8px">
      <select id="boardtype"><option>Task</option><option>Bug</option><option>Story</option></select>
      <select id="boardpriority"><option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option></select>
-     <input id="boardassignee" class="in" style="max-width:170px;flex:1" placeholder="Assignee (optional)">
+     <input id="boardassignee" class="in" style="max-width:150px;flex:1" placeholder="Assignee (optional)">
+     <input id="boarddue" class="in" type="date" style="max-width:150px" title="Due date (optional)">
      <button class="btn p" id="boardadd">Create issue</button>
     </div>
    </div>
@@ -309,6 +356,16 @@ async function api(path,opts){
  return j;
 }
 async function grok(messages,max_tokens){const j=await api("/api/grok",{method:"POST",body:JSON.stringify({messages,max_tokens})});return j.content}
+function friendlyGrokError(msg){
+ msg=msg||"";
+ if(/permission-denied|credits or licenses|console\.x\.ai/i.test(msg)){
+  return "Your xAI team has no credits — Grok is rejecting every request until that's fixed. Add a payment method at console.x.ai (your team's billing page) to turn AI features back on. This isn't something this app can fix on its own.";
+ }
+ if(/no grok key|GROK_API_KEY/i.test(msg)){
+  return "No Grok key is set on the server yet — add GROK_API_KEY to the server's .env and restart.";
+ }
+ return "Couldn't reach Grok: "+msg;
+}
 boot();
 
 /* ---------------- theme ---------------- */
@@ -595,7 +652,7 @@ $("askbtn").onclick=async()=>{
  try{
   const answer=await grok([{role:"user",content:`Answer the question using ONLY the saved items below. Reference which [number] you used. If the answer isn't in them, say so plainly rather than guessing.\n\nQuestion: ${q}\n\nSaved items:\n${context}`}],700);
   $("askans").textContent=(answer||"(no answer)")+"\n\nFrom: "+scored.map((s,i)=>`[${i+1}] ${s.x.name||s.x.type}`).join(", ");
- }catch(e){$("askans").textContent="Couldn't reach Grok: "+e.message}
+ }catch(e){$("askans").textContent=friendlyGrokError(e.message)}
 };
 $("exportbtn").onclick=()=>{
  const shown=data.items.filter(x=>x.type!=="Vault").sort((a,b)=>(b.when||"").localeCompare(a.when||""));
@@ -614,6 +671,36 @@ async function loadTasks(){
  lastTasks=j.tasks||[];
  $("cnt-tasks").textContent=lastTasks.length;
  drawTaskChips();
+ drawStatusAnalytics();
+}
+function barRow(label,count,max,color){
+ const pct=max?Math.round(count/max*100):0;
+ const wrap=el("div",null,"pbar-wrap");
+ wrap.innerHTML=`<div class="pbar-label"><span>${label}</span><span>${count}</span></div><div class="pbar-track"><div class="pbar-fill" style="width:${pct}%${color?";background:"+color:""}"></div></div>`;
+ return wrap;
+}
+function drawStatusAnalytics(){
+ const box1=$("analytics-tasks");
+ if(box1){
+  if(!lastTasks.length)box1.replaceChildren(el("div","No tasks yet — add one on the Tasks page.","empty"));
+  else{
+   const labels={todo:"To do",doing:"Doing",done:"Done"};
+   const counts={todo:0,doing:0,done:0};
+   lastTasks.forEach(t=>{counts[t.status]=(counts[t.status]||0)+1});
+   const max=Math.max(...Object.values(counts),1);
+   box1.replaceChildren(...Object.keys(labels).map(k=>barRow(labels[k],counts[k],max)));
+  }
+ }
+ const box2=$("analytics-board");
+ if(box2){
+  if(!lastBoard.length)box2.replaceChildren(el("div","No board issues yet — create one on the Board page.","empty"));
+  else{
+   const counts={backlog:0,progress:0,review:0,done:0};
+   lastBoard.forEach(it=>{counts[it.status]=(counts[it.status]||0)+1});
+   const max=Math.max(...Object.values(counts),1);
+   box2.replaceChildren(...Object.keys(JBOARD_STATUS_LABELS).map(k=>barRow(JBOARD_STATUS_LABELS[k],counts[k],max,"var(--ok)")));
+  }
+ }
 }
 function drawTaskChips(){
  const wrap=$("taskchips");wrap.replaceChildren();
@@ -634,6 +721,8 @@ function taskCard(t){
  const c=el("div",null,"tcard");
  const top=el("div",null,"row");
  if(t.kind==="request")top.innerHTML=`<span class="badge">Request</span>`;
+ const db=dueBadge(t.dueDate,t.status==="done");
+ if(db)top.append(db);
  c.append(top);
  c.append(el("div",t.title));
  const row=el("div",null,"row");
@@ -648,7 +737,8 @@ function taskCard(t){
 $("taskadd").onclick=async()=>{
  const title=$("taskinput").value.trim();if(!title)return;
  const kind=$("taskkind").value;
- try{await api("/api/tasks",{method:"POST",body:JSON.stringify({title,kind})});$("taskinput").value="";loadTasks()}catch(e){toast(e.message)}
+ const dueDate=$("taskdue").value||null;
+ try{await api("/api/tasks",{method:"POST",body:JSON.stringify({title,kind,dueDate})});$("taskinput").value="";$("taskdue").value="";loadTasks()}catch(e){toast(e.message)}
 };
 $("taskinput").onkeydown=e=>{if(e.key==="Enter")$("taskadd").click()};
 
@@ -659,6 +749,7 @@ async function loadBoard(){
  lastBoard=j.issues||[];
  $("cnt-board").textContent=lastBoard.length;
  drawBoard();
+ drawStatusAnalytics();
 }
 function initials(name){
  name=(name||"").trim();if(!name)return"?";
@@ -679,6 +770,8 @@ function jiraCard(it){
  meta.append(el("span",it.priority,"jprio "+it.priority));
  meta.append(el("div",initials(it.assignee),"javatar"));
  c.append(meta);
+ const db=dueBadge(it.dueDate,it.status==="done");
+ if(db)c.append(db);
  const row=el("div",null,"row");row.style.marginTop="8px";
  const sel=document.createElement("select");
  Object.keys(JBOARD_STATUS_LABELS).forEach(st=>{const o=document.createElement("option");o.value=st;o.textContent=JBOARD_STATUS_LABELS[st];if(st===it.status)o.selected=true;sel.append(o)});
@@ -686,6 +779,7 @@ function jiraCard(it){
  row.append(sel);
  row.append(btn("Delete",async()=>{try{await api("/api/board/"+it.id,{method:"DELETE"});loadBoard()}catch(e){toast(e.message)}},"d"));
  c.append(row);
+ c.append(commentsBlock(it));
  return c;
 }
 function drawBoard(){
@@ -708,14 +802,52 @@ document.querySelectorAll(".jcol").forEach(col=>{
 });
 $("boardadd").onclick=async()=>{
  const title=$("boardtitle").value.trim();if(!title)return;
- const body={title,description:$("boarddesc").value.trim(),type:$("boardtype").value,priority:$("boardpriority").value,assignee:$("boardassignee").value.trim()};
+ const body={title,description:$("boarddesc").value.trim(),type:$("boardtype").value,priority:$("boardpriority").value,assignee:$("boardassignee").value.trim(),dueDate:$("boarddue").value||null};
  try{
   await api("/api/board",{method:"POST",body:JSON.stringify(body)});
-  $("boardtitle").value="";$("boarddesc").value="";$("boardassignee").value="";
+  $("boardtitle").value="";$("boarddesc").value="";$("boardassignee").value="";$("boarddue").value="";
   loadBoard();
  }catch(e){toast(e.message)}
 };
 $("boardtitle").onkeydown=e=>{if(e.key==="Enter")$("boardadd").click()};
+
+/* ---------------- due dates + comments (Tasks + Board) ---------------- */
+function dueBadge(dueDate,done){
+ if(!dueDate)return null;
+ const today=new Date().toISOString().slice(0,10);
+ let cls="duebadge",label=dueDate;
+ if(!done&&dueDate<today){cls+=" over";label="Overdue — "+dueDate}
+ else if(dueDate===today){cls+=" today";label="Due today"}
+ else{label="Due "+dueDate}
+ return el("span",label,cls);
+}
+function commentsBlock(it){
+ const wrap=el("div",null,"jcomments");
+ const n=(it.comments||[]).length;
+ const toggle=el("button",(n?"💬 "+n+" comment"+(n>1?"s":""):"💬 Add a comment"),"jcbtn");
+ toggle.type="button";
+ const body=el("div",null,"jcbody");body.style.display="none";
+ (it.comments||[]).forEach(c=>{
+  const row=el("div",null,"jcitem");
+  row.innerHTML=`<span class="jcwho">${c.who}</span><span class="jcwhen">${new Date(c.when).toLocaleString()}</span>`;
+  row.append(el("div",c.text,"jctext"));
+  const del=btn("Remove",async()=>{try{await api("/api/board/"+it.id+"/comments/"+c.id,{method:"DELETE"});loadBoard()}catch(e){toast(e.message)}},"d");
+  del.style.fontSize="11px";
+  row.append(del);
+  body.append(row);
+ });
+ const addrow=el("div",null,"row");addrow.style.marginTop="6px";
+ const ta=document.createElement("textarea");ta.rows=1;ta.placeholder="Add a comment…";ta.style.flex="1";
+ const send=btn("Send",async()=>{
+  const text=ta.value.trim();if(!text)return;
+  try{await api("/api/board/"+it.id+"/comments",{method:"POST",body:JSON.stringify({text,who:"Me"})});loadBoard()}catch(e){toast(e.message)}
+ });
+ addrow.append(ta,send);
+ body.append(addrow);
+ toggle.onclick=()=>{body.style.display=body.style.display==="none"?"block":"none"};
+ wrap.append(toggle,body);
+ return wrap;
+}
 
 /* ---------------- polls (shared quick votes) ---------------- */
 let pollsSubTab="polls";
@@ -736,7 +868,9 @@ drawPollSubtabs();
 function pollOptRow(val){
  const row=el("div",null,"pollopt");
  const inp=document.createElement("input");inp.placeholder="Option";inp.value=val||"";
- row.append(inp);return row;
+ const rm=document.createElement("button");rm.type="button";rm.className="btn d";rm.textContent="✕";rm.title="Remove this option";
+ rm.onclick=()=>row.remove();
+ row.append(inp,rm);return row;
 }
 function resetPollForm(){$("polloptions").replaceChildren(pollOptRow(),pollOptRow())}
 $("polladdopt").onclick=()=>$("polloptions").append(pollOptRow());
@@ -803,7 +937,7 @@ $("sumbtn").onclick=async()=>{
  try{
   const out=await grok([{role:"user",content:"Summarize this Teams conversation or meeting transcript. Give: 1) a short paragraph summary, 2) technical topics / configs / code mentioned (if any), 3) decisions made (if any), 4) errors and their solutions (if any), 5) clear action items as a bullet list (who owns each, if mentioned). Skip any section that doesn't apply — don't pad it.\n\n"+t.slice(0,8000)}],900);
   $("sumans").textContent=out||"(no summary)";
- }catch(e){$("sumans").textContent="Couldn't reach Grok: "+e.message}
+ }catch(e){$("sumans").textContent=friendlyGrokError(e.message)}
 };
 
 /* ---------------- quiz generator ---------------- */
@@ -819,7 +953,7 @@ $("quizbtn").onclick=async()=>{
   const qs=m?JSON.parse(m[0]):null;
   if(!Array.isArray(qs)||!qs.length){$("quizout").replaceChildren(el("div","Couldn't generate a quiz from that.","mut"));return}
   $("quizout").replaceChildren(...qs.map(quizCard));
- }catch(e){$("quizout").replaceChildren(el("div","Couldn't generate a quiz: "+e.message,"mut"))}
+ }catch(e){$("quizout").replaceChildren(el("div",friendlyGrokError(e.message),"mut"))}
 };
 function quizCard(q){
  const c=el("div",null,"card");
@@ -843,12 +977,18 @@ function checklistCard(c){
  const card=el("div",null,"card");
  card.append(el("div",c.title,"name"));
  const done=c.items.filter(i=>i.done).length;
- card.append(el("div",`${done} / ${c.items.length} done`,"meta"));
+ const total=c.items.length;
+ const pct=total?Math.round(done/total*100):0;
+ const pwrap=el("div",null,"pbar-wrap");
+ pwrap.innerHTML=`<div class="pbar-label"><span>${done} / ${total} done</span><span>${pct}%</span></div><div class="pbar-track"><div class="pbar-fill" style="width:${pct}%;background:var(--ok)"></div></div>`;
+ card.append(pwrap);
  c.items.forEach(item=>{
-  const row=el("label",null,"row");row.style.margin="4px 0";row.style.cursor="pointer";
+  const row=el("label",null,"row clitem");row.style.margin="6px 0";row.style.cursor="pointer";
   const cb=document.createElement("input");cb.type="checkbox";cb.checked=item.done;
   cb.onchange=async()=>{try{await api("/api/checklists/"+c.id+"/items/"+item.id,{method:"PATCH",body:JSON.stringify({done:cb.checked})});loadChecklists()}catch(e){toast(e.message)}};
-  row.append(cb,el("span",item.text));
+  const span=el("span",item.text);
+  if(item.done){span.style.textDecoration="line-through";span.style.color="var(--mut)"}
+  row.append(cb,span);
   card.append(row);
  });
  const addrow=el("div",null,"row");addrow.style.marginTop="8px";
@@ -876,6 +1016,7 @@ async function boot(){
  const health=await api("/api/health").catch(()=>({grokConfigured:false}));
  $("grokstatus").textContent=health.grokConfigured?"A Grok key is configured on the server — AI features are on.":"No Grok key is set on the server yet — AI features (Ask ChatVault, smart capture, file summaries) are off until GROK_API_KEY is added to .env.";
  store("readonly",s=>s.get("data")).then(d=>{if(d)data=d;drawAll()});
+ loadTasks();loadBoard();
 }
 </script>
 </body></html>

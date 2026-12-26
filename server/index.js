@@ -82,13 +82,14 @@ app.get("/api/tasks", (req, res) => {
   res.json({ tasks });
 });
 app.post("/api/tasks", (req, res) => {
-  const { title, kind } = req.body || {};
+  const { title, kind, dueDate } = req.body || {};
   if (!title || !title.trim()) return res.status(400).json({ error: "Task needs a title." });
   const task = {
     id: uid(),
     title: title.trim(),
     status: "todo",
     kind: kind === "request" ? "request" : "task",
+    dueDate: typeof dueDate === "string" && dueDate ? dueDate : null,
     createdAt: Date.now(),
   };
   tasks.unshift(task);
@@ -98,9 +99,10 @@ app.post("/api/tasks", (req, res) => {
 app.patch("/api/tasks/:id", (req, res) => {
   const t = tasks.find((x) => x.id === req.params.id);
   if (!t) return res.status(404).json({ error: "No such task." });
-  const { status, title } = req.body || {};
+  const { status, title, dueDate } = req.body || {};
   if (status && ["todo", "doing", "done"].includes(status)) t.status = status;
   if (typeof title === "string" && title.trim()) t.title = title.trim();
+  if (typeof dueDate === "string") t.dueDate = dueDate || null;
   saveData("tasks", tasks);
   res.json({ task: t });
 });
@@ -209,7 +211,7 @@ app.get("/api/board", (req, res) => {
   res.json({ issues: board });
 });
 app.post("/api/board", (req, res) => {
-  const { title, description, type, priority, assignee } = req.body || {};
+  const { title, description, type, priority, assignee, dueDate } = req.body || {};
   if (!title || !title.trim()) return res.status(400).json({ error: "Issue needs a title." });
   const issue = {
     id: uid(),
@@ -220,6 +222,8 @@ app.post("/api/board", (req, res) => {
     priority: BOARD_PRIORITIES.includes(priority) ? priority : "Medium",
     assignee: (assignee || "").trim(),
     status: "backlog",
+    dueDate: typeof dueDate === "string" && dueDate ? dueDate : null,
+    comments: [],
     createdAt: Date.now(),
   };
   board.unshift(issue);
@@ -229,13 +233,14 @@ app.post("/api/board", (req, res) => {
 app.patch("/api/board/:id", (req, res) => {
   const it = board.find((x) => x.id === req.params.id);
   if (!it) return res.status(404).json({ error: "No such issue." });
-  const { status, title, description, type, priority, assignee } = req.body || {};
+  const { status, title, description, type, priority, assignee, dueDate } = req.body || {};
   if (BOARD_STATUSES.includes(status)) it.status = status;
   if (typeof title === "string" && title.trim()) it.title = title.trim();
   if (typeof description === "string") it.description = description.trim();
   if (BOARD_TYPES.includes(type)) it.type = type;
   if (BOARD_PRIORITIES.includes(priority)) it.priority = priority;
   if (typeof assignee === "string") it.assignee = assignee.trim();
+  if (typeof dueDate === "string") it.dueDate = dueDate || null;
   saveData("board", board);
   res.json({ issue: it });
 });
@@ -243,6 +248,24 @@ app.delete("/api/board/:id", (req, res) => {
   board = board.filter((x) => x.id !== req.params.id);
   saveData("board", board);
   res.json({ ok: true });
+});
+app.post("/api/board/:id/comments", (req, res) => {
+  const it = board.find((x) => x.id === req.params.id);
+  if (!it) return res.status(404).json({ error: "No such issue." });
+  const { text, who } = req.body || {};
+  if (!text || !text.trim()) return res.status(400).json({ error: "Comment needs some text." });
+  if (!Array.isArray(it.comments)) it.comments = [];
+  const comment = { id: uid(), text: text.trim(), who: (who || "").trim() || "Me", when: Date.now() };
+  it.comments.push(comment);
+  saveData("board", board);
+  res.json({ issue: it });
+});
+app.delete("/api/board/:id/comments/:commentId", (req, res) => {
+  const it = board.find((x) => x.id === req.params.id);
+  if (!it) return res.status(404).json({ error: "No such issue." });
+  it.comments = (it.comments || []).filter((c) => c.id !== req.params.commentId);
+  saveData("board", board);
+  res.json({ issue: it });
 });
 
 app.use(express.static(path.join(__dirname, "public")));
