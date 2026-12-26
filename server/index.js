@@ -53,6 +53,9 @@ function uid() {
 let tasks = loadData("tasks", []);
 let polls = loadData("polls", []);
 let checklists = loadData("checklists", []);
+let kudos = loadData("kudos", []);
+let standups = loadData("standups", []);
+let wiki = loadData("wiki", []);
 let board = loadData("board", []);
 let boardSeq = loadData("board_seq", { n: 0 });
 function nextIssueKey() {
@@ -215,6 +218,94 @@ app.patch("/api/checklists/:id/items/:itemId", (req, res) => {
 app.delete("/api/checklists/:id", (req, res) => {
   checklists = checklists.filter((x) => x.id !== req.params.id);
   saveData("checklists", checklists);
+  res.json({ ok: true });
+});
+
+// --- Kudos (lightweight peer recognition, Karma-style) ---
+app.get("/api/kudos", (req, res) => {
+  res.json({ kudos });
+});
+app.post("/api/kudos", (req, res) => {
+  const { to, from, message } = req.body || {};
+  if (!to || !to.trim()) return res.status(400).json({ error: "Kudos needs a recipient." });
+  const k = {
+    id: uid(),
+    to: to.trim(),
+    from: (from || "").trim(),
+    message: (message || "").trim(),
+    createdAt: Date.now(),
+  };
+  kudos.push(k);
+  saveData("kudos", kudos);
+  res.json({ kudos: k });
+});
+app.delete("/api/kudos/:id", (req, res) => {
+  kudos = kudos.filter((x) => x.id !== req.params.id);
+  saveData("kudos", kudos);
+  res.json({ ok: true });
+});
+
+// --- Standups (async daily check-ins, ScrumGenius-style) ---
+app.get("/api/standups", (req, res) => {
+  res.json({ standups });
+});
+app.post("/api/standups", (req, res) => {
+  const { author, yesterday, today, blockers } = req.body || {};
+  if (!author || !author.trim()) return res.status(400).json({ error: "Standup needs your name." });
+  const s = {
+    id: uid(),
+    author: author.trim(),
+    yesterday: (yesterday || "").trim(),
+    today: (today || "").trim(),
+    blockers: (blockers || "").trim(),
+    createdAt: Date.now(),
+  };
+  standups.push(s);
+  saveData("standups", standups);
+  res.json({ standup: s });
+});
+app.delete("/api/standups/:id", (req, res) => {
+  standups = standups.filter((x) => x.id !== req.params.id);
+  saveData("standups", standups);
+  res.json({ ok: true });
+});
+
+// --- Wiki (shared editable pages, Teams-Wiki-style) ---
+app.get("/api/wiki", (req, res) => {
+  res.json({ pages: wiki.map(({ content, ...rest }) => rest) });
+});
+app.get("/api/wiki/:id", (req, res) => {
+  const p = wiki.find((x) => x.id === req.params.id);
+  if (!p) return res.status(404).json({ error: "No such page." });
+  res.json(p);
+});
+app.post("/api/wiki", (req, res) => {
+  const { title, content } = req.body || {};
+  if (!title || !title.trim()) return res.status(400).json({ error: "Page needs a title." });
+  const p = {
+    id: uid(),
+    title: title.trim(),
+    content: content || "",
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+  wiki.unshift(p);
+  saveData("wiki", wiki);
+  res.json({ page: p });
+});
+app.patch("/api/wiki/:id", (req, res) => {
+  const p = wiki.find((x) => x.id === req.params.id);
+  if (!p) return res.status(404).json({ error: "No such page." });
+  const { title, content } = req.body || {};
+  if (typeof title === "string" && title.trim()) p.title = title.trim();
+  if (typeof content === "string") p.content = content;
+  p.updatedAt = Date.now();
+  saveData("wiki", wiki);
+  res.json({ page: p });
+});
+app.delete("/api/wiki/:id", (req, res) => {
+  wiki = wiki.filter((x) => x.id !== req.params.id);
+  saveData("wiki", wiki);
   res.json({ ok: true });
 });
 
