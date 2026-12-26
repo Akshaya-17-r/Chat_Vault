@@ -521,7 +521,7 @@ function drawCodeChips(hit){
 $("q").oninput=drawAll;
 
 /* ---------------- nav ---------------- */
-const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Encrypted on this device, never transmitted"],tasks:["Tasks","A shared board — everyone who logs in sees the same tasks and requests"],polls:["Polls","Ask your team a quick question and see the results live"],checklists:["Checklists","Reusable, shared checklists — everyone sees the same ones"],ai:["AI Assistant","Ask questions, summarize, or generate a quiz — all answered only from what you've saved or pasted"],settings:["Settings",""]};
+const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Tasks","A shared board — everyone who logs in sees the same tasks and requests"],polls:["Polls","Ask your team a quick question and see the results live"],checklists:["Checklists","Reusable, shared checklists — everyone sees the same ones"],ai:["AI Assistant","Ask questions, summarize, or generate a quiz — all answered only from what you've saved or pasted"],settings:["Settings",""]};
 document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".navitem[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
