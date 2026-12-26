@@ -3,20 +3,14 @@ const fs = require("fs");
 const path = require("path");
 const express = require("express");
 const cors = require("cors");
-const jwt = require("jsonwebtoken");
 
 const PORT = process.env.PORT || 3000;
-const JWT_SECRET = process.env.JWT_SECRET;
-const APP_PASSWORD = process.env.APP_PASSWORD;
 const GROK_API_KEY = process.env.GROK_API_KEY || "";
 const GROK_MODEL = process.env.GROK_MODEL || "grok-4";
-
-if (!JWT_SECRET || JWT_SECRET === "change-this-to-a-long-random-string") {
-  console.warn("WARNING: JWT_SECRET is missing or still the placeholder. Set a real one in .env before trusting logins.");
-}
-if (!APP_PASSWORD || APP_PASSWORD === "change-this-password") {
-  console.warn("WARNING: APP_PASSWORD is missing or still the placeholder. Set a real one in .env.");
-}
+// No login/password anymore — the app opens straight in for anyone with the
+// URL. That was an explicit choice (one shared password added friction with
+// no real security benefit for a small-team tool). If you ever want it
+// locked back down, the old JWT+APP_PASSWORD gate can be restored.
 
 // --- Tiny shared JSON datastore (tasks + polls) ---------------------------
 // Everyone who logs in with the same APP_PASSWORD shares this data, so a
@@ -45,40 +39,25 @@ function uid() {
 let tasks = loadData("tasks", []);
 let polls = loadData("polls", []);
 let checklists = loadData("checklists", []);
+let board = loadData("board", []);
+let boardSeq = loadData("board_seq", { n: 0 });
+function nextIssueKey() {
+  boardSeq.n += 1;
+  saveData("board_seq", boardSeq);
+  return "CV-" + boardSeq.n;
+}
 
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: "2mb" }));
 
-function sign() {
-  return jwt.sign({ sub: "me" }, JWT_SECRET, { expiresIn: "30d" });
-}
-function requireAuth(req, res, next) {
-  const h = req.headers.authorization || "";
-  const token = h.startsWith("Bearer ") ? h.slice(7) : null;
-  if (!token) return res.status(401).json({ error: "Not logged in." });
-  try {
-    jwt.verify(token, JWT_SECRET);
-    next();
-  } catch (e) {
-    return res.status(401).json({ error: "Your session expired. Log in again." });
-  }
-}
-
 app.get("/api/health", (req, res) => {
   res.json({ ok: true, grokConfigured: !!GROK_API_KEY });
 });
 
-app.post("/api/login", (req, res) => {
-  const { password } = req.body || {};
-  if (!APP_PASSWORD) return res.status(500).json({ error: "The server has no APP_PASSWORD set yet — add one to .env and restart." });
-  if (password !== APP_PASSWORD) return res.status(401).json({ error: "Wrong password." });
-  res.json({ token: sign() });
-});
-
 // Proxies a chat (and optionally vision) request to Grok using the server's own key.
 // The browser never sees GROK_API_KEY.
-app.post("/api/grok", requireAuth, async (req, res) => {
+app.post("/api/grok", async (req, res) => {
   if (!GROK_API_KEY) return res.status(400).json({ error: "No Grok key set on the server yet. Add GROK_API_KEY to .env and restart to use AI features." });
   try {
     const { messages, max_tokens } = req.body || {};
@@ -99,10 +78,10 @@ app.post("/api/grok", requireAuth, async (req, res) => {
 });
 
 // --- Tasks (shared Kanban board) ------------------------------------------
-app.get("/api/tasks", requireAuth, (req, res) => {
+app.get("/api/tasks", (req, res) => {
   res.json({ tasks });
 });
-app.post("/api/tasks", requireAuth, (req, res) => {
+app.post("/api/tasks", (req, res) => {
   const { title, kind } = req.body || {};
   if (!title || !title.trim()) return res.status(400).json({ error: "Task needs a title." });
   const task = {
@@ -116,7 +95,7 @@ app.post("/api/tasks", requireAuth, (req, res) => {
   saveData("tasks", tasks);
   res.json({ task });
 });
-app.patch("/api/tasks/:id", requireAuth, (req, res) => {
+app.patch("/api/tasks/:id", (req, res) => {
   const t = tasks.find((x) => x.id === req.params.id);
   if (!t) return res.status(404).json({ error: "No such task." });
   const { status, title } = req.body || {};
@@ -125,17 +104,17 @@ app.patch("/api/tasks/:id", requireAuth, (req, res) => {
   saveData("tasks", tasks);
   res.json({ task: t });
 });
-app.delete("/api/tasks/:id", requireAuth, (req, res) => {
+app.delete("/api/tasks/:id", (req, res) => {
   tasks = tasks.filter((x) => x.id !== req.params.id);
   saveData("tasks", tasks);
   res.json({ ok: true });
 });
 
 // --- Polls (shared quick votes) --------------------------------------------
-app.get("/api/polls", requireAuth, (req, res) => {
+app.get("/api/polls", (req, res) => {
   res.json({ polls });
 });
-app.post("/api/polls", requireAuth, (req, res) => {
+app.post("/api/polls", (req, res) => {
   const { question, options } = req.body || {};
   const opts = Array.isArray(options) ? options.map((o) => String(o).trim()).filter(Boolean) : [];
   if (!question || !question.trim() || opts.length < 2) {
@@ -153,7 +132,7 @@ app.post("/api/polls", requireAuth, (req, res) => {
   saveData("polls", polls);
   res.json({ poll });
 });
-app.post("/api/polls/:id/vote", requireAuth, (req, res) => {
+app.post("/api/polls/:id/vote", (req, res) => {
   const poll = polls.find((p) => p.id === req.params.id);
   if (!poll) return res.status(404).json({ error: "No such poll." });
   if (poll.closed) return res.status(400).json({ error: "This poll is closed." });
@@ -166,24 +145,24 @@ app.post("/api/polls/:id/vote", requireAuth, (req, res) => {
   saveData("polls", polls);
   res.json({ poll });
 });
-app.post("/api/polls/:id/close", requireAuth, (req, res) => {
+app.post("/api/polls/:id/close", (req, res) => {
   const poll = polls.find((p) => p.id === req.params.id);
   if (!poll) return res.status(404).json({ error: "No such poll." });
   poll.closed = true;
   saveData("polls", polls);
   res.json({ poll });
 });
-app.delete("/api/polls/:id", requireAuth, (req, res) => {
+app.delete("/api/polls/:id", (req, res) => {
   polls = polls.filter((p) => p.id !== req.params.id);
   saveData("polls", polls);
   res.json({ ok: true });
 });
 
 // --- Checklists (shared reusable checklists, e.g. deployment checklist) ---
-app.get("/api/checklists", requireAuth, (req, res) => {
+app.get("/api/checklists", (req, res) => {
   res.json({ checklists });
 });
-app.post("/api/checklists", requireAuth, (req, res) => {
+app.post("/api/checklists", (req, res) => {
   const { title, items } = req.body || {};
   if (!title || !title.trim()) return res.status(400).json({ error: "Checklist needs a title." });
   const its = Array.isArray(items) ? items.map((t) => String(t).trim()).filter(Boolean) : [];
@@ -197,7 +176,7 @@ app.post("/api/checklists", requireAuth, (req, res) => {
   saveData("checklists", checklists);
   res.json({ checklist });
 });
-app.post("/api/checklists/:id/items", requireAuth, (req, res) => {
+app.post("/api/checklists/:id/items", (req, res) => {
   const c = checklists.find((x) => x.id === req.params.id);
   if (!c) return res.status(404).json({ error: "No such checklist." });
   const { text } = req.body || {};
@@ -206,7 +185,7 @@ app.post("/api/checklists/:id/items", requireAuth, (req, res) => {
   saveData("checklists", checklists);
   res.json({ checklist: c });
 });
-app.patch("/api/checklists/:id/items/:itemId", requireAuth, (req, res) => {
+app.patch("/api/checklists/:id/items/:itemId", (req, res) => {
   const c = checklists.find((x) => x.id === req.params.id);
   if (!c) return res.status(404).json({ error: "No such checklist." });
   const item = c.items.find((i) => i.id === req.params.itemId);
@@ -216,9 +195,53 @@ app.patch("/api/checklists/:id/items/:itemId", requireAuth, (req, res) => {
   saveData("checklists", checklists);
   res.json({ checklist: c });
 });
-app.delete("/api/checklists/:id", requireAuth, (req, res) => {
+app.delete("/api/checklists/:id", (req, res) => {
   checklists = checklists.filter((x) => x.id !== req.params.id);
   saveData("checklists", checklists);
+  res.json({ ok: true });
+});
+
+// --- Board (shared Jira-style issue tracker) --------------------------------
+const BOARD_TYPES = ["Task", "Bug", "Story"];
+const BOARD_PRIORITIES = ["Low", "Medium", "High", "Urgent"];
+const BOARD_STATUSES = ["backlog", "progress", "review", "done"];
+app.get("/api/board", (req, res) => {
+  res.json({ issues: board });
+});
+app.post("/api/board", (req, res) => {
+  const { title, description, type, priority, assignee } = req.body || {};
+  if (!title || !title.trim()) return res.status(400).json({ error: "Issue needs a title." });
+  const issue = {
+    id: uid(),
+    key: nextIssueKey(),
+    title: title.trim(),
+    description: (description || "").trim(),
+    type: BOARD_TYPES.includes(type) ? type : "Task",
+    priority: BOARD_PRIORITIES.includes(priority) ? priority : "Medium",
+    assignee: (assignee || "").trim(),
+    status: "backlog",
+    createdAt: Date.now(),
+  };
+  board.unshift(issue);
+  saveData("board", board);
+  res.json({ issue });
+});
+app.patch("/api/board/:id", (req, res) => {
+  const it = board.find((x) => x.id === req.params.id);
+  if (!it) return res.status(404).json({ error: "No such issue." });
+  const { status, title, description, type, priority, assignee } = req.body || {};
+  if (BOARD_STATUSES.includes(status)) it.status = status;
+  if (typeof title === "string" && title.trim()) it.title = title.trim();
+  if (typeof description === "string") it.description = description.trim();
+  if (BOARD_TYPES.includes(type)) it.type = type;
+  if (BOARD_PRIORITIES.includes(priority)) it.priority = priority;
+  if (typeof assignee === "string") it.assignee = assignee.trim();
+  saveData("board", board);
+  res.json({ issue: it });
+});
+app.delete("/api/board/:id", (req, res) => {
+  board = board.filter((x) => x.id !== req.params.id);
+  saveData("board", board);
   res.json({ ok: true });
 });
 

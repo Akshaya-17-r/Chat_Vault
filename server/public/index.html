@@ -18,20 +18,8 @@ body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg)
 button,input,textarea,select{font:inherit;color:inherit}
 h1,h2,h3{margin:0}
 .icon{width:18px;height:18px;flex:none}
-/* ---------- login ---------- */
-#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:
- radial-gradient(circle at 20% 20%,#5b5fef33,transparent 40%),radial-gradient(circle at 80% 80%,#5b5fef22,transparent 40%),var(--bg);z-index:50}
-#login .card{width:340px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:var(--shadow);text-align:center}
-#login .mark{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--ac),var(--ac2));margin:0 auto 16px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px}
-#login h1{font-size:19px;margin-bottom:4px}
-#login p{color:var(--mut);margin:0 0 20px;font-size:13px}
-#login input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);margin-bottom:10px}
-#login button{width:100%;padding:11px;border:none;border-radius:9px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer}
-#login button:hover{background:var(--ac2)}
-#login .err{color:var(--danger);font-size:12.5px;min-height:18px;margin-top:8px}
 /* ---------- shell ---------- */
-#app{display:none}
-#app.on{display:flex;min-height:100vh}
+#app{display:flex;min-height:100vh}
 nav.side{width:var(--sidebar-w);flex:none;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
 .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 20px}
 .brand .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex:none}
@@ -82,6 +70,35 @@ textarea,.in{width:100%;border:1px solid var(--line);border-radius:9px;padding:1
 .tcard .row{margin-top:8px}
 .tcard select{border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:3px 6px;font-size:12px}
 @media(max-width:820px){.kanban{grid-template-columns:1fr}}
+/* ---------- board (Jira-style) ---------- */
+.jboard{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:980px){.jboard{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.jboard{grid-template-columns:1fr}}
+.jcol{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:10px;min-height:130px;transition:outline-color .15s}
+.jcol.dragover{outline:2px dashed var(--ac);outline-offset:-4px}
+.jcol h4{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:6px;margin:4px 6px 10px}
+.jcard{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:9px;padding:10px;margin-bottom:8px;font-size:13px;cursor:grab;box-shadow:var(--shadow)}
+.jcard:active{cursor:grabbing}
+.jcard.pri-Urgent{border-left-color:var(--danger)}
+.jcard.pri-High{border-left-color:var(--warn)}
+.jcard.pri-Medium{border-left-color:var(--ac)}
+.jcard.pri-Low{border-left-color:var(--ok)}
+.jkey{font:600 11px/1 Consolas,monospace;color:var(--mut);margin-left:auto}
+.jtype{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 6px;text-transform:uppercase;letter-spacing:.02em}
+.jtype.Task{background:#5b5fef22;color:var(--ac2)}
+.jtype.Bug{background:#d6453d22;color:var(--danger)}
+.jtype.Story{background:#1a9c6a22;color:var(--ok)}
+.jtitle{font-weight:600;margin:8px 0 4px;font-size:13.5px}
+.jdesc{color:var(--mut);font-size:12px;margin-bottom:4px}
+.jmeta{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.jprio{font-size:11px;font-weight:700}
+.jprio.Urgent{color:var(--danger)}
+.jprio.High{color:var(--warn)}
+.jprio.Medium{color:var(--ac2)}
+.jprio.Low{color:var(--ok)}
+.javatar{width:22px;height:22px;border-radius:50%;background:var(--ac-soft);color:var(--ac2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex:none}
+/* ---------- polls + checklists combined page ---------- */
+.subtabs{margin-bottom:16px}
 .pollopt{display:flex;gap:8px;margin-bottom:6px}
 .pollopt input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel2)}
 .pbar-wrap{margin:8px 0}
@@ -100,17 +117,6 @@ a{color:var(--ac2)}
 </style></head>
 <body>
 
-<div id="login">
- <div class="card">
-  <div class="mark">CV</div>
-  <h1>ChatVault</h1>
-  <p>Your technical knowledge, in one place.</p>
-  <input id="lp" type="password" placeholder="Password">
-  <button id="lbtn">Unlock</button>
-  <div class="err" id="lerr"></div>
- </div>
-</div>
-
 <div id="app">
  <nav class="side">
   <div class="brand"><div class="mark">CV</div><b>ChatVault</b></div>
@@ -120,13 +126,12 @@ a{color:var(--ac2)}
   <button class="navitem" data-v="links"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="12" r="3.3"/><circle cx="16" cy="12" r="3.3"/><path d="M10.5 12h3"/></svg>Links<span class="count" id="cnt-links"></span></button>
   <button class="navitem" data-v="vault"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure Vault<span class="count" id="cnt-vault"></span></button>
   <button class="navitem" data-v="tasks"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="9.5" y="4" width="6" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>Tasks<span class="count" id="cnt-tasks"></span></button>
-  <button class="navitem" data-v="polls"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Polls<span class="count" id="cnt-polls"></span></button>
-  <button class="navitem" data-v="checklists"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6l2 2 4-4M4 14l2 2 4-4M11 6h9M11 14h9M4 20h16"/></svg>Checklists<span class="count" id="cnt-checklists"></span></button>
+  <button class="navitem" data-v="board"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3v18"/><path d="M5 4h11l-2.5 3.5L16 11H5"/></svg>Board<span class="count" id="cnt-board"></span></button>
+  <button class="navitem" data-v="polls"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Polls &amp; Checklists</button>
   <button class="navitem" data-v="ai"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18 9.3l-4.2 1.7L12 16l-1.8-5-4.2-1.7 4.2-1.7z"/></svg>AI Assistant</button>
   <button class="navitem" data-v="settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
   <div class="side-foot">
    <button class="navitem" id="themebtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>Light / Dark</button>
-   <button class="navitem" id="logoutbtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>
   </div>
  </nav>
 
@@ -202,25 +207,47 @@ a{color:var(--ac2)}
    </div>
   </section>
 
-  <section class="section" id="sec-polls">
+  <section class="section" id="sec-board">
    <div class="panel">
-    <h3>New poll</h3>
-    <div class="in" style="margin-bottom:8px"><input id="pollq" style="width:100%;border:none;background:none" placeholder="Ask your team a question"></div>
-    <div id="polloptions"></div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="polladdopt">+ Add option</button><button class="btn p" id="pollcreate">Create poll</button></div>
+    <h3>New issue</h3>
+    <div class="in" style="margin-bottom:8px"><input id="boardtitle" style="width:100%;border:none;background:none" placeholder="Issue title"></div>
+    <textarea id="boarddesc" rows="2" placeholder="Description (optional)"></textarea>
+    <div class="row" style="margin-top:8px">
+     <select id="boardtype"><option>Task</option><option>Bug</option><option>Story</option></select>
+     <select id="boardpriority"><option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option></select>
+     <input id="boardassignee" class="in" style="max-width:170px;flex:1" placeholder="Assignee (optional)">
+     <button class="btn p" id="boardadd">Create issue</button>
+    </div>
    </div>
-   <div id="list-polls"></div>
+   <div class="jboard">
+    <div class="jcol" data-status="backlog"><h4>Backlog<span class="count" id="cnt-j-backlog"></span></h4><div id="jcol-backlog"></div></div>
+    <div class="jcol" data-status="progress"><h4>In Progress<span class="count" id="cnt-j-progress"></span></h4><div id="jcol-progress"></div></div>
+    <div class="jcol" data-status="review"><h4>In Review<span class="count" id="cnt-j-review"></span></h4><div id="jcol-review"></div></div>
+    <div class="jcol" data-status="done"><h4>Done<span class="count" id="cnt-j-done"></span></h4><div id="jcol-done"></div></div>
+   </div>
   </section>
 
-  <section class="section" id="sec-checklists">
-   <div class="panel">
-    <h3>New checklist</h3>
-    <p class="mut" style="margin-top:-6px">A reusable, shared checklist — deployment steps, a review process, an onboarding list.</p>
-    <div class="in" style="margin-bottom:8px"><input id="clname" style="width:100%;border:none;background:none" placeholder="Checklist title (e.g. Deployment checklist)"></div>
-    <textarea id="clitems" rows="4" placeholder="One item per line"></textarea>
-    <div class="row" style="margin-top:10px"><button class="btn p" id="clcreate">Create checklist</button></div>
+  <section class="section" id="sec-polls">
+   <div class="row subtabs" id="pollsubtabs"></div>
+   <div id="pollsbox">
+    <div class="panel">
+     <h3>New poll</h3>
+     <div class="in" style="margin-bottom:8px"><input id="pollq" style="width:100%;border:none;background:none" placeholder="Ask your team a question"></div>
+     <div id="polloptions"></div>
+     <div class="row" style="margin-top:8px"><button class="btn" id="polladdopt">+ Add option</button><button class="btn p" id="pollcreate">Create poll</button></div>
+    </div>
+    <div id="list-polls"></div>
    </div>
-   <div id="list-checklists"></div>
+   <div id="checklistsbox" style="display:none">
+    <div class="panel">
+     <h3>New checklist</h3>
+     <p class="mut" style="margin-top:-6px">A reusable, shared checklist — deployment steps, a review process, an onboarding list.</p>
+     <div class="in" style="margin-bottom:8px"><input id="clname" style="width:100%;border:none;background:none" placeholder="Checklist title (e.g. Deployment checklist)"></div>
+     <textarea id="clitems" rows="4" placeholder="One item per line"></textarea>
+     <div class="row" style="margin-top:10px"><button class="btn p" id="clcreate">Create checklist</button></div>
+    </div>
+    <div id="list-checklists"></div>
+   </div>
   </section>
 
   <section class="section" id="sec-ai">
@@ -269,32 +296,19 @@ a{color:var(--ac2)}
 
 <script>
 const $=id=>document.getElementById(id);
-const TOKKEY="cv_token";
 function toast(msg){const t=$("toast");t.textContent=msg;t.className="toast on";clearTimeout(toast._t);toast._t=setTimeout(()=>t.className="toast",2600)}
 
-/* ---------------- auth ---------------- */
+/* ---------------- api (no login — open to anyone with the URL) ---------------- */
 async function api(path,opts){
  opts=opts||{};
  const headers=Object.assign({"content-type":"application/json"},opts.headers||{});
- const tok=localStorage.getItem(TOKKEY);
- if(tok)headers.Authorization="Bearer "+tok;
  const r=await fetch(path,Object.assign({},opts,{headers}));
  let j={};try{j=await r.json()}catch(e){}
- if(r.status===401){localStorage.removeItem(TOKKEY);showLogin();throw new Error(j.error||"Please log in again.")}
  if(!r.ok)throw new Error(j.error||("Server answered "+r.status));
  return j;
 }
 async function grok(messages,max_tokens){const j=await api("/api/grok",{method:"POST",body:JSON.stringify({messages,max_tokens})});return j.content}
-function showLogin(){$("login").style.display="flex";$("app").classList.remove("on")}
-function showApp(){$("login").style.display="none";$("app").classList.add("on");boot()}
-$("lbtn").onclick=async()=>{
- $("lerr").textContent="";
- try{const j=await api("/api/login",{method:"POST",body:JSON.stringify({password:$("lp").value})});localStorage.setItem(TOKKEY,j.token);showApp()}
- catch(e){$("lerr").textContent=e.message}
-};
-$("lp").onkeydown=e=>{if(e.key==="Enter")$("lbtn").click()};
-$("logoutbtn").onclick=()=>{localStorage.removeItem(TOKKEY);showLogin()};
-if(localStorage.getItem(TOKKEY))showApp();
+boot();
 
 /* ---------------- theme ---------------- */
 function applyTheme(){if(localStorage.getItem("theme"))document.documentElement.className=localStorage.getItem("theme")==="dark"?"dark":""}
@@ -521,15 +535,15 @@ function drawCodeChips(hit){
 $("q").oninput=drawAll;
 
 /* ---------------- nav ---------------- */
-const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Tasks","A shared board — everyone who logs in sees the same tasks and requests"],polls:["Polls","Ask your team a quick question and see the results live"],checklists:["Checklists","Reusable, shared checklists — everyone sees the same ones"],ai:["AI Assistant","Ask questions, summarize, or generate a quiz — all answered only from what you've saved or pasted"],settings:["Settings",""]};
+const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Tasks","A shared board — everyone with the link sees the same tasks and requests"],board:["Board","A Jira-style issue tracker — drag cards between columns"],polls:["Polls & Checklists","Ask your team a quick question, or keep a shared checklist — everyone sees the same ones"],ai:["AI Assistant","Ask questions, summarize, or generate a quiz — all answered only from what you've saved or pasted"],settings:["Settings",""]};
 document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".navitem[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
  $("sec-"+b.dataset.v).classList.add("on");
  $("viewtitle").textContent=TITLES[b.dataset.v][0];$("viewsub").textContent=TITLES[b.dataset.v][1];
  if(b.dataset.v==="tasks")loadTasks();
- if(b.dataset.v==="polls")loadPolls();
- if(b.dataset.v==="checklists")loadChecklists();
+ if(b.dataset.v==="board")loadBoard();
+ if(b.dataset.v==="polls"){loadPolls();loadChecklists();}
 });
 
 /* ---------------- actions ---------------- */
@@ -637,7 +651,82 @@ $("taskadd").onclick=async()=>{
 };
 $("taskinput").onkeydown=e=>{if(e.key==="Enter")$("taskadd").click()};
 
+/* ---------------- board (shared Jira-style issue tracker) ---------------- */
+let lastBoard=[];
+async function loadBoard(){
+ let j={issues:[]};try{j=await api("/api/board")}catch(e){toast(e.message);return}
+ lastBoard=j.issues||[];
+ $("cnt-board").textContent=lastBoard.length;
+ drawBoard();
+}
+function initials(name){
+ name=(name||"").trim();if(!name)return"?";
+ const p=name.split(/\s+/);return(p[0][0]+(p[1]?p[1][0]:"")).toUpperCase();
+}
+function jiraCard(it){
+ const c=el("div",null,"jcard pri-"+it.priority);
+ c.draggable=true;
+ c.title="Drag to another column to change status";
+ c.ondragstart=e=>{e.dataTransfer.setData("text/plain",it.id)};
+ const top=el("div",null,"row");
+ top.innerHTML=`<span class="jtype ${it.type}">${it.type}</span><span class="jkey">${it.key}</span>`;
+ c.append(top);
+ c.append(el("div",it.title,"jtitle"));
+ if(it.description)c.append(el("div",it.description,"jdesc"));
+ const meta=el("div",null,"jmeta");
+ meta.append(el("span",it.priority,"jprio "+it.priority));
+ meta.append(el("div",initials(it.assignee),"javatar"));
+ c.append(meta);
+ const actions=el("div",null,"row");actions.style.marginTop="8px";
+ actions.append(btn("Delete",async()=>{try{await api("/api/board/"+it.id,{method:"DELETE"});loadBoard()}catch(e){toast(e.message)}},"d"));
+ c.append(actions);
+ return c;
+}
+function drawBoard(){
+ const cols={backlog:[],progress:[],review:[],done:[]};
+ lastBoard.forEach(it=>(cols[it.status]||cols.backlog).push(it));
+ ["backlog","progress","review","done"].forEach(st=>{
+  $("cnt-j-"+st).textContent=cols[st].length;
+  $("jcol-"+st).replaceChildren(...(cols[st].length?cols[st].map(jiraCard):[el("div","No issues.","empty")]));
+ });
+}
+document.querySelectorAll(".jcol").forEach(col=>{
+ col.ondragover=e=>{e.preventDefault();col.classList.add("dragover")};
+ col.ondragleave=()=>col.classList.remove("dragover");
+ col.ondrop=async e=>{
+  e.preventDefault();col.classList.remove("dragover");
+  const id=e.dataTransfer.getData("text/plain");
+  if(!id)return;
+  try{await api("/api/board/"+id,{method:"PATCH",body:JSON.stringify({status:col.dataset.status})});loadBoard()}catch(err){toast(err.message)}
+ };
+});
+$("boardadd").onclick=async()=>{
+ const title=$("boardtitle").value.trim();if(!title)return;
+ const body={title,description:$("boarddesc").value.trim(),type:$("boardtype").value,priority:$("boardpriority").value,assignee:$("boardassignee").value.trim()};
+ try{
+  await api("/api/board",{method:"POST",body:JSON.stringify(body)});
+  $("boardtitle").value="";$("boarddesc").value="";$("boardassignee").value="";
+  loadBoard();
+ }catch(e){toast(e.message)}
+};
+$("boardtitle").onkeydown=e=>{if(e.key==="Enter")$("boardadd").click()};
+
 /* ---------------- polls (shared quick votes) ---------------- */
+let pollsSubTab="polls";
+function drawPollSubtabs(){
+ const wrap=$("pollsubtabs");wrap.replaceChildren();
+ [["polls","Polls"],["checklists","Checklists"]].forEach(([key,label])=>{
+  const c=el("button",label,"chip"+(key===pollsSubTab?" on":""));c.type="button";
+  c.onclick=()=>{
+   pollsSubTab=key;
+   $("pollsbox").style.display=key==="polls"?"":"none";
+   $("checklistsbox").style.display=key==="checklists"?"":"none";
+   drawPollSubtabs();
+  };
+  wrap.append(c);
+ });
+}
+drawPollSubtabs();
 function pollOptRow(val){
  const row=el("div",null,"pollopt");
  const inp=document.createElement("input");inp.placeholder="Option";inp.value=val||"";
@@ -653,9 +742,11 @@ $("pollcreate").onclick=async()=>{
  try{await api("/api/polls",{method:"POST",body:JSON.stringify({question,options})});$("pollq").value="";resetPollForm();loadPolls()}catch(e){toast(e.message)}
 };
 function voterId(){let v=localStorage.getItem("cv_voter");if(!v){v="v"+Date.now()+Math.random().toString(36).slice(2,8);localStorage.setItem("cv_voter",v)}return v}
+const POLL_COLORS=["#5b5fef","#1a9c6a","#c9742a","#2f8fd1","#d6453d","#9b59b6","#e0a800"];
+function myPollChoice(pollId){try{return JSON.parse(localStorage.getItem("cv_mypolls")||"{}")[pollId]}catch(e){return undefined}}
+function setMyPollChoice(pollId,idx){let m={};try{m=JSON.parse(localStorage.getItem("cv_mypolls")||"{}")}catch(e){}m[pollId]=idx;localStorage.setItem("cv_mypolls",JSON.stringify(m))}
 async function loadPolls(){
  let j={polls:[]};try{j=await api("/api/polls")}catch(e){toast(e.message);return}
- $("cnt-polls").textContent=j.polls.length;
  $("list-polls").replaceChildren(...(j.polls.length?j.polls.map(pollCard):[el("div","No polls yet — create one above.","empty")]));
 }
 function pollCard(p){
@@ -663,18 +754,30 @@ function pollCard(p){
  c.append(el("div",p.question,"name"));
  const total=p.options.reduce((a,o)=>a+o.votes,0);
  const iVoted=p.voterIds.includes(voterId());
+ const myChoice=myPollChoice(p.id);
+ const maxVotes=Math.max(0,...p.options.map(o=>o.votes));
+ const tied=p.options.filter(o=>o.votes===maxVotes).length>1;
  if(p.closed||iVoted){
-  p.options.forEach(o=>{
+  p.options.forEach((o,i)=>{
    const pct=total?Math.round(o.votes/total*100):0;
+   const leading=total>0&&!tied&&o.votes===maxVotes;
    const wrap=el("div",null,"pbar-wrap");
-   wrap.innerHTML=`<div class="pbar-label"><span>${o.text}</span><span>${o.votes} vote${o.votes===1?"":"s"} (${pct}%)</span></div><div class="pbar-track"><div class="pbar-fill" style="width:${pct}%"></div></div>`;
+   const label=document.createElement("div");label.className="pbar-label";
+   const left=document.createElement("span");
+   left.textContent=(leading?"🏆 ":"")+o.text+(i===myChoice?"  ✓ your vote":"");
+   if(leading)left.style.fontWeight="700";
+   label.append(left,el("span",`${o.votes} vote${o.votes===1?"":"s"} (${pct}%)`));
+   wrap.append(label);
+   const track=el("div",null,"pbar-track");
+   const fill=el("div",null,"pbar-fill");fill.style.width=pct+"%";fill.style.background=POLL_COLORS[i%POLL_COLORS.length];
+   track.append(fill);wrap.append(track);
    c.append(wrap);
   });
-  if(p.closed)c.append(el("div","Poll closed.","meta"));
+  c.append(el("div",`${total} total vote${total===1?"":"s"}${p.closed?" — poll closed":""}`,"meta"));
  }else{
   p.options.forEach((o,i)=>{
    const b=document.createElement("button");b.type="button";b.className="polloption-btn";b.textContent=o.text;
-   b.onclick=async()=>{try{await api("/api/polls/"+p.id+"/vote",{method:"POST",body:JSON.stringify({optionIndex:i,voterId:voterId()})});loadPolls()}catch(e){toast(e.message)}};
+   b.onclick=async()=>{try{await api("/api/polls/"+p.id+"/vote",{method:"POST",body:JSON.stringify({optionIndex:i,voterId:voterId()})});setMyPollChoice(p.id,i);loadPolls()}catch(e){toast(e.message)}};
    c.append(b);
   });
  }
@@ -728,7 +831,6 @@ function quizCard(q){
 /* ---------------- checklists (shared) ---------------- */
 async function loadChecklists(){
  let j={checklists:[]};try{j=await api("/api/checklists")}catch(e){toast(e.message);return}
- $("cnt-checklists").textContent=j.checklists.length;
  $("list-checklists").replaceChildren(...(j.checklists.length?j.checklists.map(checklistCard):[el("div","No checklists yet — create one above.","empty")]));
 }
 function checklistCard(c){
