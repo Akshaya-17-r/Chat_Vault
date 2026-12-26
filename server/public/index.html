@@ -179,8 +179,8 @@ a{color:var(--ac2)}
     <h3>Add to vault</h3>
     <div class="in" style="margin-bottom:8px"><input id="vname" style="width:100%;border:none;background:none" placeholder="What is this (e.g. Staging DB password)"></div>
     <textarea id="vsecret" rows="2" placeholder="The secret itself"></textarea>
-    <div class="row" style="margin-top:10px"><button class="btn p" id="vsave">Encrypt &amp; save</button><button class="btn" id="vlock">Lock vault</button></div>
-    <p class="mut" style="font-size:12px;margin-top:10px">AES-256, derived from a passphrase only you know (PBKDF2). It's never sent or stored anywhere. Forget the passphrase and the secret is unrecoverable — this is a personal vault, not an enterprise key-management system.</p>
+    <div class="row" style="margin-top:10px"><button class="btn p" id="vsave">Save</button></div>
+    <p class="mut" style="font-size:12px;margin-top:10px">Stored as plain text in your browser (IndexedDB) — not encrypted, not sent anywhere. A one-click list for things you'd otherwise keep in a notes app; don't treat it as a real secrets manager.</p>
    </div>
    <div id="list-vault"></div>
   </section>
@@ -302,7 +302,7 @@ function toggleTheme(){const dark=document.documentElement.classList.toggle("dar
 applyTheme();$("themebtn").onclick=toggleTheme;$("themebtn2").onclick=toggleTheme;
 
 /* ---------------- data model (unchanged logic from the earlier build) ---------------- */
-let data={items:[]},vaultKey=null;
+let data={items:[]};
 const idb=new Promise((ok,no)=>{const r=indexedDB.open("chatvault",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=no});
 async function store(mode,fn){const db=await idb;return new Promise((ok,no)=>{const t=db.transaction("kv",mode),r=fn(t.objectStore("kv"));t.oncomplete=()=>ok(r.result);t.onerror=no})}
 const save=()=>store("readwrite",s=>s.put(data,"data"));
@@ -431,24 +431,6 @@ async function summarizeFile(file){
  let ai=null;try{ai=await grokFileSummary(file,kind,text)}catch(e){}
  return{summary:ai||await heuristicSummary(file,kind,text),indexText:text};
 }
-function bufToB64(b){return btoa(String.fromCharCode(...new Uint8Array(b)))}
-function b64ToBuf(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
-async function deriveKey(pass,saltB64){
- const salt=saltB64?b64ToBuf(saltB64):crypto.getRandomValues(new Uint8Array(16));
- const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
- const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
- return{key,saltB64:bufToB64(salt)};
-}
-async function encryptVault(text){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},vaultKey,new TextEncoder().encode(text));return{iv:bufToB64(iv),ct:bufToB64(ct)}}
-async function decryptVault(enc){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToBuf(enc.iv)},vaultKey,b64ToBuf(enc.ct));return new TextDecoder().decode(pt)}
-async function unlockVault(){
- const pass=prompt("Vault passphrase (first time, you're setting it — use the same one every time after; it is never stored anywhere):");
- if(!pass)return false;
- if(!data.vaultSalt){const{key,saltB64}=await deriveKey(pass);vaultKey=key;data.vaultSalt=saltB64;data.vaultCheck=await encryptVault("ok");await save();return true}
- const{key}=await deriveKey(pass,data.vaultSalt);vaultKey=key;
- try{await decryptVault(data.vaultCheck)}catch(e){vaultKey=null;alert("Wrong passphrase.");return false}
- return true;
-}
 
 /* ---------------- view rendering ---------------- */
 const CODE_TYPES=["JS","HTML","JSON","BPMN","Query"];
@@ -469,9 +451,13 @@ function cardFor(x){
  a.append(el("div",x.chat==="Added by me"?"Added from app":"","meta"));
  const actions=el("div",null,"row");actions.style.marginTop="8px";
  if(x.type==="Vault"){
-  const body=el("div",vaultKey?"Decrypting…":"🔒 Locked","mut");a.append(body);
-  if(vaultKey)decryptVault(x.enc).then(t=>body.textContent=t).catch(()=>body.textContent="(wrong key for this item)");
-  actions.append(btn(vaultKey?"Copy":"Unlock",async()=>{if(!vaultKey){if(!await unlockVault())return;drawAll();return}copy(await decryptVault(x.enc))}));
+  const body=el("div","••••••••","mut");a.append(body);
+  actions.append(btn("Show",function(){
+   const revealed=this.textContent==="Hide";
+   body.textContent=revealed?"••••••••":x.secret;
+   this.textContent=revealed?"Show":"Hide";
+  }));
+  actions.append(btn("Copy",()=>copy(x.secret)));
  }else if(x.blob){
   if(x.summary)a.append(el("div",x.summary,"mut"));
   const dl=document.createElement("a");dl.textContent="Open file";dl.href=URL.createObjectURL(x.blob);dl.download=x.text;dl.target="_blank";dl.style.display="inline-block";dl.style.marginTop="6px";a.append(dl);
@@ -576,12 +562,9 @@ $("file").onchange=async()=>{
 $("vsave").onclick=async()=>{
  const name=$("vname").value.trim(),secret=$("vsecret").value.trim();
  if(!name||!secret){toast("Enter both a name and the secret.");return}
- if(!vaultKey&&!await unlockVault())return;
- const enc=await encryptVault(secret);
- data.items.push({id:"v"+Date.now(),type:"Vault",name,enc,who:"Me",chat:"Added by me",when:new Date().toISOString()});
- $("vname").value="";$("vsecret").value="";toast("Saved to the secure vault.");save();drawAll();
+ data.items.push({id:"v"+Date.now(),type:"Vault",name,secret,who:"Me",chat:"Added by me",when:new Date().toISOString()});
+ $("vname").value="";$("vsecret").value="";toast("Saved to the vault.");save();drawAll();
 };
-$("vlock").onclick=()=>{vaultKey=null;toast("Vault locked.");drawAll()};
 $("askbtn").onclick=async()=>{
  const q=$("askq").value.trim();if(!q)return;
  $("askans").textContent="Thinking…";
@@ -606,7 +589,7 @@ $("exportbtn").onclick=()=>{
  const blob=new Blob([lines.join("\n")],{type:"text/markdown"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="chatvault-export.md";a.click();
 };
-let armed=false;$("wipe").onclick=async()=>{if(!armed){armed=true;$("wipe").textContent="Click again to confirm";setTimeout(()=>{armed=false;$("wipe").textContent="Delete all saved data"},3000);return}data={items:[]};vaultKey=null;await save();drawAll();toast("All saved data deleted.")};
+let armed=false;$("wipe").onclick=async()=>{if(!armed){armed=true;$("wipe").textContent="Click again to confirm";setTimeout(()=>{armed=false;$("wipe").textContent="Delete all saved data"},3000);return}data={items:[]};await save();drawAll();toast("All saved data deleted.")};
 
 /* ---------------- tasks (shared kanban + knowledge requests) ---------------- */
 let taskFilter="All";
