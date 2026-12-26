@@ -5,8 +5,22 @@ const express = require("express");
 const cors = require("cors");
 
 const PORT = process.env.PORT || 3000;
+
+// --- AI provider -------------------------------------------------------
+// Groq (console.groq.com) is free — no credit card, generous rate limits on
+// open models like Llama 3.3 — so it's the default/preferred provider here.
+// If GROQ_API_KEY isn't set but the old GROK_API_KEY (xAI, paid) is, that
+// still works as a fallback. Both speak the same OpenAI-style chat API.
+const GROQ_API_KEY = process.env.GROQ_API_KEY || "";
+const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
 const GROK_API_KEY = process.env.GROK_API_KEY || "";
 const GROK_MODEL = process.env.GROK_MODEL || "grok-4";
+const AI_PROVIDER = GROQ_API_KEY ? "groq" : (GROK_API_KEY ? "xai" : "");
+const AI_ENDPOINT = AI_PROVIDER === "groq"
+  ? "https://api.groq.com/openai/v1/chat/completions"
+  : "https://api.x.ai/v1/chat/completions";
+const AI_KEY = AI_PROVIDER === "groq" ? GROQ_API_KEY : GROK_API_KEY;
+const AI_MODEL = AI_PROVIDER === "groq" ? GROQ_MODEL : GROK_MODEL;
 // No login/password anymore — the app opens straight in for anyone with the
 // URL. That was an explicit choice (one shared password added friction with
 // no real security benefit for a small-team tool). If you ever want it
@@ -52,28 +66,29 @@ app.use(cors());
 app.use(express.json({ limit: "2mb" }));
 
 app.get("/api/health", (req, res) => {
-  res.json({ ok: true, grokConfigured: !!GROK_API_KEY });
+  res.json({ ok: true, grokConfigured: !!AI_KEY, aiProvider: AI_PROVIDER || null });
 });
 
-// Proxies a chat (and optionally vision) request to Grok using the server's own key.
-// The browser never sees GROK_API_KEY.
+// Proxies a chat request to whichever AI provider is configured (Groq — free —
+// preferred; xAI/Grok as a fallback if that's the only key set). The browser
+// never sees the API key.
 app.post("/api/grok", async (req, res) => {
-  if (!GROK_API_KEY) return res.status(400).json({ error: "No Grok key set on the server yet. Add GROK_API_KEY to .env and restart to use AI features." });
+  if (!AI_KEY) return res.status(400).json({ error: "No AI key set on the server yet. Add a free GROQ_API_KEY (console.groq.com) to .env and restart to use AI features." });
   try {
     const { messages, max_tokens } = req.body || {};
     if (!Array.isArray(messages) || !messages.length) return res.status(400).json({ error: "No messages given." });
-    const r = await fetch("https://api.x.ai/v1/chat/completions", {
+    const r = await fetch(AI_ENDPOINT, {
       method: "POST",
-      headers: { "content-type": "application/json", Authorization: "Bearer " + GROK_API_KEY },
-      body: JSON.stringify({ model: GROK_MODEL, messages, max_tokens: max_tokens || 700 }),
+      headers: { "content-type": "application/json", Authorization: "Bearer " + AI_KEY },
+      body: JSON.stringify({ model: AI_MODEL, messages, max_tokens: max_tokens || 700 }),
     });
     const text = await r.text();
-    if (!r.ok) return res.status(502).json({ error: "Grok answered " + r.status + ": " + text.slice(0, 300) });
+    if (!r.ok) return res.status(502).json({ error: (AI_PROVIDER === "groq" ? "Groq" : "Grok") + " answered " + r.status + ": " + text.slice(0, 300) });
     const j = JSON.parse(text);
     const content = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
     res.json({ content: content || "" });
   } catch (e) {
-    res.status(500).json({ error: "Couldn't reach Grok: " + e.message });
+    res.status(500).json({ error: "Couldn't reach the AI provider: " + e.message });
   }
 });
 
@@ -276,5 +291,5 @@ app.get("*", (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`ChatVault server listening on http://localhost:${PORT}`);
-  console.log(`Grok key configured: ${GROK_API_KEY ? "yes" : "no — AI features will say so in the app"}`);
+  console.log(`AI provider: ${AI_PROVIDER || "none configured — AI features will say so in the app"}`);
 });
