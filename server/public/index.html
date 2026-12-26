@@ -1236,7 +1236,10 @@ function buildQuickGrid(){
   const v=b.dataset.v;
   if(v==="overview"||v==="settings")return;
   const icon=b.querySelector("svg").outerHTML;
-  const label=(TITLES[v]&&TITLES[v][0])||b.textContent.trim();
+  // Note: boot() (and so buildQuickGrid) runs before TITLES is assigned
+  // further down this script, so this reads the nav label directly
+  // rather than looking it up in TITLES.
+  const label=b.textContent.replace(/\d+$/,"").trim();
   const tile=document.createElement("button");
   tile.className="quicktile";
   tile.innerHTML=`<span class="qicon">${icon}</span><span><span class="qlabel">${label}</span><br><span class="qcount">Open →</span></span>`;
