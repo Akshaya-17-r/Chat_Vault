@@ -117,12 +117,35 @@ header.top .iconbtn:hover{background:var(--line)}
 .guidepreview.theme-paper{font-family:Georgia,"Times New Roman",serif}
 .guidepreview.theme-paper h1{border-bottom:2px solid #1d1f2b;padding-bottom:8px;color:#1d1f2b}
 .guidepreview.theme-paper h2{border-bottom:1px solid #ccc;color:#1d1f2b;font-weight:600}
-.tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin-bottom:10px}
-.tplcard{border:2px solid var(--line);border-radius:8px;padding:8px;cursor:pointer;background:var(--panel2);text-align:center;transition:border-color .12s,box-shadow .12s}
-.tplcard:hover{border-color:var(--ac-soft)}
+.tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;margin-bottom:10px}
+.tplcard{border:2px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;background:var(--panel2);text-align:center;transition:border-color .12s,box-shadow .12s,transform .12s}
+.tplcard:hover{border-color:var(--ac-soft);transform:translateY(-2px)}
 .tplcard.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac-soft)}
-.tplswatch{height:44px;border-radius:5px;margin-bottom:7px}
-.tplname{font-size:11.5px;font-weight:600}
+.tplname{font-size:12px;font-weight:700;margin-top:8px}
+.tplcaption{font-size:10.5px;color:var(--mut);margin-top:1px}
+/* mini mockup page — scaled-down preview of the actual generated-doc layout */
+.tplmock{height:118px;border-radius:6px;background:#fff;border:1px solid var(--line);overflow:hidden;position:relative;text-align:left;padding:9px 10px}
+.tplmock-h1{height:9px;width:62%;border-radius:2px;margin-bottom:7px}
+.tplmock-h2{height:6px;width:40%;border-radius:2px;margin-bottom:5px}
+.tplmock-ln{height:4px;border-radius:2px;margin-bottom:4px;background:#e4e5ee}
+.tplmock-ln.w1{width:92%}.tplmock-ln.w2{width:80%}.tplmock-ln.w3{width:86%}
+/* Aurora mockup */
+.tplmock.m-aurora{position:relative}
+.tplmock.m-aurora::before{content:"";position:absolute;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,#6d5bd0,#0d9488)}
+.tplmock.m-aurora .tplmock-h1{background:linear-gradient(90deg,#6d5bd0,#0d9488);margin-top:6px}
+.tplmock.m-aurora .tplmock-h2{background:#0d9488}
+/* Slate mockup */
+.tplmock.m-slate{background:#0f172a;border-color:#1e293b}
+.tplmock.m-slate .tplmock-h1{background:#5eead4}
+.tplmock.m-slate .tplmock-h2{background:#162033;border:1px solid #334155;width:46%}
+.tplmock.m-slate .tplmock-ln{background:#334155}
+/* Sunrise mockup */
+.tplmock.m-sunrise{border-color:#fde68a}
+.tplmock.m-sunrise .tplmock-h1{background:#ea580c}
+.tplmock.m-sunrise .tplmock-h2{background:linear-gradient(90deg,#fff7ed,#ffedd5);width:48%;height:10px}
+/* Paper mockup */
+.tplmock.m-paper .tplmock-h1{background:#1d1f2b;height:8px}
+.tplmock.m-paper .tplmock-h2{background:none;border-bottom:1px solid #ccc;border-radius:0;width:50%;height:1px;margin-bottom:9px}
 .beautgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .beautcol textarea{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;resize:vertical}
 .beautlbl{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
@@ -1401,18 +1424,20 @@ $("file").onchange=async()=>{
 
 /* ---------------- Documents: guide generator (templates + export) ---------------- */
 const DOC_GUIDE_TEMPLATES=[
- ["aurora","Aurora","Structure this as a knowledge-transfer (KT) guide for a teammate taking over this work: an overview, step-by-step how it works, where things live, common issues/gotchas, and who to ask.","linear-gradient(135deg,#6d5bd0,#0d9488)"],
- ["slate","Slate Terminal","Structure this as API documentation: endpoint summary, request/response shape, fields table as a bullet list, and example usage.","linear-gradient(135deg,#1f2937,#0f172a)"],
- ["sunrise","Sunrise","Structure this as a step-by-step setup guide: prerequisites, numbered setup steps, configuration, and troubleshooting.","linear-gradient(135deg,#f59e0b,#ec4899)"],
- ["paper","Classic Paper","Structure this into a clear guide with a short overview and logical sections.","#ffffff;border:1px solid #d1d5db"],
+ ["aurora","Aurora","Structure this as a knowledge-transfer (KT) guide for a teammate taking over this work: an overview, step-by-step how it works, where things live, common issues/gotchas, and who to ask.","Gradient banner, modern sans"],
+ ["slate","Slate Terminal","Structure this as API documentation: endpoint summary, request/response shape, fields table as a bullet list, and example usage.","Dark card, monospace"],
+ ["sunrise","Sunrise","Structure this as a step-by-step setup guide: prerequisites, numbered setup steps, configuration, and troubleshooting.","Warm gradient sections"],
+ ["paper","Classic Paper","Structure this into a clear guide with a short overview and logical sections.","Minimal serif, plain rules"],
 ];
 let docGuideTemplate="aurora",docGuideMarkdown="";
 function renderDocTemplates(){
  const wrap=$("doctemplates");if(!wrap)return;wrap.innerHTML="";
- DOC_GUIDE_TEMPLATES.forEach(([key,label,hint,swatch])=>{
+ DOC_GUIDE_TEMPLATES.forEach(([key,label,hint,caption])=>{
   const card=el("div","","tplcard"+(docGuideTemplate===key?" on":""));
-  const sw=el("div","","tplswatch");sw.style.background=swatch;
-  card.append(sw,el("div",label,"tplname"));
+  const mock=el("div","","tplmock m-"+key);
+  mock.append(el("div","","tplmock-h1"),el("div","","tplmock-h2"),el("div","","tplmock-ln w1"),el("div","","tplmock-ln w2"),el("div","","tplmock-ln w3"));
+  card.append(mock,el("div",label,"tplname"),el("div",caption,"tplcaption"));
+  card.title=hint;
   card.onclick=()=>{docGuideTemplate=key;renderDocTemplates()};
   wrap.append(card);
  });
