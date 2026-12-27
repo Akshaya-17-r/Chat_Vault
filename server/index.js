@@ -57,6 +57,7 @@ let kudos = loadData("kudos", []);
 let standups = loadData("standups", []);
 let wiki = loadData("wiki", []);
 let whiteboards = loadData("whiteboards", []);
+let calendarNotes = loadData("calendar_notes", {}); // { "YYYY-MM-DD": [{id,text,createdAt}] }
 let board = loadData("board", []);
 let boardSeq = loadData("board_seq", { n: 0 });
 function nextIssueKey() {
@@ -356,6 +357,31 @@ app.patch("/api/whiteboards/:id", (req, res) => {
 app.delete("/api/whiteboards/:id", (req, res) => {
   whiteboards = whiteboards.filter((x) => x.id !== req.params.id);
   saveData("whiteboards", whiteboards);
+  res.json({ ok: true });
+});
+
+// --- Calendar (shared, per-day notes — no reminders) ------------------------
+app.get("/api/calendar", (req, res) => {
+  res.json({ notes: calendarNotes });
+});
+app.post("/api/calendar/:date", (req, res) => {
+  const date = req.params.date;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ error: "Date must be YYYY-MM-DD." });
+  const text = (req.body && req.body.text || "").trim();
+  if (!text) return res.status(400).json({ error: "Note text is required." });
+  const note = { id: uid(), text, createdAt: new Date().toISOString() };
+  if (!calendarNotes[date]) calendarNotes[date] = [];
+  calendarNotes[date].push(note);
+  saveData("calendar_notes", calendarNotes);
+  res.json({ note });
+});
+app.delete("/api/calendar/:date/:id", (req, res) => {
+  const { date, id } = req.params;
+  if (calendarNotes[date]) {
+    calendarNotes[date] = calendarNotes[date].filter((n) => n.id !== id);
+    if (!calendarNotes[date].length) delete calendarNotes[date];
+    saveData("calendar_notes", calendarNotes);
+  }
   res.json({ ok: true });
 });
 

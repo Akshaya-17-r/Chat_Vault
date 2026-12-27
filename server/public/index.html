@@ -111,6 +111,16 @@ header.top .iconbtn:hover{background:var(--line)}
 .dmntable .dmnwhen{background:#f5f3ff}
 .dmntable .dmnthen{background:#ecfdf5}
 .dmnrmbtn{color:var(--danger);background:none;border:none;cursor:pointer;font-size:14px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.caldow-cell{text-align:center;font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;padding:4px 0}
+.calcell{min-height:76px;border:1px solid var(--line);border-radius:8px;padding:6px;cursor:pointer;background:var(--panel2);display:flex;flex-direction:column;gap:4px;transition:background .15s}
+.calcell:hover{background:var(--ac-soft)}
+.calcell.outside{opacity:.35}
+.calcell.today{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.calcell.selected{background:var(--ac-soft);border-color:var(--ac)}
+.caldatenum{font-size:12.5px;font-weight:700}
+.calnotedot{font-size:10.5px;background:var(--ac);color:#fff;border-radius:10px;padding:0 6px;align-self:flex-start}
+.calnoterow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--panel2)}
 .panel h3{font-size:14.5px;margin-bottom:12px}
 textarea,.in{width:100%;border:1px solid var(--line);border-radius:5px;padding:10px 12px;background:var(--panel2)}
 .mut{color:var(--mut)}
@@ -307,6 +317,7 @@ a{color:var(--ac2)}
   <div class="navgroup-label">Collaboration</div>
   <button class="navitem" data-v="tasks"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="9.5" y="4" width="6" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>Task Board<span class="count" id="cnt-tasksboard"></span></button>
   <button class="navitem" data-v="polls"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 7-7"/><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/></svg>Checklists</button>
+  <button class="navitem" data-v="calendar"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v4M16 3v4"/></svg>Calendar</button>
 
   <div class="navgroup-label">AI &amp; intelligence</div>
   <button class="navitem" data-v="studio"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><path d="M14 17.5h7M17.5 14v7"/></svg>AI Studio</button>
@@ -516,6 +527,29 @@ a{color:var(--ac2)}
     <div class="row" style="margin-top:10px"><button class="btn p" id="clcreate">Create checklist</button></div>
    </div>
    <div id="list-checklists"></div>
+  </section>
+
+  <section class="section" id="sec-calendar">
+   <div class="panel">
+    <div class="row" style="justify-content:space-between;align-items:center">
+     <div class="row" style="gap:10px">
+      <button class="btn" id="calprev">‹</button>
+      <h3 id="calmonthlabel" style="margin:0;min-width:160px;text-align:center">Month</h3>
+      <button class="btn" id="calnext">›</button>
+     </div>
+     <button class="btn p" id="caltoday">Today</button>
+    </div>
+   </div>
+   <div class="panel">
+    <div class="calgrid" id="caldow"></div>
+    <div class="calgrid" id="calgrid"></div>
+   </div>
+   <div class="panel" id="caldaypanel" style="display:none">
+    <h3 id="caldaytitle">Notes</h3>
+    <textarea id="calnoteinput" rows="2" placeholder="Add a note for this day…"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn p" id="caladdnote">Add note</button></div>
+    <div id="caldaynotes" style="margin-top:12px"></div>
+   </div>
   </section>
 
   <section class="section" id="sec-whiteboard">
@@ -1086,7 +1120,7 @@ function drawCodeChips(hit){
 $("q").oninput=drawAll;
 
 /* ---------------- nav ---------------- */
-const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Task Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],whiteboard:["Whiteboard","A freeform canvas — pen, sticky notes, shapes and templates, everyone with the link can edit"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
+const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Task Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],whiteboard:["Whiteboard","A freeform canvas — pen, sticky notes, shapes and templates, everyone with the link can edit"],calendar:["Calendar","Add notes to any day — shared, no reminders"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
 document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".navitem[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
@@ -1096,6 +1130,7 @@ document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  if(b.dataset.v==="polls")loadChecklists();
  if(b.dataset.v==="whiteboard"){$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards();}
  if(b.dataset.v==="graph")loadKnowledgeGraph();
+ if(b.dataset.v==="calendar")renderCalendar();
 });
 
 /* ---------------- actions ---------------- */
@@ -2471,6 +2506,60 @@ $("opendmnfromdocs").onclick=()=>{
  document.querySelector('#studiosubtabs .chip[data-st="dmn"]').click();
 };
 dmnRenderTable();
+
+/* ---------------- Calendar (shared, per-day notes, no reminders) ---------------- */
+let calViewDate=new Date();calViewDate.setDate(1);
+let calNotesCache={};
+let calSelectedDate=null;
+function calKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+async function renderCalendar(){
+ try{const r=await api("/api/calendar");calNotesCache=r.notes||{}}catch(e){calNotesCache={}}
+ const dow=$("caldow");
+ if(!dow.children.length){["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>dow.append(el("div",d,"caldow-cell")))}
+ const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
+ $("calmonthlabel").textContent=monthNames[calViewDate.getMonth()]+" "+calViewDate.getFullYear();
+ const grid=$("calgrid");grid.replaceChildren();
+ const first=new Date(calViewDate.getFullYear(),calViewDate.getMonth(),1);
+ const startOffset=first.getDay();
+ const startDate=new Date(first);startDate.setDate(1-startOffset);
+ const today=new Date();
+ for(let i=0;i<42;i++){
+  const d=new Date(startDate);d.setDate(startDate.getDate()+i);
+  const key=calKey(d);
+  const cell=el("div",null,"calcell"+(d.getMonth()!==calViewDate.getMonth()?" outside":"")+(calKey(d)===calKey(today)?" today":"")+(calSelectedDate===key?" selected":""));
+  cell.append(el("div",String(d.getDate()),"caldatenum"));
+  const notes=calNotesCache[key]||[];
+  if(notes.length)cell.append(el("div",notes.length+" note"+(notes.length>1?"s":""),"calnotedot"));
+  cell.onclick=()=>{calSelectedDate=key;openCalDay(key,d);renderCalendar()};
+  grid.append(cell);
+ }
+}
+function openCalDay(key,d){
+ $("caldaypanel").style.display="";
+ const opts={weekday:"long",year:"numeric",month:"long",day:"numeric"};
+ $("caldaytitle").textContent=d.toLocaleDateString(undefined,opts);
+ const notes=calNotesCache[key]||[];
+ $("caldaynotes").replaceChildren(...(notes.length?notes.map(n=>{
+  const row=el("div",null,"calnoterow");
+  const txt=el("div",n.text);
+  const rm=el("button","Remove","btn");
+  rm.onclick=async()=>{await api("/api/calendar/"+key+"/"+n.id,{method:"DELETE"});await renderCalendar();openCalDay(key,d)};
+  row.append(txt,rm);
+  return row;
+}):[el("div","No notes for this day yet.","mut")]));
+}
+$("calprev").onclick=()=>{calViewDate.setMonth(calViewDate.getMonth()-1);renderCalendar()};
+$("calnext").onclick=()=>{calViewDate.setMonth(calViewDate.getMonth()+1);renderCalendar()};
+$("caltoday").onclick=()=>{calViewDate=new Date();calViewDate.setDate(1);const today=new Date();calSelectedDate=calKey(today);openCalDay(calSelectedDate,today);renderCalendar()};
+$("caladdnote").onclick=async()=>{
+ if(!calSelectedDate){toast("Pick a day first.");return}
+ const text=$("calnoteinput").value.trim();if(!text)return;
+ await api("/api/calendar/"+calSelectedDate,{method:"POST",body:JSON.stringify({text})});
+ $("calnoteinput").value="";
+ await renderCalendar();
+ const [y,m,dd]=calSelectedDate.split("-").map(Number);
+ openCalDay(calSelectedDate,new Date(y,m-1,dd));
+};
 
 /* ---------------- Knowledge Graph (lite) ---------------- */
 let graphNodes=[],graphEdges=[];
