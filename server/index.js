@@ -347,9 +347,10 @@ app.post("/api/whiteboards", (req, res) => {
 app.patch("/api/whiteboards/:id", (req, res) => {
   const b = whiteboards.find((x) => x.id === req.params.id);
   if (!b) return res.status(404).json({ error: "No such board." });
-  const { title, elements } = req.body || {};
+  const { title, elements, paperStyle } = req.body || {};
   if (typeof title === "string" && title.trim()) b.title = title.trim();
   if (Array.isArray(elements)) b.elements = elements;
+  if (typeof paperStyle === "string") b.paperStyle = paperStyle;
   b.updatedAt = Date.now();
   saveData("whiteboards", whiteboards);
   res.json({ board: b });

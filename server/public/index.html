@@ -121,6 +121,12 @@ header.top .iconbtn:hover{background:var(--line)}
 .caldatenum{font-size:12.5px;font-weight:700}
 .calnotedot{font-size:10.5px;background:var(--ac);color:#fff;border-radius:10px;padding:0 6px;align-self:flex-start}
 .calnoterow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--panel2)}
+.startgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:22px;perspective:800px}
+.starttile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 14px;cursor:pointer;box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s;transform-style:preserve-3d}
+.starttile:hover{transform:translateY(-6px) rotateX(4deg) rotateY(-3deg) scale(1.03);box-shadow:0 14px 30px -10px rgba(109,91,208,.35)}
+.starttile .sticon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:18px;color:#fff}
+.starttile .stlabel{font-weight:700;font-size:13.5px}
+.starttile .stsub{font-size:11.5px;color:var(--mut);margin-top:2px}
 .panel h3{font-size:14.5px;margin-bottom:12px}
 textarea,.in{width:100%;border:1px solid var(--line);border-radius:5px;padding:10px 12px;background:var(--panel2)}
 .mut{color:var(--mut)}
@@ -232,6 +238,11 @@ a{color:var(--ac2)}
  background-image:radial-gradient(circle,#d8d9e3 1.3px,transparent 1.3px);background-size:22px 22px;
  cursor:crosshair}
 .wbcanvas.tool-select{cursor:default}
+.wbcanvas.paper-ruled{background-image:linear-gradient(#dbe2f0 1px,transparent 1px);background-size:100% 30px}
+.wbcanvas.paper-grid{background-image:linear-gradient(#dde0ea 1px,transparent 1px),linear-gradient(90deg,#dde0ea 1px,transparent 1px);background-size:24px 24px}
+.wbcanvas.paper-blank{background-image:none}
+.wbcanvas.paper-cornell{background-image:linear-gradient(#dbe2f0 1px,transparent 1px),linear-gradient(90deg,#b9a7e6 2px,transparent 2px),linear-gradient(#b9a7e6 2px,transparent 2px);background-size:100% 30px,100% 100%,100% 100%;background-position:0 90px,220px 0,0 calc(100% - 90px)}
+.wbcanvas.paper-dotted{background-image:radial-gradient(circle,#d8d9e3 1.3px,transparent 1.3px);background-size:22px 22px}
 .wbsvg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .wbnote{position:absolute;width:170px;min-height:140px;border-radius:4px;padding:8px;box-shadow:0 2px 8px rgba(20,20,40,.2);display:flex;flex-direction:column;gap:6px;cursor:move}
 .wbnote textarea{flex:1;border:none;background:none;resize:none;font:13.5px/1.4 "Inter",sans-serif;color:#2a2a2a;padding:2px;cursor:text}
@@ -348,6 +359,8 @@ a{color:var(--ac2)}
     <div class="ovhero-date" id="ovdate"></div>
     <div class="ovhero-brief" id="briefingpanel" style="display:none"><span id="briefingtext"></span></div>
    </div>
+   <h3 style="margin:18px 0 10px">Start something</h3>
+   <div class="startgrid" id="startgrid"></div>
    <div class="pulse" id="stats"></div>
    <div class="analyticsgrid">
     <div class="panel" id="analyticspanel">
@@ -591,6 +604,13 @@ a{color:var(--ac2)}
       <div class="wbtoolgrp" id="wbcolors"></div>
       <div class="wbtoolgrp">
        <select id="wbtemplatepicker" class="in" style="max-width:170px"><option value="">Insert template…</option></select>
+       <select id="wbpaperstyle" class="in" style="max-width:140px">
+        <option value="dotted">Dotted (A4)</option>
+        <option value="ruled">Ruled</option>
+        <option value="grid">Grid</option>
+        <option value="cornell">Cornell</option>
+        <option value="blank">Blank</option>
+       </select>
        <button class="btn d" id="wbclear">Clear board</button>
       </div>
      </div>
@@ -1861,10 +1881,20 @@ async function openWhiteboard(id){
  wbElements=b.elements||[];
  $("wbmeta").textContent=wbElements.length+" item"+(wbElements.length===1?"":"s")+" · updated "+new Date(b.updatedAt).toLocaleString();
  setWbTool("select");
+ const paper=b.paperStyle||"dotted";
+ $("wbpaperstyle").value=paper;
+ setWbPaperStyle(paper,false);
  renderWbCanvas();
  $("wb-listview").style.display="none";
  $("wb-editview").style.display="";
 }
+function setWbPaperStyle(style,persist){
+ const canvas=$("wbcanvas");
+ canvas.classList.remove("paper-ruled","paper-grid","paper-blank","paper-cornell","paper-dotted");
+ canvas.classList.add("paper-"+style);
+ if(persist&&currentWbId)api("/api/whiteboards/"+currentWbId,{method:"PATCH",body:JSON.stringify({paperStyle:style})}).catch(e=>toast(e.message));
+}
+$("wbpaperstyle").onchange=()=>setWbPaperStyle($("wbpaperstyle").value,true);
 
 /* -- rendering -- */
 function svgEl(tag){return document.createElementNS("http://www.w3.org/2000/svg",tag)}
@@ -2755,8 +2785,27 @@ function updateOvHero(){
  $("ovgreet").textContent=salute+(name?", "+name:"")+" 👋";
  $("ovdate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
 }
+function renderStartGrid(){
+ const wrap=$("startgrid");if(!wrap)return;
+ const START_TILES=[
+  {v:"code",icon:"{ }",grad:"linear-gradient(135deg,#6d5bd0,#4f3fae)",label:"Code & Syntax",sub:"Paste, beautify, save"},
+  {v:"docs",icon:"📄",grad:"linear-gradient(135deg,#0d9488,#0891b2)",label:"Create a guide",sub:"KT docs, PDF/PPTX"},
+  {v:"whiteboard",icon:"✏️",grad:"linear-gradient(135deg,#c9742a,#dc2626)",label:"Whiteboard",sub:"Shapes, arrows, notes"},
+  {v:"tasks",icon:"☑",grad:"linear-gradient(135deg,#2563eb,#6d5bd0)",label:"Task Board",sub:"Kanban + issues"},
+  {v:"calendar",icon:"📅",grad:"linear-gradient(135deg,#be123c,#c026d3)",label:"Calendar",sub:"Notes per day"},
+  {v:"studio",icon:"⚙",grad:"linear-gradient(135deg,#4f3fae,#0891b2)",label:"AI Studio",sub:"BPMN, JSON, DMN, SQL"},
+ ];
+ wrap.replaceChildren(...START_TILES.map(t=>{
+  const tile=el("div",null,"starttile");
+  const icon=el("div",t.icon,"sticon");icon.style.background=t.grad;
+  tile.append(icon,el("div",t.label,"stlabel"),el("div",t.sub,"stsub"));
+  tile.onclick=()=>document.querySelector('.navitem[data-v="'+t.v+'"]').click();
+  return tile;
+ }));
+}
 async function boot(){
  updateOvHero();
+ renderStartGrid();
  const health=await api("/api/health").catch(()=>({grokConfigured:false}));
  $("grokstatus").textContent=health.grokConfigured?"An AI key ("+(health.aiProvider==="groq"?"Groq — free":"xAI/Grok")+") is configured on the server. AI features try it first for sharper answers, and fall back automatically to the free local version if it's ever unavailable.":"Running on the free, local version — no AI key is set, so Ask, Summarize and Quiz all use simple on-page text analysis instead. That costs nothing and needs no setup.";
  store("readonly",s=>s.get("data")).then(d=>{if(d)data=d;drawAll()});
