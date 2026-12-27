@@ -171,6 +171,29 @@ a{color:var(--ac2)}
  header.top h2{font-size:19px}
  .stats{grid-template-columns:1fr 1fr}
 }
+/* ---------- AI Studio ---------- */
+.bpmncanvas{height:440px;border:1px solid var(--line);border-radius:5px;background:#fff;overflow:hidden}
+.jsontree{font:12.5px/1.7 Consolas,monospace;max-height:380px;overflow:auto;padding:4px 0}
+.jtline{white-space:nowrap;cursor:pointer;padding:1px 4px;border-radius:4px}
+.jtline:hover{background:var(--panel2)}
+.jtline.on{background:var(--ac-soft)}
+.jtkey{color:var(--ac2);font-weight:600}
+.jtval{color:var(--mut)}
+.jtval.str{color:var(--ok)}
+.jtval.num{color:#b45309}
+/* ---------- Knowledge Graph ---------- */
+.graphnode circle{stroke:#fff;stroke-width:2}
+.graphnode text{font:600 10.5px "Inter",sans-serif;fill:var(--fg)}
+.graphnode{cursor:pointer}
+.graphedge{stroke:var(--line);stroke-width:1.4}
+/* ---------- AI side panel ---------- */
+.aipanel-overlay{position:fixed;inset:0;background:rgba(10,10,20,.25);z-index:70;display:none}
+.aipanel-overlay.on{display:block}
+.aipanel{position:fixed;top:0;right:-380px;width:360px;max-width:92vw;height:100vh;background:var(--panel);border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(20,20,40,.15);z-index:71;padding:20px;transition:right .22s ease;overflow-y:auto}
+.aipanel.on{right:0}
+.aipanel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.aipanel-head h3{font-size:15px}
+@media(max-width:480px){.aipanel{width:100vw;max-width:100vw}}
 </style></head>
 <body>
 
@@ -187,6 +210,8 @@ a{color:var(--ac2)}
   <button class="navitem" data-v="kudos"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Kudos</button>
   <button class="navitem" data-v="standups"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.2 4.2l1.5 1.5M18.3 18.3l1.5 1.5M2 12h2.2M19.8 12H22M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></svg>Standups</button>
   <button class="navitem" data-v="wiki"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 4.5v18"/><path d="M8 7h8M8 10.5h8"/></svg>Wiki</button>
+  <button class="navitem" data-v="studio"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><path d="M14 17.5h7M17.5 14v7"/></svg>AI Studio</button>
+  <button class="navitem" data-v="graph"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2.3"/><circle cx="19" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><circle cx="19" cy="18" r="2.3"/><path d="M7 7l9 9.5M12 15.8V8M14 6h3"/></svg>Knowledge Graph</button>
   <button class="navitem" data-v="ai"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18 9.3l-4.2 1.7L12 16l-1.8-5-4.2-1.7 4.2-1.7z"/></svg>AI Assistant</button>
   <button class="navitem" data-v="settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
   <div class="side-foot">
@@ -197,6 +222,7 @@ a{color:var(--ac2)}
   <header class="top">
    <div><h2 id="viewtitle">Overview</h2><div class="sub" id="viewsub">Everything you've saved, at a glance</div></div>
    <div class="spacer"></div>
+   <button class="iconbtn" id="aitogglebtn" title="Ask ChatVault AI"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18 9.3l-4.2 1.7L12 16l-1.8-5-4.2-1.7 4.2-1.7z"/></svg></button>
    <button class="iconbtn" id="exportbtn" title="Export this view"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 19h14"/></svg></button>
   </header>
 
@@ -204,6 +230,20 @@ a{color:var(--ac2)}
 
   <section class="section on" id="sec-overview">
    <div class="quickgrid" id="quickgrid"></div>
+   <div class="panel" id="briefingpanel" style="display:none">
+    <h3>Knowledge briefing</h3>
+    <div class="mut" id="briefingtext"></div>
+   </div>
+   <div class="panel">
+    <h3>Quick actions</h3>
+    <div class="row" id="quickactions">
+     <button class="btn p" id="qa-upload">Upload file</button>
+     <button class="btn" id="qa-link">Save a link</button>
+     <button class="btn" id="qa-code">Add code snippet</button>
+     <button class="btn" id="qa-task">New task</button>
+     <button class="btn" id="qa-ask">Ask AI</button>
+    </div>
+   </div>
    <div class="stats" id="stats"></div>
    <div class="analyticsgrid">
     <div class="panel" id="analyticspanel">
@@ -376,6 +416,81 @@ a{color:var(--ac2)}
    </div>
   </section>
 
+  <section class="section" id="sec-studio">
+   <div class="row subtabs" id="studiosubtabs" style="margin-bottom:14px">
+    <button class="chip on" data-st="bpmn">BPMN Viewer</button>
+    <button class="chip" data-st="json">JSON Explorer</button>
+    <button class="chip" data-st="sql">SQL Explainer</button>
+   </div>
+
+   <div id="st-bpmn">
+    <div class="panel">
+     <h3>BPMN workflow viewer</h3>
+     <p class="mut" style="margin-top:-6px">Upload a .bpmn/.xml file to see it as an interactive diagram, then ask AI about it. View only — this doesn't edit or save back to your file.</p>
+     <div class="row"><button class="btn p" id="bpmnpick">Upload .bpmn file</button><input id="bpmnfile" type="file" accept=".bpmn,.xml" style="display:none"><span class="mut statusline" id="bpmnstatus" style="font-size:12.5px"></span></div>
+    </div>
+    <div class="panel" id="bpmnviewerpanel" style="display:none">
+     <div id="bpmncanvas" class="bpmncanvas"></div>
+     <div class="row" style="margin-top:12px">
+      <input id="bpmnq" class="in" style="flex:1" placeholder="Ask about this workflow — e.g. what does the Checking Display Name task do?">
+      <button class="btn p" id="bpmnask">Ask AI</button>
+     </div>
+     <div class="ansbox" id="bpmnans"></div>
+    </div>
+   </div>
+
+   <div id="st-json" style="display:none">
+    <div class="panel">
+     <h3>JSON Explorer</h3>
+     <p class="mut" style="margin-top:-6px">Paste JSON, or upload a .json file, to browse its structure and ask about it.</p>
+     <textarea id="jsontext" rows="6" placeholder='Paste JSON here, e.g. {"agreement":{"amount":50000,"tax":9000}}'></textarea>
+     <div class="row" style="margin-top:10px"><button class="btn p" id="jsonparse">Explore</button><button class="btn" id="jsonpick">Upload .json file</button><input id="jsonfile" type="file" accept=".json" style="display:none"></div>
+    </div>
+    <div class="panel" id="jsonviewerpanel" style="display:none">
+     <div class="row" style="align-items:flex-start;gap:20px;flex-wrap:nowrap">
+      <div style="flex:1;min-width:0"><h3>Structure</h3><div id="jsontree" class="jsontree"></div></div>
+      <div style="flex:1;min-width:0">
+       <h3>Field details</h3>
+       <div id="jsonfield" class="mut">Click a field on the left.</div>
+      </div>
+     </div>
+     <div class="row" style="margin-top:14px">
+      <input id="jsonq" class="in" style="flex:1" placeholder="Ask about this JSON — e.g. find all API endpoints">
+      <button class="btn p" id="jsonask">Ask AI</button>
+     </div>
+     <div class="ansbox" id="jsonans"></div>
+    </div>
+   </div>
+
+   <div id="st-sql" style="display:none">
+    <div class="panel">
+     <h3>SQL Explainer</h3>
+     <p class="mut" style="margin-top:-6px">Paste a query to get a plain-English, clause-by-clause breakdown.</p>
+     <textarea id="sqltext" rows="6" placeholder="Paste a SQL query"></textarea>
+     <div class="row" style="margin-top:10px"><button class="btn p" id="sqlexplain">Explain</button></div>
+    </div>
+    <div class="panel" id="sqlresultpanel" style="display:none">
+     <h3>Explanation</h3>
+     <div class="ansbox" id="sqlans"></div>
+    </div>
+   </div>
+  </section>
+
+  <section class="section" id="sec-graph">
+   <div class="panel">
+    <h3>Knowledge Graph</h3>
+    <p class="mut" style="margin-top:-6px">How what you've saved connects — matched by shared words across code, docs, links, tasks, board issues, checklists, wiki and more.</p>
+    <select id="graphfocus" class="in"></select>
+   </div>
+   <div class="panel">
+    <div id="graphsvgwrap" style="overflow:auto"></div>
+   </div>
+   <div class="panel">
+    <h3>Related items</h3>
+    <div id="graphrelated"></div>
+   </div>
+  </section>
+
   <section class="section" id="sec-ai">
    <div class="panel">
     <h3>Ask ChatVault</h3>
@@ -413,6 +528,17 @@ a{color:var(--ac2)}
   </section>
  </main>
 </div>
+
+<div id="aipanel-overlay" class="aipanel-overlay"></div>
+<aside id="aipanel" class="aipanel">
+ <div class="aipanel-head">
+  <h3>Ask ChatVault AI</h3>
+  <button class="iconbtn" id="aipanelclose" title="Close">✕</button>
+ </div>
+ <p class="mut" style="font-size:12.5px;margin-top:-2px">Answers only from what you've actually saved — not a generic AI reply.</p>
+ <div class="row"><input id="aipanelq" class="in" style="flex:1" placeholder="Ask anything about your saved knowledge…"><button class="btn p" id="aipanelask">Ask</button></div>
+ <div class="ansbox" id="aipanelans" style="margin-top:10px"></div>
+</aside>
 
 <div class="toast" id="toast"></div>
 
@@ -520,6 +646,7 @@ async function grokSplit(raw){
 }
 const scripts={};
 function loadScript(src){return scripts[src]||(scripts[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)}))}
+function loadCss(href){if(document.querySelector(`link[href="${href}"]`))return;const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.append(l)}
 function kindOf(file){
  const n=file.name.toLowerCase();
  if(file.type.startsWith("image/"))return"image";
@@ -625,6 +752,21 @@ function drawAll(){
  $("list-vault").replaceChildren(...renderList(hit.filter(x=>x.type==="Vault")));
  drawCodeChips(hit);
  drawAnalytics(all);
+ updateBriefing();
+}
+function updateBriefing(){
+ const panel=$("briefingpanel"),text=$("briefingtext");
+ if(!panel||!text)return;
+ const total=data.items.filter(x=>x.type!=="Vault").length;
+ const openTasks=(typeof lastTasks!=="undefined"?lastTasks:[]).filter(t=>t.status!=="done").length;
+ const openBoard=(typeof lastBoard!=="undefined"?lastBoard:[]).filter(b=>b.status!=="done").length;
+ const parts=[];
+ if(total)parts.push(total+" item"+(total===1?"":"s")+" saved");
+ if(openTasks)parts.push(openTasks+" open task"+(openTasks===1?"":"s"));
+ if(openBoard)parts.push(openBoard+" board issue"+(openBoard===1?"":"s")+" in progress");
+ if(!parts.length){panel.style.display="none";return}
+ text.textContent=parts.join(" · ")+".";
+ panel.style.display="";
 }
 function drawAnalytics(all){
  const box=$("analytics");if(!box)return;
@@ -657,7 +799,7 @@ function drawCodeChips(hit){
 $("q").oninput=drawAll;
 
 /* ---------------- nav ---------------- */
-const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Tasks & Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],kudos:["Kudos","Give a teammate a public shout-out"],standups:["Standups","Async daily check-ins — what you did, what's next, any blockers"],wiki:["Wiki","Shared, editable pages — everyone with the link can read and edit"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
+const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Tasks & Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],kudos:["Kudos","Give a teammate a public shout-out"],standups:["Standups","Async daily check-ins — what you did, what's next, any blockers"],wiki:["Wiki","Shared, editable pages — everyone with the link can read and edit"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
 document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".navitem[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
@@ -668,6 +810,7 @@ document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  if(b.dataset.v==="kudos")loadKudos();
  if(b.dataset.v==="standups")loadStandups();
  if(b.dataset.v==="wiki"){$("wiki-editview").style.display="none";$("wiki-listview").style.display="";loadWiki();}
+ if(b.dataset.v==="graph")loadKnowledgeGraph();
 });
 
 /* ---------------- actions ---------------- */
@@ -734,7 +877,7 @@ $("exportbtn").onclick=()=>{
 let armed=false;$("wipe").onclick=async()=>{if(!armed){armed=true;$("wipe").textContent="Click again to confirm";setTimeout(()=>{armed=false;$("wipe").textContent="Delete all saved data"},3000);return}data={items:[]};await save();drawAll();toast("All saved data deleted.")};
 
 /* ---------------- tasks & board — merged page, sub-tab toggle ---------------- */
-function updateTasksBoardCount(){$("cnt-tasksboard").textContent=lastTasks.length+lastBoard.length}
+function updateTasksBoardCount(){$("cnt-tasksboard").textContent=lastTasks.length+lastBoard.length;updateBriefing()}
 document.querySelectorAll('#tbsubtabs .chip').forEach(c=>c.onclick=()=>{
  document.querySelectorAll('#tbsubtabs .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');
  $("tb-tasklist").style.display=c.dataset.tb==="tasklist"?"":"none";
@@ -1228,6 +1371,279 @@ $("wikicreate").onclick=async()=>{
   loadWiki();
  }catch(e){toast(e.message)}
 };
+
+/* ---------------- AI Studio: subtab toggle ---------------- */
+document.querySelectorAll('#studiosubtabs .chip').forEach(c=>c.onclick=()=>{
+ document.querySelectorAll('#studiosubtabs .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');
+ $("st-bpmn").style.display=c.dataset.st==="bpmn"?"":"none";
+ $("st-json").style.display=c.dataset.st==="json"?"":"none";
+ $("st-sql").style.display=c.dataset.st==="sql"?"":"none";
+});
+
+/* ---------------- AI Studio: BPMN viewer ---------------- */
+let bpmnViewer=null,bpmnXmlCurrent="";
+$("bpmnpick").onclick=()=>$("bpmnfile").click();
+$("bpmnfile").onchange=async()=>{
+ const f=$("bpmnfile").files[0];if(!f)return;
+ $("bpmnstatus").textContent="Loading…";
+ try{
+  const xml=await f.text();
+  await loadScript("https://cdn.jsdelivr.net/npm/bpmn-js@17/dist/bpmn-viewer.production.min.js");
+  loadCss("https://cdn.jsdelivr.net/npm/bpmn-js@17/dist/assets/diagram-js.css");
+  loadCss("https://cdn.jsdelivr.net/npm/bpmn-js@17/dist/assets/bpmn-font/css/bpmn-embedded.css");
+  $("bpmnviewerpanel").style.display="";
+  if(bpmnViewer){try{bpmnViewer.destroy()}catch(e){}bpmnViewer=null}
+  $("bpmncanvas").innerHTML="";
+  bpmnViewer=new BpmnJS({container:"#bpmncanvas"});
+  await bpmnViewer.importXML(xml);
+  bpmnViewer.get("canvas").zoom("fit-viewport");
+  bpmnXmlCurrent=xml;
+  $("bpmnstatus").textContent="Loaded "+f.name;
+  $("bpmnans").textContent="";
+ }catch(e){$("bpmnstatus").textContent="Couldn't read that as BPMN: "+e.message}
+};
+function bpmnHeuristicSummary(xml){
+ const tasks=[...xml.matchAll(/<bpmn:\w*Task\b[^>]*\sname="([^"]*)"/g)].map(m=>m[1]).filter(Boolean);
+ const gateways=(xml.match(/<bpmn:\w*[Gg]ateway\b/g)||[]).length;
+ const events=(xml.match(/<bpmn:(start|end|intermediate)\w*Event\b/gi)||[]).length;
+ let out=`This process has ${tasks.length} named task(s), ${gateways} gateway(s) and ${events} event(s).`;
+ if(tasks.length)out+="\n\nTasks: "+tasks.join(", ")+".";
+ return out;
+}
+$("bpmnask").onclick=async()=>{
+ const q=$("bpmnq").value.trim();if(!q||!bpmnXmlCurrent)return;
+ $("bpmnans").textContent="Thinking…";
+ const health=await api("/api/health").catch(()=>({grokConfigured:false}));
+ if(!health.grokConfigured){$("bpmnans").textContent=bpmnHeuristicSummary(bpmnXmlCurrent)+"\n\n(Free local mode can only describe the shape of the process — add a Groq key in Settings for open-ended answers.)";return}
+ try{
+  const answer=await grok([{role:"user",content:`Here is a BPMN process XML. Answer the user's question about it plainly, in a few sentences.\n\nBPMN XML:\n${bpmnXmlCurrent.slice(0,6000)}\n\nQuestion: ${q}`}],500);
+  $("bpmnans").textContent=answer||bpmnHeuristicSummary(bpmnXmlCurrent);
+ }catch(e){$("bpmnans").textContent=bpmnHeuristicSummary(bpmnXmlCurrent)}
+};
+
+/* ---------------- AI Studio: JSON Explorer ---------------- */
+let jsonCurrent=null,jsonCurrentRaw="";
+function jsonTypeOf(v){if(v===null)return"null";if(Array.isArray(v))return"array";return typeof v}
+function buildJsonTree(container,value){
+ container.replaceChildren();
+ function renderNode(parent,key,val,path,depth){
+  const line=el("div",null,"jtline");line.style.paddingLeft=(depth*14)+"px";
+  const t=jsonTypeOf(val);
+  if(t==="object"||t==="array"){
+   const count=t==="array"?val.length:Object.keys(val).length;
+   line.innerHTML=`<span class="jtkey">${key}</span> <span class="jtval">${t==="array"?"["+count+"]":"{"+count+"}"}</span>`;
+   parent.append(line);
+   const kids=el("div");kids.style.display="none";
+   line.onclick=ev=>{ev.stopPropagation();kids.style.display=kids.style.display==="none"?"":"none"};
+   parent.append(kids);
+   const entries=t==="array"?val.map((v,i)=>[i,v]):Object.entries(val);
+   entries.forEach(([k,v])=>renderNode(kids,k,v,path+"."+k,depth+1));
+  }else{
+   const valClass=t==="string"?"str":(t==="number"?"num":"");
+   line.innerHTML=`<span class="jtkey">${key}</span>: <span class="jtval ${valClass}">${JSON.stringify(val)}</span>`;
+   line.onclick=ev=>{
+    ev.stopPropagation();
+    document.querySelectorAll(".jtline.on").forEach(x=>x.classList.remove("on"));
+    line.classList.add("on");
+    $("jsonfield").innerHTML=`<div style="margin-bottom:6px"><b>${path}</b></div><div>Type: ${t}</div><div style="margin-top:6px">Value: <code>${JSON.stringify(val)}</code></div>`;
+   };
+   parent.append(line);
+  }
+ }
+ const entries=jsonTypeOf(value)==="array"?value.map((v,i)=>[i,v]):Object.entries(value);
+ entries.forEach(([k,v])=>renderNode(container,k,v,"$."+k,0));
+}
+function exploreJson(text){
+ let parsed;
+ try{parsed=JSON.parse(text)}catch(e){toast("That isn't valid JSON: "+e.message);return}
+ jsonCurrent=parsed;jsonCurrentRaw=text;
+ $("jsonviewerpanel").style.display="";
+ buildJsonTree($("jsontree"),parsed);
+ $("jsonfield").textContent="Click a field on the left.";
+ $("jsonans").textContent="";
+}
+$("jsonparse").onclick=()=>exploreJson($("jsontext").value.trim());
+$("jsonpick").onclick=()=>$("jsonfile").click();
+$("jsonfile").onchange=async()=>{
+ const f=$("jsonfile").files[0];if(!f)return;
+ const text=await f.text();$("jsontext").value=text;exploreJson(text);
+};
+function jsonHeuristicAsk(q,obj){
+ const apiFields=[];
+ (function walk(o,path){
+  if(o&&typeof o==="object"){
+   Object.entries(o).forEach(([k,v])=>{
+    if(/endpoint|url|api|path/i.test(k)&&typeof v==="string")apiFields.push(path+"."+k+" = "+v);
+    walk(v,path+"."+k);
+   });
+  }
+ })(obj,"$");
+ if(/api|endpoint/i.test(q)&&apiFields.length)return"Found these API-looking fields:\n"+apiFields.join("\n");
+ return"Free local mode can only spot simple patterns like API endpoints — add a Groq key in Settings for open-ended answers about this JSON.";
+}
+$("jsonask").onclick=async()=>{
+ const q=$("jsonq").value.trim();if(!q||!jsonCurrent)return;
+ $("jsonans").textContent="Thinking…";
+ const health=await api("/api/health").catch(()=>({grokConfigured:false}));
+ if(!health.grokConfigured){$("jsonans").textContent=jsonHeuristicAsk(q,jsonCurrent);return}
+ try{
+  const answer=await grok([{role:"user",content:`Here is a JSON document. Answer the user's question about it plainly, referencing exact field paths (like $.a.b) where relevant.\n\nJSON:\n${jsonCurrentRaw.slice(0,6000)}\n\nQuestion: ${q}`}],500);
+  $("jsonans").textContent=answer||jsonHeuristicAsk(q,jsonCurrent);
+ }catch(e){$("jsonans").textContent=jsonHeuristicAsk(q,jsonCurrent)}
+};
+
+/* ---------------- AI Studio: SQL Explainer ---------------- */
+function sqlHeuristicExplain(sql){
+ const clauses=[];
+ const grab=(re,label)=>{const m=sql.match(re);if(m)clauses.push([label,m[0].trim()])};
+ grab(/select\s+[\s\S]*?(?=\sfrom\s)/i,"SELECT");
+ grab(/from\s+[\s\S]*?(?=\s(where|group by|order by|having|join|limit)\s|$)/i,"FROM");
+ [...sql.matchAll(/((?:inner|left|right|full|cross)?\s*join\s+[\s\S]*?on\s+[\s\S]*?)(?=\s(where|group by|order by|having|join|limit)\s|$)/gi)].forEach(m=>clauses.push(["JOIN",m[1].trim()]));
+ grab(/where\s+[\s\S]*?(?=\s(group by|order by|having|limit)\s|$)/i,"WHERE");
+ grab(/group by\s+[\s\S]*?(?=\s(having|order by|limit)\s|$)/i,"GROUP BY");
+ grab(/having\s+[\s\S]*?(?=\s(order by|limit)\s|$)/i,"HAVING");
+ grab(/order by\s+[\s\S]*?(?=\slimit\s|$)/i,"ORDER BY");
+ grab(/limit\s+\d+/i,"LIMIT");
+ const tables=[...new Set([...sql.matchAll(/\b(?:from|join)\s+([a-zA-Z_][\w.]*)/gi)].map(m=>m[1]))];
+ const distinct=/select\s+distinct/i.test(sql);
+ let out="";
+ if(tables.length)out+="Table(s) used: "+tables.join(", ")+".\n";
+ if(distinct)out+="Returns unique rows only (DISTINCT).\n";
+ if(!clauses.length)return"Couldn't recognize standard SQL clauses in that text — add a Groq key in Settings for a free-form explanation instead.";
+ out+="\nClause breakdown:\n"+clauses.map(([l,t])=>`• ${l}: ${t.replace(/\s+/g," ")}`).join("\n");
+ return out;
+}
+$("sqlexplain").onclick=async()=>{
+ const sql=$("sqltext").value.trim();if(!sql)return;
+ $("sqlresultpanel").style.display="";
+ $("sqlans").textContent="Thinking…";
+ const health=await api("/api/health").catch(()=>({grokConfigured:false}));
+ if(!health.grokConfigured){$("sqlans").textContent=sqlHeuristicExplain(sql);return}
+ try{
+  const answer=await grok([{role:"user",content:`Explain this SQL query in plain English, clause by clause (SELECT/FROM/JOIN/WHERE/GROUP BY/ORDER BY etc. as applicable), for someone who knows a little SQL but not well:\n\n${sql}`}],600);
+  $("sqlans").textContent=answer||sqlHeuristicExplain(sql);
+ }catch(e){$("sqlans").textContent=sqlHeuristicExplain(sql)}
+};
+
+/* ---------------- Knowledge Graph (lite) ---------------- */
+let graphNodes=[],graphEdges=[];
+const GRAPH_COLORS={JS:"#6d5bd0",HTML:"#d6453d",JSON:"#0d9488",BPMN:"#c9742a",Query:"#4f3fae",Link:"#0891b2",File:"#be123c",Note:"#6b6d80",Task:"#0d9488",Board:"#6d5bd0",Checklist:"#c9742a",Standup:"#4f3fae",Wiki:"#0891b2"};
+function graphColor(t){return GRAPH_COLORS[t]||"#8a8da0"}
+async function gatherGraphNodes(){
+ const nodes=[];
+ data.items.filter(x=>x.type!=="Vault").forEach(x=>nodes.push({id:"item-"+x.id,label:(x.name||x.text||x.type||"").slice(0,36),type:x.type,text:(x.indexText||x.text||"")}));
+ let tasksR={tasks:[]},boardR={issues:[]},checklistsR={checklists:[]},standupsR={standups:[]},wikiR={pages:[]};
+ try{tasksR=await api("/api/tasks")}catch(e){}
+ try{boardR=await api("/api/board")}catch(e){}
+ try{checklistsR=await api("/api/checklists")}catch(e){}
+ try{standupsR=await api("/api/standups")}catch(e){}
+ try{wikiR=await api("/api/wiki")}catch(e){}
+ (tasksR.tasks||[]).forEach(t=>nodes.push({id:"task-"+t.id,label:(t.title||"Task").slice(0,36),type:"Task",text:t.title||""}));
+ (boardR.issues||[]).forEach(b=>nodes.push({id:"board-"+b.id,label:(b.title||b.key||"Issue").slice(0,36),type:"Board",text:(b.title||"")+" "+(b.description||"")}));
+ (checklistsR.checklists||[]).forEach(c=>nodes.push({id:"cl-"+c.id,label:(c.title||"Checklist").slice(0,36),type:"Checklist",text:(c.title||"")+" "+(c.items||[]).map(i=>i.text).join(" ")}));
+ (standupsR.standups||[]).forEach(s=>nodes.push({id:"su-"+s.id,label:(s.author||"Standup").slice(0,36),type:"Standup",text:[s.yesterday,s.today,s.blockers].filter(Boolean).join(" ")}));
+ (wikiR.pages||[]).forEach(w=>nodes.push({id:"wiki-"+w.id,label:(w.title||"Wiki").slice(0,36),type:"Wiki",text:(w.title||"")+" "+(w.content||"")}));
+ return nodes.filter(n=>n.text&&n.text.trim().length>2);
+}
+function computeGraphEdges(nodes){
+ const edges=[];
+ for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+  const w=jaccard(nodes[i].text,nodes[j].text);
+  if(w>0.12)edges.push({a:i,b:j,w});
+ }
+ return edges;
+}
+function renderGraphSvg(nodes,edges,focusIdx){
+ const wrap=$("graphsvgwrap");
+ if(!nodes.length){wrap.replaceChildren(el("div","Nothing to map yet — save some items, tasks, board issues or wiki pages first.","empty"));return}
+ const W=Math.max(420,Math.min(900,(window.innerWidth||800)-340)),H=440,cx=W/2,cy=H/2,R=Math.min(W,H)/2-56;
+ const pos=nodes.map((n,i)=>{const a=(i/nodes.length)*2*Math.PI-Math.PI/2;return{x:cx+R*Math.cos(a),y:cy+R*Math.sin(a)}});
+ const svgns="http://www.w3.org/2000/svg";
+ const svg=document.createElementNS(svgns,"svg");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.width="100%";svg.style.maxWidth=W+"px";svg.style.height=H+"px";
+ edges.forEach(e=>{
+  const line=document.createElementNS(svgns,"line");
+  line.setAttribute("x1",pos[e.a].x);line.setAttribute("y1",pos[e.a].y);
+  line.setAttribute("x2",pos[e.b].x);line.setAttribute("y2",pos[e.b].y);
+  line.setAttribute("class","graphedge");
+  line.setAttribute("stroke-opacity",Math.min(1,e.w*3).toFixed(2));
+  svg.append(line);
+ });
+ nodes.forEach((n,i)=>{
+  const g=document.createElementNS(svgns,"g");g.setAttribute("class","graphnode");g.setAttribute("transform",`translate(${pos[i].x},${pos[i].y})`);
+  const circ=document.createElementNS(svgns,"circle");circ.setAttribute("r",i===focusIdx?12:8);circ.setAttribute("fill",graphColor(n.type));
+  const text=document.createElementNS(svgns,"text");text.setAttribute("y",-12);text.setAttribute("text-anchor","middle");text.textContent=n.label;
+  g.append(circ,text);
+  g.onclick=()=>{$("graphfocus").value=n.id;onGraphFocusChange()};
+  svg.append(g);
+ });
+ wrap.replaceChildren(svg);
+}
+function renderGraphRelated(nodes,edges,focusIdx){
+ const box=$("graphrelated");
+ if(focusIdx<0){box.replaceChildren(el("div","Pick an item above, or click a node in the map.","empty"));return}
+ const rel=edges.filter(e=>e.a===focusIdx||e.b===focusIdx).map(e=>({idx:e.a===focusIdx?e.b:e.a,w:e.w})).sort((a,b)=>b.w-a.w).slice(0,10);
+ if(!rel.length){box.replaceChildren(el("div","No related items found yet — this one doesn't share much wording with anything else saved.","empty"));return}
+ box.replaceChildren(...rel.map(r=>{
+  const n=nodes[r.idx];
+  const row=el("div",null,"card");
+  row.innerHTML=`<span class="badge">${n.type}</span>`;
+  row.append(el("div",n.label,"name"));
+  row.append(el("div","Match strength: "+Math.round(r.w*100)+"%","mut"));
+  return row;
+ }));
+}
+function onGraphFocusChange(){
+ const id=$("graphfocus").value;
+ const idx=graphNodes.findIndex(n=>n.id===id);
+ renderGraphSvg(graphNodes,graphEdges,idx);
+ renderGraphRelated(graphNodes,graphEdges,idx);
+}
+async function loadKnowledgeGraph(){
+ $("graphsvgwrap").replaceChildren(el("div","Mapping your saved knowledge…","empty"));
+ graphNodes=await gatherGraphNodes();
+ graphEdges=computeGraphEdges(graphNodes);
+ const first=document.createElement("option");first.value="";first.textContent="Pick an item to see what it's related to…";
+ $("graphfocus").replaceChildren(first,...graphNodes.map(n=>{const o=document.createElement("option");o.value=n.id;o.textContent=`[${n.type}] `+n.label;return o}));
+ renderGraphSvg(graphNodes,graphEdges,-1);
+ renderGraphRelated(graphNodes,graphEdges,-1);
+}
+$("graphfocus").onchange=onGraphFocusChange;
+
+/* ---------------- AI side panel (available from every page) ---------------- */
+async function askChatVaultShared(q,ansEl){
+ ansEl.textContent="Searching what you've saved…";
+ const qwords=new Set(q.toLowerCase().split(/\W+/).filter(w=>w.length>2));
+ const scored=data.items.filter(x=>x.type!=="Vault").map(x=>{
+  const hay=((x.text||"")+" "+(x.indexText||"")+" "+(x.name||"")).toLowerCase();
+  let score=0;qwords.forEach(w=>{if(hay.includes(w))score++});return{x,score};
+ }).filter(s=>s.score>0).sort((a,b)=>b.score-a.score).slice(0,6);
+ if(!scored.length){ansEl.textContent="Nothing saved matches that — try different words, or save something about it first.";return}
+ const freeAnswer=()=>"Found "+scored.length+" saved item"+(scored.length>1?"s":"")+" that match:\n\n"+scored.map((s,i)=>{
+  const body=(s.x.indexText||s.x.text||"").trim();
+  return `[${i+1}] ${s.x.name||s.x.type} (${s.x.type})\n${body.slice(0,300)}${body.length>300?"…":""}`;
+ }).join("\n\n");
+ const health=await api("/api/health").catch(()=>({grokConfigured:false}));
+ if(!health.grokConfigured){ansEl.textContent=freeAnswer();return}
+ const context=scored.map((s,i)=>`[${i+1}] ${s.x.name||s.x.type}\n${(s.x.indexText||s.x.text||"").slice(0,1500)}`).join("\n\n");
+ try{
+  const answer=await grok([{role:"user",content:`Answer the question using ONLY the saved items below. Reference which [number] you used. If the answer isn't in them, say so plainly rather than guessing.\n\nQuestion: ${q}\n\nSaved items:\n${context}`}],700);
+  ansEl.textContent=(answer||"(no answer)")+"\n\nFrom: "+scored.map((s,i)=>`[${i+1}] ${s.x.name||s.x.type}`).join(", ");
+ }catch(e){ansEl.textContent=freeAnswer()}
+}
+function openAiPanel(){$("aipanel").classList.add("on");$("aipanel-overlay").classList.add("on");$("aipanelq").focus()}
+function closeAiPanel(){$("aipanel").classList.remove("on");$("aipanel-overlay").classList.remove("on")}
+$("aitogglebtn").onclick=openAiPanel;
+$("aipanelclose").onclick=closeAiPanel;
+$("aipanel-overlay").onclick=closeAiPanel;
+$("aipanelask").onclick=()=>{const q=$("aipanelq").value.trim();if(q)askChatVaultShared(q,$("aipanelans"))};
+$("aipanelq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("aipanelask").click()}});
+
+/* ---------------- Overview: Quick actions row ---------------- */
+$("qa-upload").onclick=()=>$("pickfile").click();
+$("qa-link").onclick=()=>{$("paste").focus();$("paste").placeholder="Paste a link, e.g. https://…"};
+$("qa-code").onclick=()=>{$("paste").focus();$("paste").placeholder="Paste code, a query, config or markup"};
+$("qa-task").onclick=()=>{document.querySelector('.navitem[data-v="tasks"]').click();$("taskinput").focus()};
+$("qa-ask").onclick=openAiPanel;
 
 /* ---------------- boot ---------------- */
 function buildQuickGrid(){
