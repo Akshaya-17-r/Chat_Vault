@@ -12,14 +12,16 @@
  --sidebar-w:236px;
 }
 *{box-sizing:border-box}
-html,body{width:100%;min-height:100%}
-body{margin:0;font:14px/1.6 "Inter","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+html,body{width:100%;height:100%;min-height:100%}
+body{margin:0;font:14px/1.6 "Inter","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 h1,h2,h3,h4{font-family:"Inter","Segoe UI",system-ui,sans-serif;letter-spacing:-.01em}
 button,input,textarea,select{font:inherit;color:inherit}
 h1,h2,h3{margin:0}
 .icon{width:18px;height:18px;flex:none}
 /* ---------- shell ---------- */
-#app{display:flex;min-height:100vh;width:100%}
+#app{display:flex;min-height:100vh;width:100%;max-width:none}
+html.in-teams,html.in-teams body{height:100%}
+html.in-teams #app{height:100%;min-height:100vh}
 nav.side{width:var(--sidebar-w);flex:none;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 20px}
 .brand .mark{width:30px;height:30px;border-radius:5px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex:none}
@@ -230,7 +232,7 @@ a{color:var(--ac2)}
 .ansbox{background:var(--panel2);border-radius:5px;padding:12px;margin-top:10px;white-space:pre-wrap;font-size:13.5px;min-height:20px}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:5px;font-size:13px;opacity:0;transform:translateY(8px);transition:.25s;z-index:60;max-width:320px}
 .toast.on{opacity:1;transform:translateY(0)}
-@media(max-width:820px){#app.on{flex-direction:column}nav.side{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:10px}
+@media(max-width:820px){#app{flex-direction:column}nav.side{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:10px}
  .brand{display:none}.navitem{flex-direction:column;gap:4px;font-size:11px;white-space:nowrap}.navitem .count{display:none}.side-foot{display:none}.navgroup-label{display:none}
  main.view{padding:18px}}
 @media(max-width:700px){
@@ -1063,6 +1065,34 @@ a{color:var(--ac2)}
 
 <script>
 const $=id=>document.getElementById(id);
+/* ---------------- Microsoft Teams host handoff ----------------
+   Loaded only when actually embedded inside Teams (window!==window.parent).
+   Tells Teams the app has finished loading (so Teams drops its own chrome/
+   loading placeholder as soon as possible) and asks Teams to size our
+   iframe to the full available tab width instead of any default/legacy
+   frame size some older Teams clients fall back to for un-initialized tabs. */
+(function initTeamsHost(){
+ try{
+  if(window.self===window.top)return; // not inside an iframe (plain browser) — nothing to do
+  const s=document.createElement("script");
+  s.src="https://res.cdn.office.net/teams-js/2.19.0/js/MicrosoftTeams.min.js";
+  s.onload=function(){
+   try{
+    if(!window.microsoftTeams)return;
+    microsoftTeams.app.initialize().then(function(){
+     document.documentElement.classList.add("in-teams");
+     try{microsoftTeams.app.notifySuccess()}catch(e){}
+     try{
+      microsoftTeams.app.getContext().then(function(ctx){
+       if(ctx&&ctx.app&&ctx.app.theme==="dark"){/* theme hook reserved for future use */}
+      })
+     }catch(e){}
+    }).catch(function(){/* not actually hosted by a Teams client — ignore */});
+   }catch(e){}
+  };
+  document.head.appendChild(s);
+ }catch(e){}
+})();
 function toast(msg){if(localStorage.getItem("cv_notif_toasts")==="off")return;const t=$("toast");t.textContent=msg;t.className="toast on";clearTimeout(toast._t);toast._t=setTimeout(()=>t.className="toast",2600)}
 
 /* ---------------- api (no login — open to anyone with the URL) ---------------- */
