@@ -56,6 +56,7 @@ let checklists = loadData("checklists", []);
 let kudos = loadData("kudos", []);
 let standups = loadData("standups", []);
 let wiki = loadData("wiki", []);
+let whiteboards = loadData("whiteboards", []);
 let board = loadData("board", []);
 let boardSeq = loadData("board_seq", { n: 0 });
 function nextIssueKey() {
@@ -306,6 +307,55 @@ app.patch("/api/wiki/:id", (req, res) => {
 app.delete("/api/wiki/:id", (req, res) => {
   wiki = wiki.filter((x) => x.id !== req.params.id);
   saveData("wiki", wiki);
+  res.json({ ok: true });
+});
+
+// --- Whiteboards (shared sticky-note boards, Teams-Whiteboard-style) ---
+app.get("/api/whiteboards", (req, res) => {
+  res.json({
+    boards: whiteboards.map((b) => ({
+      id: b.id,
+      title: b.title,
+      noteCount: (b.notes || []).length,
+      createdAt: b.createdAt,
+      updatedAt: b.updatedAt,
+    })),
+  });
+});
+app.get("/api/whiteboards/:id", (req, res) => {
+  const b = whiteboards.find((x) => x.id === req.params.id);
+  if (!b) return res.status(404).json({ error: "No such board." });
+  res.json(b);
+});
+app.post("/api/whiteboards", (req, res) => {
+  const { title, notes } = req.body || {};
+  if (!title || !title.trim()) return res.status(400).json({ error: "Board needs a title." });
+  const b = {
+    id: uid(),
+    title: title.trim(),
+    notes: Array.isArray(notes)
+      ? notes.map((n) => ({ id: uid(), text: n.text || "", color: n.color || "#fde68a" }))
+      : [],
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+  whiteboards.unshift(b);
+  saveData("whiteboards", whiteboards);
+  res.json({ board: b });
+});
+app.patch("/api/whiteboards/:id", (req, res) => {
+  const b = whiteboards.find((x) => x.id === req.params.id);
+  if (!b) return res.status(404).json({ error: "No such board." });
+  const { title, notes } = req.body || {};
+  if (typeof title === "string" && title.trim()) b.title = title.trim();
+  if (Array.isArray(notes)) b.notes = notes;
+  b.updatedAt = Date.now();
+  saveData("whiteboards", whiteboards);
+  res.json({ board: b });
+});
+app.delete("/api/whiteboards/:id", (req, res) => {
+  whiteboards = whiteboards.filter((x) => x.id !== req.params.id);
+  saveData("whiteboards", whiteboards);
   res.json({ ok: true });
 });
 

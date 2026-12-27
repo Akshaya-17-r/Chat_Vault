@@ -170,6 +170,13 @@ a{color:var(--ac2)}
 }
 /* ---------- AI Studio ---------- */
 .bpmncanvas{height:440px;border:1px solid var(--line);border-radius:5px;background:#fff;overflow:hidden}
+/* ---------- Whiteboard ---------- */
+.wbcanvas{display:flex;flex-wrap:wrap;gap:14px;min-height:140px;padding:4px}
+.wbnote{width:170px;min-height:150px;border-radius:4px;padding:8px;box-shadow:0 2px 8px rgba(20,20,40,.15);display:flex;flex-direction:column;gap:6px}
+.wbnote textarea{flex:1;border:none;background:none;resize:none;font:13.5px/1.4 "Inter",sans-serif;color:#2a2a2a;padding:2px}
+.wbnotebar{display:flex;justify-content:flex-end;gap:4px}
+.wbnotebtn{border:none;background:rgba(255,255,255,.55);border-radius:4px;width:22px;height:22px;font-size:11px;cursor:pointer;line-height:1}
+.wbnotebtn:hover{background:rgba(255,255,255,.9)}
 .jsontree{font:12.5px/1.7 Consolas,monospace;max-height:380px;overflow:auto;padding:4px 0}
 .jtline{white-space:nowrap;cursor:pointer;padding:1px 4px;border-radius:4px}
 .jtline:hover{background:var(--panel2)}
@@ -237,7 +244,7 @@ a{color:var(--ac2)}
   <button class="navitem" data-v="code"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3"/></svg>Code &amp; Syntax<span class="count" id="cnt-code"></span></button>
   <button class="navitem" data-v="docs"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/></svg>Documents<span class="count" id="cnt-docs"></span></button>
   <button class="navitem" data-v="links"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="12" r="3.3"/><circle cx="16" cy="12" r="3.3"/><path d="M10.5 12h3"/></svg>Links<span class="count" id="cnt-links"></span></button>
-  <button class="navitem" data-v="wiki"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 4.5v18"/><path d="M8 7h8M8 10.5h8"/></svg>Wiki</button>
+  <button class="navitem" data-v="whiteboard"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><rect x="6" y="7.3" width="4.6" height="4.2" rx=".6"/><rect x="13.4" y="7.3" width="4.6" height="4.2" rx=".6"/><path d="M3 18l5-9"/></svg>Whiteboard</button>
 
   <div class="navgroup-label">Collaboration</div>
   <button class="navitem" data-v="tasks"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="9.5" y="4" width="6" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>Tasks &amp; Board<span class="count" id="cnt-tasksboard"></span></button>
@@ -429,29 +436,29 @@ a{color:var(--ac2)}
    <div id="list-standups"></div>
   </section>
 
-  <section class="section" id="sec-wiki">
-   <div id="wiki-listview">
+  <section class="section" id="sec-whiteboard">
+   <div id="wb-listview">
     <div class="panel">
-     <h3>New wiki page</h3>
-     <p class="mut" style="margin-top:-6px">A shared, editable page — like a mini Teams Wiki. Everyone with the link can read and edit it.</p>
-     <div class="in" style="margin-bottom:8px"><input id="wikititle" style="width:100%;border:none;background:none" placeholder="Page title"></div>
-     <textarea id="wikicontent" rows="5" placeholder="Write anything — notes, a runbook, onboarding steps…"></textarea>
-     <div class="row" style="margin-top:10px"><button class="btn p" id="wikicreate">Create page</button></div>
+     <h3>New whiteboard</h3>
+     <p class="mut" style="margin-top:-6px">A freeform canvas of sticky notes — like Teams Whiteboard. Start from a template or a blank board.</p>
+     <div class="in" style="margin-bottom:10px"><input id="wbtitle" style="width:100%;border:none;background:none" placeholder="Board title, e.g. Sprint retro"></div>
+     <div class="row" id="wbtemplates" style="flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
+     <div class="row"><button class="btn p" id="wbcreate">Create board</button></div>
     </div>
-    <div id="list-wiki"></div>
+    <div id="list-whiteboard"></div>
    </div>
-   <div id="wiki-editview" style="display:none">
+   <div id="wb-editview" style="display:none">
     <div class="panel">
-     <div class="row" style="justify-content:space-between;align-items:center">
-      <button class="btn" id="wikiback">← Back to all pages</button>
-      <span class="mut" id="wikimeta" style="font-size:12px"></span>
+     <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+      <button class="btn" id="wbback">← Back to all boards</button>
+      <div class="row">
+       <span class="mut" id="wbmeta" style="font-size:12px"></span>
+       <button class="btn p" id="wbaddnote">+ Note</button>
+       <button class="btn" id="wbdelete" style="color:var(--danger)">Delete board</button>
+      </div>
      </div>
-     <div class="in" style="margin:10px 0"><input id="wikieditTitle" style="width:100%;border:none;background:none;font-weight:700;font-size:16px"></div>
-     <textarea id="wikieditContent" rows="16"></textarea>
-     <div class="row" style="margin-top:10px">
-      <button class="btn p" id="wikisave">Save changes</button>
-      <button class="btn" id="wikidelete" style="color:var(--danger)">Delete page</button>
-     </div>
+     <div class="in" style="margin-bottom:10px"><input id="wbeditTitle" style="width:100%;border:none;background:none;font-weight:700;font-size:16px"></div>
+     <div class="wbcanvas" id="wbcanvas"></div>
     </div>
    </div>
   </section>
@@ -519,7 +526,7 @@ a{color:var(--ac2)}
   <section class="section" id="sec-graph">
    <div class="panel">
     <h3>Knowledge Graph</h3>
-    <p class="mut" style="margin-top:-6px">How what you've saved connects — matched by shared words across code, docs, links, tasks, board issues, checklists, wiki and more.</p>
+    <p class="mut" style="margin-top:-6px">How what you've saved connects — matched by shared words across code, docs, links, tasks, board issues, checklists, whiteboards and more.</p>
     <select id="graphfocus" class="in"></select>
    </div>
    <div class="panel">
@@ -917,7 +924,7 @@ function drawCodeChips(hit){
 $("q").oninput=drawAll;
 
 /* ---------------- nav ---------------- */
-const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Tasks & Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],kudos:["Kudos","Give a teammate a public shout-out"],standups:["Standups","Async daily check-ins — what you did, what's next, any blockers"],wiki:["Wiki","Shared, editable pages — everyone with the link can read and edit"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
+const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Tasks & Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],kudos:["Kudos","Give a teammate a public shout-out"],standups:["Standups","Async daily check-ins — what you did, what's next, any blockers"],whiteboard:["Whiteboard","Freeform sticky-note boards — start from a template, everyone with the link can edit"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
 document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".navitem[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
@@ -927,7 +934,7 @@ document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  if(b.dataset.v==="polls")loadChecklists();
  if(b.dataset.v==="kudos")loadKudos();
  if(b.dataset.v==="standups")loadStandups();
- if(b.dataset.v==="wiki"){$("wiki-editview").style.display="none";$("wiki-listview").style.display="";loadWiki();}
+ if(b.dataset.v==="whiteboard"){$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards();}
  if(b.dataset.v==="graph")loadKnowledgeGraph();
 });
 
@@ -1447,48 +1454,106 @@ $("standupcreate").onclick=async()=>{
  }catch(e){toast(e.message)}
 };
 
-/* ---------------- wiki ---------------- */
-let currentWikiId=null;
-async function loadWiki(){
- let j={pages:[]};try{j=await api("/api/wiki")}catch(e){toast(e.message);return}
- $("list-wiki").replaceChildren(...(j.pages.length?j.pages.map(wikiCard):[el("div","No wiki pages yet — create one above.","empty")]));
+/* ---------------- whiteboard ---------------- */
+const WB_TEMPLATES=[
+ ["blank","Blank board",[]],
+ ["brainstorm","Brainstorming",[["Idea","#fde68a"],["Idea","#fde68a"],["Idea","#fde68a"]]],
+ ["problem","Problem solving",[["The problem","#fca5a5"],["Root causes","#fdba74"],["Possible fixes","#86efac"]]],
+ ["design","Design & research",[["User needs","#a5b4fc"],["Constraints","#fda4af"],["Open questions","#fde68a"]]],
+ ["strategy","Strategy",[["Goal","#86efac"],["Risks","#fca5a5"],["Next bets","#a5b4fc"]]],
+ ["project","Project planning",[["Milestones","#fde68a"],["Owners","#a5b4fc"],["Dependencies","#fda4af"]]],
+ ["retro","Retrospective",[["Went well","#86efac"],["Didn't go well","#fca5a5"],["Try next time","#a5b4fc"]]],
+ ["games","Games",[["Icebreaker","#fde68a"],["Team challenge","#86efac"]]],
+ ["workshops","Workshops",[["Agenda","#a5b4fc"],["Breakout notes","#fde68a"],["Outcomes","#86efac"]]],
+];
+const WB_NOTE_COLORS=["#fde68a","#86efac","#a5b4fc","#fca5a5","#fdba74","#f0abfc"];
+let currentWbId=null,wbPendingTemplate=null;
+function renderWbTemplates(){
+ const wrap=$("wbtemplates");if(!wrap)return;
+ wrap.innerHTML="";
+ WB_TEMPLATES.forEach(([key,label])=>{
+  const chip=el("button",label,"chip"+(wbPendingTemplate===key||(wbPendingTemplate===null&&key==="blank")?" on":""));
+  chip.onclick=()=>{wbPendingTemplate=key;renderWbTemplates()};
+  wrap.append(chip);
+ });
 }
-function wikiCard(p){
+async function loadWhiteboards(){
+ let j={boards:[]};try{j=await api("/api/whiteboards")}catch(e){toast(e.message);return}
+ $("list-whiteboard").replaceChildren(...(j.boards.length?j.boards.map(wbCard):[el("div","No whiteboards yet — pick a template above and create one.","empty")]));
+}
+function wbCard(b){
  const card=el("div",null,"card");card.style.cursor="pointer";
- card.append(el("div",p.title,"name"));
- card.append(el("div",(p.content||"").slice(0,140)+((p.content||"").length>140?"…":""),"mut"));
- card.append(el("div","Updated "+new Date(p.updatedAt).toLocaleString(),"mut"));
- card.onclick=()=>openWikiPage(p.id);
+ card.append(el("div",b.title,"name"));
+ card.append(el("div",b.noteCount+" note"+(b.noteCount===1?"":"s"),"mut"));
+ card.append(el("div","Updated "+new Date(b.updatedAt).toLocaleString(),"mut"));
+ card.onclick=()=>openWhiteboard(b.id);
  return card;
 }
-async function openWikiPage(id){
- let p;try{p=await api("/api/wiki/"+id)}catch(e){toast(e.message);return}
- currentWikiId=p.id;
- $("wikieditTitle").value=p.title;
- $("wikieditContent").value=p.content;
- $("wikimeta").textContent="Updated "+new Date(p.updatedAt).toLocaleString();
- $("wiki-listview").style.display="none";
- $("wiki-editview").style.display="";
+async function openWhiteboard(id){
+ let b;try{b=await api("/api/whiteboards/"+id)}catch(e){toast(e.message);return}
+ currentWbId=b.id;
+ $("wbeditTitle").value=b.title;
+ $("wbmeta").textContent=(b.notes||[]).length+" note"+((b.notes||[]).length===1?"":"s")+" · updated "+new Date(b.updatedAt).toLocaleString();
+ renderWbCanvas(b.notes||[]);
+ $("wb-listview").style.display="none";
+ $("wb-editview").style.display="";
 }
-$("wikiback").onclick=()=>{currentWikiId=null;$("wiki-editview").style.display="none";$("wiki-listview").style.display="";loadWiki()};
-$("wikisave").onclick=async()=>{
- if(!currentWikiId)return;
- const body={title:$("wikieditTitle").value.trim(),content:$("wikieditContent").value};
- try{await api("/api/wiki/"+currentWikiId,{method:"PATCH",body:JSON.stringify(body)});$("wikimeta").textContent="Saved just now";}catch(e){toast(e.message)}
+function renderWbCanvas(notes){
+ const canvas=$("wbcanvas");canvas.innerHTML="";
+ if(!notes.length){canvas.append(el("div","No notes yet — click + Note to add one.","empty"));return}
+ notes.forEach(n=>{
+  const note=document.createElement("div");
+  note.className="wbnote";note.style.background=n.color||"#fde68a";
+  const ta=document.createElement("textarea");
+  ta.value=n.text||"";ta.placeholder="Add text";
+  ta.oninput=()=>{n.text=ta.value;saveWbNotesDebounced()};
+  const bar=document.createElement("div");bar.className="wbnotebar";
+  const colorBtn=el("button","🎨","wbnotebtn");
+  colorBtn.onclick=()=>{const i=WB_NOTE_COLORS.indexOf(n.color);n.color=WB_NOTE_COLORS[(i+1+WB_NOTE_COLORS.length)%WB_NOTE_COLORS.length];note.style.background=n.color;saveWbNotesDebounced()};
+  const delBtn=el("button","✕","wbnotebtn");
+  delBtn.onclick=()=>{note.wbdeleted=true;const idx=canvas._notes.indexOf(n);if(idx>-1)canvas._notes.splice(idx,1);note.remove();saveWbNotes(canvas._notes);if(!canvas._notes.length)renderWbCanvas([])};
+  bar.append(colorBtn,delBtn);
+  note.append(bar,ta);
+  canvas.append(note);
+ });
+ canvas._notes=notes;
+}
+let wbSaveTimer=null;
+function saveWbNotesDebounced(){clearTimeout(wbSaveTimer);wbSaveTimer=setTimeout(()=>saveWbNotes($("wbcanvas")._notes||[]),500)}
+async function saveWbNotes(notes){
+ if(!currentWbId)return;
+ try{await api("/api/whiteboards/"+currentWbId,{method:"PATCH",body:JSON.stringify({notes})});}catch(e){toast(e.message)}
+}
+$("wbback").onclick=()=>{currentWbId=null;$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards()};
+$("wbeditTitle").onchange=async()=>{
+ if(!currentWbId)return;
+ try{await api("/api/whiteboards/"+currentWbId,{method:"PATCH",body:JSON.stringify({title:$("wbeditTitle").value.trim()})});loadWhiteboards();}catch(e){toast(e.message)}
 };
-$("wikidelete").onclick=async()=>{
- if(!currentWikiId)return;
- try{await api("/api/wiki/"+currentWikiId,{method:"DELETE"});currentWikiId=null;$("wiki-editview").style.display="none";$("wiki-listview").style.display="";loadWiki()}catch(e){toast(e.message)}
+$("wbaddnote").onclick=()=>{
+ const canvas=$("wbcanvas");
+ const notes=canvas._notes||[];
+ notes.push({id:"n"+Date.now()+Math.random().toString(36).slice(2,6),text:"",color:WB_NOTE_COLORS[notes.length%WB_NOTE_COLORS.length]});
+ renderWbCanvas(notes);
+ saveWbNotes(notes);
 };
-$("wikicreate").onclick=async()=>{
- const title=$("wikititle").value.trim();
- if(!title){toast("Give the page a title.");return}
+$("wbdelete").onclick=async()=>{
+ if(!currentWbId)return;
+ try{await api("/api/whiteboards/"+currentWbId,{method:"DELETE"});currentWbId=null;$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards()}catch(e){toast(e.message)}
+};
+$("wbtitle").onkeydown=(e)=>{if(e.key==="Enter")createWhiteboard()};
+async function createWhiteboard(){
+ const title=$("wbtitle").value.trim();
+ if(!title){toast("Give the board a title.");return}
+ const tpl=WB_TEMPLATES.find(t=>t[0]===(wbPendingTemplate||"blank"))||WB_TEMPLATES[0];
+ const notes=tpl[2].map(([text,color])=>({text,color}));
  try{
-  const r=await api("/api/wiki",{method:"POST",body:JSON.stringify({title,content:$("wikicontent").value})});
-  $("wikititle").value="";$("wikicontent").value="";
-  loadWiki();
+  await api("/api/whiteboards",{method:"POST",body:JSON.stringify({title,notes})});
+  $("wbtitle").value="";wbPendingTemplate=null;renderWbTemplates();
+  loadWhiteboards();
  }catch(e){toast(e.message)}
-};
+}
+renderWbTemplates();
+$("wbcreate").onclick=createWhiteboard;
 
 /* ---------------- AI Studio: subtab toggle ---------------- */
 document.querySelectorAll('#studiosubtabs .chip').forEach(c=>c.onclick=()=>{
@@ -1645,22 +1710,26 @@ $("sqlexplain").onclick=async()=>{
 
 /* ---------------- Knowledge Graph (lite) ---------------- */
 let graphNodes=[],graphEdges=[];
-const GRAPH_COLORS={JS:"#6d5bd0",HTML:"#d6453d",JSON:"#0d9488",BPMN:"#c9742a",Query:"#4f3fae",Link:"#0891b2",File:"#be123c",Note:"#6b6d80",Task:"#0d9488",Board:"#6d5bd0",Checklist:"#c9742a",Standup:"#4f3fae",Wiki:"#0891b2"};
+const GRAPH_COLORS={JS:"#6d5bd0",HTML:"#d6453d",JSON:"#0d9488",BPMN:"#c9742a",Query:"#4f3fae",Link:"#0891b2",File:"#be123c",Note:"#6b6d80",Task:"#0d9488",Board:"#6d5bd0",Checklist:"#c9742a",Standup:"#4f3fae",Whiteboard:"#0891b2"};
 function graphColor(t){return GRAPH_COLORS[t]||"#8a8da0"}
 async function gatherGraphNodes(){
  const nodes=[];
  data.items.filter(x=>x.type!=="Vault").forEach(x=>nodes.push({id:"item-"+x.id,label:(x.name||x.text||x.type||"").slice(0,36),type:x.type,text:(x.indexText||x.text||"")}));
- let tasksR={tasks:[]},boardR={issues:[]},checklistsR={checklists:[]},standupsR={standups:[]},wikiR={pages:[]};
+ let tasksR={tasks:[]},boardR={issues:[]},checklistsR={checklists:[]},standupsR={standups:[]},wbR={boards:[]};
  try{tasksR=await api("/api/tasks")}catch(e){}
  try{boardR=await api("/api/board")}catch(e){}
  try{checklistsR=await api("/api/checklists")}catch(e){}
  try{standupsR=await api("/api/standups")}catch(e){}
- try{wikiR=await api("/api/wiki")}catch(e){}
+ try{wbR=await api("/api/whiteboards")}catch(e){}
  (tasksR.tasks||[]).forEach(t=>nodes.push({id:"task-"+t.id,label:(t.title||"Task").slice(0,36),type:"Task",text:t.title||""}));
  (boardR.issues||[]).forEach(b=>nodes.push({id:"board-"+b.id,label:(b.title||b.key||"Issue").slice(0,36),type:"Board",text:(b.title||"")+" "+(b.description||"")}));
  (checklistsR.checklists||[]).forEach(c=>nodes.push({id:"cl-"+c.id,label:(c.title||"Checklist").slice(0,36),type:"Checklist",text:(c.title||"")+" "+(c.items||[]).map(i=>i.text).join(" ")}));
  (standupsR.standups||[]).forEach(s=>nodes.push({id:"su-"+s.id,label:(s.author||"Standup").slice(0,36),type:"Standup",text:[s.yesterday,s.today,s.blockers].filter(Boolean).join(" ")}));
- (wikiR.pages||[]).forEach(w=>nodes.push({id:"wiki-"+w.id,label:(w.title||"Wiki").slice(0,36),type:"Wiki",text:(w.title||"")+" "+(w.content||"")}));
+ for(const b of (wbR.boards||[])){
+  let full=null;try{full=await api("/api/whiteboards/"+b.id)}catch(e){}
+  const noteText=full?(full.notes||[]).map(n=>n.text).join(" "):"";
+  nodes.push({id:"wb-"+b.id,label:(b.title||"Whiteboard").slice(0,36),type:"Whiteboard",text:(b.title||"")+" "+noteText});
+ }
  return nodes.filter(n=>n.text&&n.text.trim().length>2);
 }
 function computeGraphEdges(nodes){
@@ -1673,7 +1742,7 @@ function computeGraphEdges(nodes){
 }
 function renderGraphSvg(nodes,edges,focusIdx){
  const wrap=$("graphsvgwrap");
- if(!nodes.length){wrap.replaceChildren(el("div","Nothing to map yet — save some items, tasks, board issues or wiki pages first.","empty"));return}
+ if(!nodes.length){wrap.replaceChildren(el("div","Nothing to map yet — save some items, tasks, board issues or whiteboards first.","empty"));return}
  const W=Math.max(420,Math.min(900,(window.innerWidth||800)-340)),H=440,cx=W/2,cy=H/2,R=Math.min(W,H)/2-56;
  const pos=nodes.map((n,i)=>{const a=(i/nodes.length)*2*Math.PI-Math.PI/2;return{x:cx+R*Math.cos(a),y:cy+R*Math.sin(a)}});
  const svgns="http://www.w3.org/2000/svg";
