@@ -404,6 +404,7 @@ a{color:var(--ac2)}
 
   <div class="navgroup-label">Automation</div>
   <button class="navitem" data-v="workflows"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4" width="6" height="6" rx="1.3"/><rect x="2.5" y="14" width="6" height="6" rx="1.3"/><rect x="15.5" y="9" width="6" height="6" rx="1.3"/><path d="M8.5 7h3a3 3 0 0 1 3 3v2M8.5 17h3a3 3 0 0 0 3-3v-1"/></svg>Workflows</button>
+  <button class="navitem" data-v="toolbox"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 1 5.4-5.4l-2.6 2.6-2-2z"/></svg>Toolbox</button>
 
   <div class="navgroup-label">AI &amp; intelligence</div>
   <button class="navitem" data-v="studio"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><path d="M14 17.5h7M17.5 14v7"/></svg>AI Studio</button>
@@ -721,6 +722,33 @@ a{color:var(--ac2)}
      <button class="btn p" id="wfdownload">Download</button>
     </div>
     <pre id="wfresultpreview" style="max-height:260px;overflow:auto;font-size:12.5px;white-space:pre-wrap;margin:0"></pre>
+   </div>
+  </section>
+
+  <section class="section" id="sec-toolbox">
+   <div class="panel">
+    <h3>Toolbox</h3>
+    <p class="mut" style="margin-top:-6px">A big grab-bag of small, instant utilities — formatters, validators, converters, generators and text tools. Everything runs right here in your browser. Pick one below.</p>
+    <input id="tbsearch" class="in" style="width:100%;margin-bottom:10px" placeholder="Search tools…">
+    <div class="row" id="tbcats" style="flex-wrap:wrap;margin-bottom:12px"></div>
+    <div class="row" id="tblist" style="flex-wrap:wrap;margin-bottom:4px"></div>
+   </div>
+
+   <div class="panel" id="tbdetailwrap" style="display:none">
+    <h4 id="tbname" style="margin:0 0 4px"></h4>
+    <p class="mut" id="tbdesc" style="font-size:12.5px;margin:0 0 10px"></p>
+    <div class="row" id="tbparams" style="margin-bottom:10px;flex-wrap:wrap"></div>
+    <div class="beautgrid">
+     <div class="beautcol"><div class="beautlbl">Input</div><textarea id="tbin" rows="9" placeholder="Paste input…"></textarea></div>
+     <div class="beautcol"><div class="beautlbl">Output</div><textarea id="tbout" rows="9" readonly placeholder="Result appears here…"></textarea></div>
+    </div>
+    <div id="tbimgpreview" style="margin-top:10px;display:none"></div>
+    <div class="row" style="margin-top:10px">
+     <button class="btn p" id="tbrun">Run</button>
+     <button class="btn" id="tbcopy">Copy</button>
+     <button class="btn" id="tbdl">Download</button>
+     <span class="mut statusline" id="tbstatus" style="font-size:12.5px"></span>
+    </div>
    </div>
   </section>
 
@@ -1299,7 +1327,7 @@ function drawCodeChips(hit){
 $("q").oninput=drawAll;
 
 /* ---------------- nav ---------------- */
-const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Task Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],whiteboard:["Whiteboard","A freeform canvas — pen, sticky notes, shapes and templates, everyone with the link can edit"],calendar:["Calendar","Add notes to any day — shared, no reminders"],workflows:["Workflows","Chain file-processing steps into a pipeline — merge/split PDFs, images to PDF, clean up JSON or CSV"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
+const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Task Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],whiteboard:["Whiteboard","A freeform canvas — pen, sticky notes, shapes and templates, everyone with the link can edit"],calendar:["Calendar","Add notes to any day — shared, no reminders"],workflows:["Workflows","Chain file-processing steps into a pipeline — merge/split PDFs, images to PDF, clean up JSON or CSV"],toolbox:["Toolbox","Instant formatters, validators, converters and generators — all client-side"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
 document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".navitem[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
@@ -1765,6 +1793,264 @@ $("wfdownload").onclick=()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="workflow-output.txt";a.click();
  }
 };
+
+/* ---------------- Toolbox (many small instant utilities) ---------------- */
+async function tbEnsureYaml(){await loadScript("https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.umd.min.js");return window.jsyaml}
+function tbFormatXml(xml){
+ xml=xml.replace(/>\s*</g,"><").trim();
+ let out="",pad=0;
+ xml.split(/(?=<)/).forEach(node=>{
+  if(!node)return;
+  const isClosing=/^<\//.test(node);
+  if(isClosing)pad=Math.max(pad-1,0);
+  out+="  ".repeat(pad)+node+"\n";
+  if(!isClosing&&!/^<[?!]/.test(node)){
+   const tagMatch=node.match(/^<([a-zA-Z][^\s>/]*)[^>]*?(\/?)>/);
+   if(tagMatch&&!tagMatch[2])pad++;
+  }
+ });
+ return out.trim();
+}
+function tbSplitCommas(s){
+ const out=[];let depth=0,cur="";
+ for(const ch of s){
+  if(ch==="(")depth++;
+  if(ch===")")depth--;
+  if(ch===","&&depth===0){out.push(cur.trim());cur=""}
+  else cur+=ch;
+ }
+ out.push(cur.trim());
+ return out;
+}
+function tbValidateXml(xml){
+ const dom=new DOMParser().parseFromString(xml,"application/xml");
+ const err=dom.querySelector("parsererror");
+ return err?"Invalid XML: "+err.textContent.trim().split("\n")[0]:"Valid XML ✓";
+}
+function tbJsonToXml(obj,root){
+ const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ function build(o,tag){
+  if(o===null||o===undefined)return `<${tag}/>`;
+  if(Array.isArray(o))return o.map(item=>build(item,tag)).join("");
+  if(typeof o==="object")return `<${tag}>`+Object.entries(o).map(([k,v])=>build(v,k)).join("")+`</${tag}>`;
+  return `<${tag}>${esc(o)}</${tag}>`;
+ }
+ return build(obj,root);
+}
+function tbXmlToJson(xml){
+ const dom=new DOMParser().parseFromString(xml,"application/xml");
+ if(dom.querySelector("parsererror"))throw new Error("Invalid XML");
+ function elToObj(el){
+  const children=[...el.children];
+  if(!children.length)return el.textContent;
+  const obj={};
+  children.forEach(c=>{
+   const val=elToObj(c);
+   if(obj[c.tagName]!==undefined){
+    if(!Array.isArray(obj[c.tagName]))obj[c.tagName]=[obj[c.tagName]];
+    obj[c.tagName].push(val);
+   }else obj[c.tagName]=val;
+  });
+  return obj;
+ }
+ return {[dom.documentElement.tagName]:elToObj(dom.documentElement)};
+}
+function tbJsonToTs(obj,name){
+ const interfaces=[];
+ function typeOf(v,key){
+  if(v===null)return "null";
+  if(Array.isArray(v)){if(!v.length)return "any[]";return typeOf(v[0],key)+"[]"}
+  if(typeof v==="object"){const iname=key.charAt(0).toUpperCase()+key.slice(1);buildInterface(v,iname);return iname}
+  return typeof v;
+ }
+ function buildInterface(o,iname){
+  const lines=Object.entries(o).map(([k,v])=>`  ${k}: ${typeOf(v,k)};`);
+  interfaces.push(`interface ${iname} {\n${lines.join("\n")}\n}`);
+ }
+ buildInterface(obj,name);
+ return interfaces.reverse().join("\n\n");
+}
+function tbHtmlToMd(html){
+ let t=html;
+ t=t.replace(/<h1[^>]*>(.*?)<\/h1>/gis,"# $1\n");
+ t=t.replace(/<h2[^>]*>(.*?)<\/h2>/gis,"## $1\n");
+ t=t.replace(/<h3[^>]*>(.*?)<\/h3>/gis,"### $1\n");
+ t=t.replace(/<(strong|b)[^>]*>(.*?)<\/(strong|b)>/gis,"**$2**");
+ t=t.replace(/<(em|i)[^>]*>(.*?)<\/(em|i)>/gis,"_$2_");
+ t=t.replace(/<li[^>]*>(.*?)<\/li>/gis,"- $1\n");
+ t=t.replace(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/gis,"[$2]($1)");
+ t=t.replace(/<br\s*\/?>/gi,"\n");
+ t=t.replace(/<\/p>/gi,"\n\n");
+ t=t.replace(/<[^>]+>/g,"");
+ t=t.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+ return t.replace(/\n{3,}/g,"\n\n").trim();
+}
+function tbHtmlToText(html){const d=document.createElement("div");d.innerHTML=html;return d.textContent.replace(/\n{3,}/g,"\n\n").trim()}
+function tbHexToRgb(hex){
+ hex=hex.trim().replace(/^#/,"");
+ if(hex.length===3)hex=hex.split("").map(c=>c+c).join("");
+ const n=parseInt(hex,16);
+ if(isNaN(n)||hex.length!==6)throw new Error("Not a valid hex color");
+ return{r:(n>>16)&255,g:(n>>8)&255,b:n&255};
+}
+function tbRgbToHex({r,g,b}){return "#"+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("")}
+function tbRgbToHsl({r,g,b}){
+ r/=255;g/=255;b/=255;
+ const max=Math.max(r,g,b),min=Math.min(r,g,b);let h,s,l=(max+min)/2;
+ if(max===min){h=s=0}else{
+  const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);
+  if(max===r)h=(g-b)/d+(g<b?6:0);else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;
+  h/=6;
+ }
+ return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)};
+}
+function tbHslToRgb({h,s,l}){
+ h/=360;s/=100;l/=100;
+ if(s===0){const v=Math.round(l*255);return{r:v,g:v,b:v}}
+ const hue2rgb=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};
+ const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;
+ return{r:Math.round(hue2rgb(p,q,h+1/3)*255),g:Math.round(hue2rgb(p,q,h)*255),b:Math.round(hue2rgb(p,q,h-1/3)*255)};
+}
+function tbParseRgbLine(s){const m=s.match(/(\d+)[,\s]+(\d+)[,\s]+(\d+)/);if(!m)throw new Error("Expected r,g,b");return{r:+m[1],g:+m[2],b:+m[3]}}
+const HTTP_STATUS_CODES={100:"Continue",101:"Switching Protocols",200:"OK",201:"Created",202:"Accepted",204:"No Content",301:"Moved Permanently",302:"Found",304:"Not Modified",307:"Temporary Redirect",308:"Permanent Redirect",400:"Bad Request",401:"Unauthorized",403:"Forbidden",404:"Not Found",405:"Method Not Allowed",408:"Request Timeout",409:"Conflict",410:"Gone",422:"Unprocessable Entity",429:"Too Many Requests",500:"Internal Server Error",501:"Not Implemented",502:"Bad Gateway",503:"Service Unavailable",504:"Gateway Timeout"};
+const GITIGNORE_TEMPLATES={
+ node:"node_modules/\nnpm-debug.log*\ndist/\nbuild/\n.env\n.DS_Store",
+ python:"__pycache__/\n*.pyc\n.venv/\nvenv/\n.env\ndist/\nbuild/\n*.egg-info/",
+ java:"target/\n*.class\n.gradle/\nbuild/\n*.jar\n.idea/\n*.iml",
+ general:".DS_Store\nThumbs.db\n*.log\n.env\n.vscode/\n.idea/",
+};
+function tbCronExplain(expr){
+ const parts=expr.trim().split(/\s+/);
+ if(parts.length!==5)throw new Error("Expected 5 fields: minute hour day month weekday");
+ const[min,hour,day,month,weekday]=parts;
+ const names=["minute","hour","day of month","month","day of week"];
+ const words=[min,hour,day,month,weekday].map((v,i)=>{
+  if(v==="*")return "every "+names[i];
+  if(/^\*\/\d+$/.test(v))return "every "+v.slice(2)+" "+names[i]+"(s)";
+  if(/^\d+(-\d+)?$/.test(v))return names[i]+" "+v;
+  if(v.includes(","))return names[i]+" in ["+v+"]";
+  return names[i]+" matching "+v;
+ });
+ return "Runs at: "+words.join(", ")+".";
+}
+const TOOLBOX_TOOLS=[
+ {id:"json-format",cat:"Format & validate",name:"JSON Formatter",desc:"Pretty-prints JSON with 2-space indentation.",run:i=>JSON.stringify(JSON.parse(i),null,2)},
+ {id:"json-min",cat:"Format & validate",name:"JSON Minifier",desc:"Removes all whitespace from JSON.",run:i=>JSON.stringify(JSON.parse(i))},
+ {id:"json-valid",cat:"Format & validate",name:"JSON Validator",desc:"Checks whether text is valid JSON.",run:i=>{try{JSON.parse(i);return "Valid JSON ✓"}catch(e){return "Invalid JSON: "+e.message}}},
+ {id:"xml-format",cat:"Format & validate",name:"XML Formatter",desc:"Pretty-prints XML with indentation.",run:i=>tbFormatXml(i)},
+ {id:"xml-valid",cat:"Format & validate",name:"XML Validator",desc:"Checks whether text is well-formed XML.",run:i=>tbValidateXml(i)},
+ {id:"yaml-format",cat:"Format & validate",name:"YAML Formatter",desc:"Re-serializes YAML in a normalized form.",run:async i=>{const y=await tbEnsureYaml();return y.dump(y.load(i))}},
+ {id:"yaml-valid",cat:"Format & validate",name:"YAML Validator",desc:"Checks whether text is valid YAML.",run:async i=>{const y=await tbEnsureYaml();try{y.load(i);return "Valid YAML ✓"}catch(e){return "Invalid YAML: "+e.message}}},
+ {id:"md-format",cat:"Format & validate",name:"Markdown Formatter",desc:"Trims trailing spaces and collapses extra blank lines.",run:i=>i.split("\n").map(l=>l.replace(/\s+$/,"")).join("\n").replace(/\n{3,}/g,"\n\n").trim()+"\n"},
+ {id:"json-xml",cat:"Convert",name:"JSON → XML",desc:"Converts a JSON object into XML.",run:i=>tbFormatXml(tbJsonToXml(JSON.parse(i),"root"))},
+ {id:"xml-json",cat:"Convert",name:"XML → JSON",desc:"Converts XML into a JSON object.",run:i=>JSON.stringify(tbXmlToJson(i),null,2)},
+ {id:"json-yaml",cat:"Convert",name:"JSON → YAML",desc:"Converts JSON into YAML.",run:async i=>{const y=await tbEnsureYaml();return y.dump(JSON.parse(i))}},
+ {id:"yaml-json",cat:"Convert",name:"YAML → JSON",desc:"Converts YAML into JSON.",run:async i=>{const y=await tbEnsureYaml();return JSON.stringify(y.load(i),null,2)}},
+ {id:"json-ts",cat:"Convert",name:"JSON → TypeScript Interface",desc:"Infers TypeScript interfaces from a JSON object.",run:i=>tbJsonToTs(JSON.parse(i),"Root")},
+ {id:"html-md",cat:"Convert",name:"HTML → Markdown",desc:"Basic conversion of common HTML tags to Markdown.",run:i=>tbHtmlToMd(i)},
+ {id:"html-text",cat:"Convert",name:"HTML → Plain Text",desc:"Strips all HTML tags, keeping just the text.",run:i=>tbHtmlToText(i)},
+ {id:"ts-date",cat:"Convert",name:"Timestamp → Date",desc:"Converts a Unix timestamp (seconds or ms) to an ISO date.",run:i=>{const n=Number(i.trim());if(isNaN(n))throw new Error("Not a number");return new Date(n<2e10?n*1000:n).toISOString()}},
+ {id:"date-ts",cat:"Convert",name:"Date → Timestamp",desc:"Converts a date string to a Unix timestamp (seconds).",run:i=>{const d=new Date(i.trim());if(isNaN(d.getTime()))throw new Error("Not a valid date");return String(Math.floor(d.getTime()/1000))}},
+ {id:"px-rem",cat:"Convert",name:"px → rem Converter",desc:"Converts px values (one per line) to rem.",params:[{id:"base",label:"Base font size (px)",default:"16"}],run:(i,p)=>{const base=parseFloat(p.base)||16;return i.split("\n").map(l=>{const n=parseFloat(l);return isNaN(n)?l:(n/base)+"rem"}).join("\n")}},
+ {id:"rem-px",cat:"Convert",name:"rem → px Converter",desc:"Converts rem values (one per line) to px.",params:[{id:"base",label:"Base font size (px)",default:"16"}],run:(i,p)=>{const base=parseFloat(p.base)||16;return i.split("\n").map(l=>{const n=parseFloat(l);return isNaN(n)?l:(n*base)+"px"}).join("\n")}},
+ {id:"hex-rgb",cat:"Convert",name:"HEX → RGB",desc:"Converts a hex color (#rrggbb) to rgb().",run:i=>{const c=tbHexToRgb(i);return `rgb(${c.r}, ${c.g}, ${c.b})`}},
+ {id:"rgb-hex",cat:"Convert",name:"RGB → HEX",desc:"Converts rgb values (r,g,b) to a hex color.",run:i=>tbRgbToHex(tbParseRgbLine(i))},
+ {id:"hex-hsl",cat:"Convert",name:"HEX → HSL",desc:"Converts a hex color to hsl().",run:i=>{const hsl=tbRgbToHsl(tbHexToRgb(i));return `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`}},
+ {id:"hsl-hex",cat:"Convert",name:"HSL → HEX",desc:"Converts h,s,l values to a hex color.",run:i=>{const m=i.match(/(\d+)[,\s]+(\d+)%?[,\s]+(\d+)%?/);if(!m)throw new Error("Expected h,s,l");return tbRgbToHex(tbHslToRgb({h:+m[1],s:+m[2],l:+m[3]}))}},
+ {id:"html-entity-enc",cat:"Convert",name:"HTML Entity Encoder",desc:"Escapes text as HTML entities.",run:i=>{const d=document.createElement("div");d.textContent=i;return d.innerHTML}},
+ {id:"html-entity-dec",cat:"Convert",name:"HTML Entity Decoder",desc:"Unescapes HTML entities back to text.",run:i=>{const d=document.createElement("div");d.innerHTML=i;return d.textContent}},
+ {id:"unicode-enc",cat:"Convert",name:"Unicode Encoder",desc:"Encodes text as \\uXXXX escape sequences.",run:i=>[...i].map(c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0")).join("")},
+ {id:"unicode-dec",cat:"Convert",name:"Unicode Decoder",desc:"Decodes \\uXXXX escape sequences back to text.",run:i=>i.replace(/\\u([0-9a-fA-F]{4})/g,(_,h)=>String.fromCharCode(parseInt(h,16)))},
+ {id:"binary-enc",cat:"Convert",name:"Binary Encoder",desc:"Encodes text as space-separated binary bytes.",run:i=>[...i].map(c=>c.charCodeAt(0).toString(2).padStart(8,"0")).join(" ")},
+ {id:"binary-dec",cat:"Convert",name:"Binary Decoder",desc:"Decodes space-separated binary bytes back to text.",run:i=>i.trim().split(/\s+/).map(b=>String.fromCharCode(parseInt(b,2))).join("")},
+ {id:"hex-enc",cat:"Convert",name:"Hex Encoder",desc:"Encodes text as space-separated hex bytes.",run:i=>[...i].map(c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join(" ")},
+ {id:"hex-dec",cat:"Convert",name:"Hex Decoder",desc:"Decodes space-separated hex bytes back to text.",run:i=>i.trim().split(/\s+/).map(h=>String.fromCharCode(parseInt(h,16))).join("")},
+ {id:"jwt-decode",cat:"Convert",name:"JWT Decoder",desc:"Decodes a JWT's header and payload (does not verify the signature).",run:i=>{const parts=i.trim().split(".");if(parts.length<2)throw new Error("Not a JWT (expected 3 dot-separated parts)");const dec=s=>decodeURIComponent(atob(s.replace(/-/g,"+").replace(/_/g,"/")).split("").map(c=>"%"+c.charCodeAt(0).toString(16).padStart(2,"0")).join(""));return "Header:\n"+JSON.stringify(JSON.parse(dec(parts[0])),null,2)+"\n\nPayload:\n"+JSON.stringify(JSON.parse(dec(parts[1])),null,2)}},
+ {id:"slug",cat:"Convert",name:"Slug Generator",desc:"Turns text into a URL-friendly slug.",run:i=>i.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")},
+ {id:"word-count",cat:"Text tools",name:"Word Counter",desc:"Counts words in the input.",run:i=>{const words=i.trim().split(/\s+/).filter(Boolean);return `${words.length} word${words.length===1?"":"s"}`}},
+ {id:"char-count",cat:"Text tools",name:"Character Counter",desc:"Counts characters, with and without whitespace.",run:i=>`${i.length} characters (${i.replace(/\s/g,"").length} without whitespace)`},
+ {id:"dedupe-lines",cat:"Text tools",name:"Remove Duplicate Lines",desc:"Removes repeated lines, keeping the first occurrence.",run:i=>{const seen=new Set();return i.split("\n").filter(l=>{if(seen.has(l))return false;seen.add(l);return true}).join("\n")}},
+ {id:"sort-lines",cat:"Text tools",name:"Sort Lines Alphabetically",desc:"Sorts all lines A–Z.",run:i=>i.split("\n").sort((a,b)=>a.localeCompare(b)).join("\n")},
+ {id:"remove-empty-lines",cat:"Text tools",name:"Remove Empty Lines",desc:"Removes blank lines.",run:i=>i.split("\n").filter(l=>l.trim()).join("\n")},
+ {id:"remove-special",cat:"Text tools",name:"Remove Special Characters",desc:"Keeps only letters, numbers, and whitespace.",run:i=>i.replace(/[^\w\s]/g,"")},
+ {id:"extract-emails",cat:"Text tools",name:"Extract Emails from Text",desc:"Pulls out every email address found.",run:i=>i.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g)?.join("\n")||"(none found)"},
+ {id:"extract-urls",cat:"Text tools",name:"Extract URLs from Text",desc:"Pulls out every http(s) URL found.",run:i=>i.match(/https?:\/\/[^\s]+/g)?.join("\n")||"(none found)"},
+ {id:"extract-numbers",cat:"Text tools",name:"Extract Numbers from Text",desc:"Pulls out every number found.",run:i=>i.match(/-?\d+(\.\d+)?/g)?.join("\n")||"(none found)"},
+ {id:"lorem",cat:"Generate",name:"Lorem Ipsum Generator",desc:"Generates placeholder paragraphs.",params:[{id:"paras",label:"Paragraphs",default:"3"}],run:(i,p)=>{const base="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";return Array(Math.max(1,parseInt(p.paras,10)||1)).fill(base).join("\n\n")}},
+ {id:"uuid-gen",cat:"Generate",name:"UUID Generator",desc:"Generates random v4 UUIDs.",params:[{id:"count",label:"How many",default:"1"}],run:(i,p)=>{const n=Math.max(1,Math.min(100,parseInt(p.count,10)||1));return Array.from({length:n},()=>crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)})).join("\n")}},
+ {id:"password-gen",cat:"Generate",name:"Random Password Generator",desc:"Generates a random password.",params:[{id:"length",label:"Length",default:"16"}],run:(i,p)=>{const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*";const len=Math.max(4,Math.min(128,parseInt(p.length,10)||16));const arr=new Uint32Array(len);crypto.getRandomValues(arr);return Array.from(arr,v=>chars[v%chars.length]).join("")}},
+ {id:"string-gen",cat:"Generate",name:"Random String Generator",desc:"Generates a random alphanumeric string.",params:[{id:"length",label:"Length",default:"16"}],run:(i,p)=>{const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";const len=Math.max(1,Math.min(256,parseInt(p.length,10)||16));const arr=new Uint32Array(len);crypto.getRandomValues(arr);return Array.from(arr,v=>chars[v%chars.length]).join("")}},
+ {id:"number-gen",cat:"Generate",name:"Random Number Generator",desc:"Generates a random whole number in a range.",params:[{id:"min",label:"Min",default:"1"},{id:"max",label:"Max",default:"100"}],run:(i,p)=>{const min=parseInt(p.min,10)||0,max=parseInt(p.max,10)||100;return String(Math.floor(Math.random()*(max-min+1))+min)}},
+ {id:"hash-gen",cat:"Generate",name:"Hash Generator",desc:"Computes a cryptographic hash of the input text.",params:[{id:"algo",label:"Algorithm (SHA-1/SHA-256/SHA-384/SHA-512)",default:"SHA-256"}],run:async(i,p)=>{const algo=/^SHA-(1|256|384|512)$/i.test(p.algo.trim())?p.algo.trim().toUpperCase():"SHA-256";const buf=await crypto.subtle.digest(algo,new TextEncoder().encode(i));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("")}},
+ {id:"color-palette",cat:"Generate",name:"Color Palette Generator",desc:"Generates 5 tints and shades from a base hex color.",run:i=>{const base=tbHexToRgb(i);const steps=[-40,-20,0,20,40];return steps.map(s=>{const mix=c=>Math.max(0,Math.min(255,c+s*2.55));return tbRgbToHex({r:mix(base.r),g:mix(base.g),b:mix(base.b)})}).join("\n")}},
+ {id:"gradient-gen",cat:"Generate",name:"CSS Gradient Generator",desc:"Builds a CSS linear-gradient from two colors (e.g. #6d5bd0,#0d9488,90).",run:i=>{const parts=tbSplitCommas(i);const[c1,c2,angle]=parts;if(!c1||!c2)throw new Error("Expected color1,color2[,angle]");return `linear-gradient(${angle||"90"}deg, ${c1}, ${c2})`}},
+ {id:"boxshadow-gen",cat:"Generate",name:"Box Shadow Generator",desc:"Builds a CSS box-shadow (x,y,blur,spread,color).",run:i=>{const parts=tbSplitCommas(i);const[x,y,blur,spread,color]=parts;if(x===undefined||y===undefined)throw new Error("Expected x,y,blur,spread,color");return `box-shadow: ${x||0}px ${y||0}px ${blur||0}px ${spread||0}px ${color||"rgba(0,0,0,.2)"};`}},
+ {id:"radius-gen",cat:"Generate",name:"Border Radius Generator",desc:"Builds a CSS border-radius from 1–4 comma-separated values.",run:i=>`border-radius: ${i.split(",").map(s=>s.trim()+"px").join(" ")};`},
+ {id:"robots-gen",cat:"Generate",name:"robots.txt Generator",desc:"Generates a robots.txt — one disallowed path per input line (optional).",run:i=>{const paths=i.split("\n").map(l=>l.trim()).filter(Boolean);return "User-agent: *\n"+(paths.length?paths.map(p=>"Disallow: "+p).join("\n"):"Disallow:")+"\n"}},
+ {id:"gitignore-gen",cat:"Generate",name:"Gitignore Generator",desc:"Generates a .gitignore — type node, python, java, or general.",run:i=>{const key=i.trim().toLowerCase();return GITIGNORE_TEMPLATES[key]||"Unknown template '"+i.trim()+"'. Try: node, python, java, general."}},
+ {id:"readme-gen",cat:"Generate",name:"README Generator",desc:"Scaffolds a README — line 1: project name, line 2+: description.",run:i=>{const lines=i.split("\n");const name=(lines[0]||"Project Name").trim();const desc=lines.slice(1).join("\n").trim()||"A short description of what this project does.";return `# ${name}\n\n${desc}\n\n## Getting started\n\n\`\`\`bash\n# install dependencies\n# run the project\n\`\`\`\n\n## License\n\nMIT\n`}},
+ {id:"cron-explain",cat:"Generate",name:"Cron Expression Explainer",desc:"Explains a standard 5-field cron expression in plain English.",run:i=>tbCronExplain(i)},
+ {id:"status-lookup",cat:"Generate",name:"HTTP Status Code Lookup",desc:"Looks up what an HTTP status code means.",run:i=>{const n=parseInt(i.trim(),10);if(!HTTP_STATUS_CODES[n]){const cat={1:"Informational",2:"Success",3:"Redirection",4:"Client error",5:"Server error"}[Math.floor(n/100)];return cat?`${n} — ${cat} (no specific name on file for this code)`:"Not a recognized HTTP status code"}return `${n} — ${HTTP_STATUS_CODES[n]}`}},
+ {id:"qr-gen",cat:"Generate",name:"QR Code Generator",desc:"Turns text or a URL into a scannable QR code.",run:async i=>{await loadScript("https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js");const url=await window.QRCode.toDataURL(i,{width:240});const prev=$("tbimgpreview");prev.innerHTML="";const img=document.createElement("img");img.src=url;img.style.maxWidth="200px";img.style.borderRadius="6px";prev.append(img);prev.style.display="";return url}},
+];
+const TOOLBOX_CATS=["All",...new Set(TOOLBOX_TOOLS.map(t=>t.cat))];
+let tbActiveCat="All",tbSearch="",tbActiveTool=null;
+function renderTbCats(){
+ const wrap=$("tbcats");if(!wrap)return;wrap.innerHTML="";
+ TOOLBOX_CATS.forEach(c=>{
+  const b=el("button",c,"chip"+(tbActiveCat===c?" on":""));
+  b.onclick=()=>{tbActiveCat=c;renderTbCats();renderTbList()};
+  wrap.append(b);
+ });
+}
+function renderTbList(){
+ const wrap=$("tblist");if(!wrap)return;wrap.innerHTML="";
+ const q=tbSearch.toLowerCase();
+ TOOLBOX_TOOLS.filter(t=>(tbActiveCat==="All"||t.cat===tbActiveCat)&&(!q||t.name.toLowerCase().includes(q)||t.desc.toLowerCase().includes(q))).forEach(t=>{
+  const b=el("button",t.name,"chip"+(tbActiveTool&&tbActiveTool.id===t.id?" on":""));
+  b.onclick=()=>selectTbTool(t.id);
+  wrap.append(b);
+ });
+ if(!wrap.children.length)wrap.append(el("p","No tools match that search.","mut"));
+}
+function selectTbTool(id){
+ tbActiveTool=TOOLBOX_TOOLS.find(t=>t.id===id);
+ if(!tbActiveTool)return;
+ $("tbdetailwrap").style.display="";
+ $("tbname").textContent=tbActiveTool.name;
+ $("tbdesc").textContent=tbActiveTool.desc;
+ $("tbin").value="";$("tbout").value="";$("tbstatus").textContent="";
+ $("tbimgpreview").style.display="none";$("tbimgpreview").innerHTML="";
+ const pwrap=$("tbparams");pwrap.innerHTML="";
+ (tbActiveTool.params||[]).forEach(p=>{
+  const wrap=el("div","","");wrap.style.display="flex";wrap.style.flexDirection="column";wrap.style.gap="4px";
+  const lbl=el("label",p.label,"mut");lbl.style.fontSize="11px";
+  const inp=document.createElement("input");inp.className="in";inp.id="tbparam_"+p.id;inp.value=p.default||"";inp.style.width="180px";
+  wrap.append(lbl,inp);pwrap.append(wrap);
+ });
+ renderTbList();
+}
+$("tbsearch").oninput=()=>{tbSearch=$("tbsearch").value;renderTbList()};
+$("tbrun").onclick=async()=>{
+ if(!tbActiveTool)return;
+ const params={};(tbActiveTool.params||[]).forEach(p=>{const f=$("tbparam_"+p.id);if(f)params[p.id]=f.value});
+ $("tbstatus").textContent="Running…";
+ try{
+  const out=await tbActiveTool.run($("tbin").value,params);
+  $("tbout").value=out;
+  $("tbstatus").textContent="";
+ }catch(e){
+  $("tbout").value="";
+  $("tbstatus").textContent="Couldn't run that: "+e.message;
+ }
+};
+$("tbcopy").onclick=()=>copy($("tbout").value);
+$("tbdl").onclick=()=>{
+ if(!tbActiveTool)return;
+ const blob=new Blob([$("tbout").value],{type:"text/plain"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=tbActiveTool.id+".txt";a.click();
+};
+renderTbCats();renderTbList();
 
 $("vsave").onclick=async()=>{
  const name=$("vname").value.trim(),secret=$("vsecret").value.trim();
