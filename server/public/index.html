@@ -143,6 +143,13 @@ header.top .iconbtn:hover{background:var(--line)}
 .caldatenum{font-size:12.5px;font-weight:700}
 .calnotedot{font-size:10.5px;background:var(--ac);color:#fff;border-radius:10px;padding:0 6px;align-self:flex-start}
 .calnoterow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--panel2)}
+.wfstep{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin-bottom:6px}
+.wfstepnum{width:22px;height:22px;border-radius:50%;background:var(--ac-soft);color:var(--ac2);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex:none}
+.wfstepname{flex:1;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.wfstepname input[type=number]{width:58px;padding:3px 6px;border:1px solid var(--line);border-radius:4px}
+.wfstepbtns{display:flex;gap:2px}
+.wfstepbtns button{background:none;border:none;cursor:pointer;color:var(--mut);padding:3px 7px;border-radius:4px;font-size:13px}
+.wfstepbtns button:hover{color:var(--fg);background:var(--line)}
 .startgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:22px;perspective:800px}
 .starttile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 14px;cursor:pointer;box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s;transform-style:preserve-3d}
 .starttile:hover{transform:translateY(-6px) rotateX(4deg) rotateY(-3deg) scale(1.03);box-shadow:0 14px 30px -10px rgba(109,91,208,.35)}
@@ -394,6 +401,9 @@ a{color:var(--ac2)}
   <button class="navitem" data-v="tasks"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="9.5" y="4" width="6" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>Task Board<span class="count" id="cnt-tasksboard"></span></button>
   <button class="navitem" data-v="polls"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 7-7"/><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/></svg>Checklists</button>
   <button class="navitem" data-v="calendar"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v4M16 3v4"/></svg>Calendar</button>
+
+  <div class="navgroup-label">Automation</div>
+  <button class="navitem" data-v="workflows"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4" width="6" height="6" rx="1.3"/><rect x="2.5" y="14" width="6" height="6" rx="1.3"/><rect x="15.5" y="9" width="6" height="6" rx="1.3"/><path d="M8.5 7h3a3 3 0 0 1 3 3v2M8.5 17h3a3 3 0 0 0 3-3v-1"/></svg>Workflows</button>
 
   <div class="navgroup-label">AI &amp; intelligence</div>
   <button class="navitem" data-v="studio"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><path d="M14 17.5h7M17.5 14v7"/></svg>AI Studio</button>
@@ -666,6 +676,51 @@ a{color:var(--ac2)}
     <textarea id="calnoteinput" rows="2" placeholder="Add a note for this day…"></textarea>
     <div class="row" style="margin-top:8px"><button class="btn p" id="caladdnote">Add note</button></div>
     <div id="caldaynotes" style="margin-top:12px"></div>
+   </div>
+  </section>
+
+  <section class="section" id="sec-workflows">
+   <div class="panel">
+    <h3>Build a workflow</h3>
+    <p class="mut" style="margin-top:-6px">Chain file-processing steps together — merge or split PDFs, turn images into a PDF, rotate pages, or clean up JSON/CSV data. Add steps below in order, then run the whole pipeline at once. Everything runs right here in your browser — files aren't uploaded anywhere.</p>
+    <div class="mut" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">PDF &amp; images</div>
+    <div class="row" id="wfpalette-pdf" style="flex-wrap:wrap;margin-bottom:12px"></div>
+    <div class="mut" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Data (JSON / CSV)</div>
+    <div class="row" id="wfpalette-data" style="flex-wrap:wrap;margin-bottom:4px"></div>
+   </div>
+
+   <div class="panel">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+     <h4 style="margin:0">Pipeline</h4>
+     <button class="btn" id="wfclear">Clear pipeline</button>
+    </div>
+    <div id="wfsteps"></div>
+    <p class="mut" id="wfempty" style="font-size:12.5px">No steps yet — click a step above to add it.</p>
+   </div>
+
+   <div class="panel">
+    <h4 style="margin:0 0 10px">Input</h4>
+    <div id="wfinput-pdf" style="display:none">
+     <input type="file" id="wfinfiles" multiple accept=".pdf,image/*">
+     <p class="mut" style="font-size:12px;margin-top:6px">Upload one or more PDFs or images — they're processed in upload order.</p>
+    </div>
+    <div id="wfinput-data" style="display:none">
+     <textarea id="wfintext" rows="6" placeholder="Paste JSON or CSV here…"></textarea>
+    </div>
+    <p class="mut" id="wfinput-none" style="font-size:12.5px">Add a step above to choose what kind of input this workflow needs.</p>
+   </div>
+
+   <div class="row">
+    <button class="btn p" id="wfrun">Run workflow</button>
+    <span class="mut statusline" id="wfstatus" style="font-size:12.5px"></span>
+   </div>
+
+   <div class="panel" id="wfresultwrap" style="display:none;margin-top:14px;background:var(--panel2)">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+     <h4 style="margin:0">Result</h4>
+     <button class="btn p" id="wfdownload">Download</button>
+    </div>
+    <pre id="wfresultpreview" style="max-height:260px;overflow:auto;font-size:12.5px;white-space:pre-wrap;margin:0"></pre>
    </div>
   </section>
 
@@ -1244,7 +1299,7 @@ function drawCodeChips(hit){
 $("q").oninput=drawAll;
 
 /* ---------------- nav ---------------- */
-const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Task Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],whiteboard:["Whiteboard","A freeform canvas — pen, sticky notes, shapes and templates, everyone with the link can edit"],calendar:["Calendar","Add notes to any day — shared, no reminders"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
+const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Task Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],whiteboard:["Whiteboard","A freeform canvas — pen, sticky notes, shapes and templates, everyone with the link can edit"],calendar:["Calendar","Add notes to any day — shared, no reminders"],workflows:["Workflows","Chain file-processing steps into a pipeline — merge/split PDFs, images to PDF, clean up JSON or CSV"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
 document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".navitem[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
@@ -1537,6 +1592,178 @@ $("convdl").onclick=()=>{
  const ext={json2csv:"csv",csv2json:"json",md2html:"html"}[type]||"txt";
  const blob=new Blob([$("convout").value],{type:"text/plain"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="converted."+ext;a.click();
+};
+
+/* ---------------- Workflows (file-processing pipeline builder) ---------------- */
+const WF_STEPS_PDF=[
+ ["merge","Merge PDFs","Combines all uploaded PDFs into one, in upload order."],
+ ["img2pdf","Images → PDF","Turns uploaded images into pages of one PDF."],
+ ["rotate","Rotate pages 90°","Rotates every page 90° clockwise."],
+ ["firstn","Keep first N pages","Drops everything after the Nth page."],
+ ["lastn","Keep last N pages","Drops everything before the Nth-from-last page."],
+];
+const WF_STEPS_DATA=[
+ ["json2csv","JSON → CSV","Converts a JSON array of objects into CSV rows."],
+ ["csv2json","CSV → JSON","Converts CSV rows into a JSON array."],
+ ["dedupe","Dedupe CSV rows","Removes exact-duplicate data rows."],
+ ["trim","Trim whitespace","Trims leading/trailing whitespace from every line."],
+];
+let wfSteps=[],wfMode=null,wfResult=null;
+function renderWfPalette(){
+ const pdfWrap=$("wfpalette-pdf"),dataWrap=$("wfpalette-data");
+ if(!pdfWrap||!dataWrap)return;
+ pdfWrap.innerHTML="";dataWrap.innerHTML="";
+ WF_STEPS_PDF.forEach(([kind,label,desc])=>{
+  const b=el("button",label,"chip");
+  b.title=desc;b.disabled=wfMode==="data";
+  b.style.opacity=b.disabled?"0.45":"1";b.style.cursor=b.disabled?"not-allowed":"pointer";
+  b.onclick=()=>addWfStep("pdf",kind,label);
+  pdfWrap.append(b);
+ });
+ WF_STEPS_DATA.forEach(([kind,label,desc])=>{
+  const b=el("button",label,"chip");
+  b.title=desc;b.disabled=wfMode==="pdf";
+  b.style.opacity=b.disabled?"0.45":"1";b.style.cursor=b.disabled?"not-allowed":"pointer";
+  b.onclick=()=>addWfStep("data",kind,label);
+  dataWrap.append(b);
+ });
+}
+function addWfStep(mode,kind,label){
+ if(!wfMode)wfMode=mode;
+ wfSteps.push({id:"s"+Date.now()+Math.random().toString(36).slice(2,6),kind,label,n:3});
+ renderWfSteps();renderWfPalette();renderWfInput();
+}
+function removeWfStep(id){
+ wfSteps=wfSteps.filter(s=>s.id!==id);
+ if(!wfSteps.length)wfMode=null;
+ renderWfSteps();renderWfPalette();renderWfInput();
+}
+function moveWfStep(id,dir){
+ const i=wfSteps.findIndex(s=>s.id===id),j=i+dir;
+ if(j<0||j>=wfSteps.length)return;
+ [wfSteps[i],wfSteps[j]]=[wfSteps[j],wfSteps[i]];
+ renderWfSteps();
+}
+function renderWfSteps(){
+ const wrap=$("wfsteps");if(!wrap)return;wrap.innerHTML="";
+ $("wfempty").style.display=wfSteps.length?"none":"";
+ wfSteps.forEach((s,i)=>{
+  const row=el("div","","wfstep");
+  row.append(el("div",String(i+1),"wfstepnum"));
+  const nameWrap=el("div","","wfstepname");
+  nameWrap.append(document.createTextNode(s.label));
+  if(s.kind==="firstn"||s.kind==="lastn"){
+   nameWrap.append(document.createTextNode(" — pages:"));
+   const nInput=document.createElement("input");
+   nInput.type="number";nInput.min="1";nInput.value=s.n;
+   nInput.oninput=()=>{s.n=parseInt(nInput.value,10)||1};
+   nameWrap.append(nInput);
+  }
+  row.append(nameWrap);
+  const btns=el("div","","wfstepbtns");
+  const up=el("button","↑");up.title="Move up";up.onclick=()=>moveWfStep(s.id,-1);
+  const down=el("button","↓");down.title="Move down";down.onclick=()=>moveWfStep(s.id,1);
+  const rm=el("button","✕");rm.title="Remove";rm.onclick=()=>removeWfStep(s.id);
+  btns.append(up,down,rm);
+  row.append(btns);
+  wrap.append(row);
+ });
+}
+function renderWfInput(){
+ $("wfinput-pdf").style.display=wfMode==="pdf"?"":"none";
+ $("wfinput-data").style.display=wfMode==="data"?"":"none";
+ $("wfinput-none").style.display=wfMode?"none":"";
+}
+$("wfclear").onclick=()=>{
+ wfSteps=[];wfMode=null;wfResult=null;
+ renderWfSteps();renderWfPalette();renderWfInput();
+ $("wfresultwrap").style.display="none";$("wfstatus").textContent="";
+};
+renderWfPalette();renderWfSteps();renderWfInput();
+async function wfLoadPdfLib(){await loadScript("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js");return window.PDFLib}
+async function runWorkflow(){
+ if(!wfSteps.length){toast("Add at least one step first.");return}
+ $("wfstatus").textContent="Running…";$("wfresultwrap").style.display="none";
+ try{
+  if(wfMode==="pdf"){
+   const PDFLib=await wfLoadPdfLib();
+   const files=[...($("wfinfiles").files||[])];
+   if(!files.length)throw new Error("Upload at least one PDF or image first.");
+   let doc=await PDFLib.PDFDocument.create();
+   for(const step of wfSteps){
+    if(step.kind==="merge"){
+     doc=await PDFLib.PDFDocument.create();
+     for(const f of files){
+      if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))continue;
+      const src=await PDFLib.PDFDocument.load(await f.arrayBuffer());
+      const pages=await doc.copyPages(src,src.getPageIndices());
+      pages.forEach(p=>doc.addPage(p));
+     }
+    }else if(step.kind==="img2pdf"){
+     doc=await PDFLib.PDFDocument.create();
+     for(const f of files){
+      if(!/^image\//.test(f.type))continue;
+      const bytes=await f.arrayBuffer();
+      const img=/png$/i.test(f.type)?await doc.embedPng(bytes):await doc.embedJpg(bytes);
+      const page=doc.addPage([img.width,img.height]);
+      page.drawImage(img,{x:0,y:0,width:img.width,height:img.height});
+     }
+    }else if(step.kind==="rotate"){
+     const{degrees}=PDFLib;
+     doc.getPages().forEach(p=>p.setRotation(degrees(((p.getRotation().angle||0)+90)%360)));
+    }else if(step.kind==="firstn"){
+     const keep=Math.min(step.n||1,doc.getPageCount());
+     for(let i=doc.getPageCount()-1;i>=keep;i--)doc.removePage(i);
+    }else if(step.kind==="lastn"){
+     const total=doc.getPageCount(),keep=Math.min(step.n||1,total);
+     for(let i=0;i<total-keep;i++)doc.removePage(0);
+    }
+   }
+   const bytes=await doc.save();
+   wfResult={type:"pdf",bytes};
+   $("wfresultpreview").textContent=`PDF generated — ${doc.getPageCount()} page${doc.getPageCount()===1?"":"s"}.`;
+  }else{
+   let text=$("wfintext").value;
+   if(!text.trim())throw new Error("Paste some JSON or CSV first.");
+   for(const step of wfSteps){
+    if(step.kind==="json2csv"){
+     const data=JSON.parse(text);const arr=Array.isArray(data)?data:[data];
+     const cols=[...new Set(arr.flatMap(o=>Object.keys(o||{})))];
+     text=[cols.join(","),...arr.map(o=>cols.map(c=>csvEscape(o[c])).join(","))].join("\n");
+    }else if(step.kind==="csv2json"){
+     const lines=text.split(/\r?\n/).filter(l=>l.length);
+     if(!lines.length)throw new Error("No rows found");
+     const header=csvParseLine(lines[0]);
+     const rows=lines.slice(1).map(l=>{const vals=csvParseLine(l);const o={};header.forEach((h,i)=>o[h]=vals[i]??"");return o});
+     text=JSON.stringify(rows,null,2);
+    }else if(step.kind==="dedupe"){
+     const lines=text.split(/\r?\n/).filter(l=>l.length);
+     const header=lines[0]||"",seen=new Set(),out=[];
+     lines.slice(1).forEach(l=>{if(!seen.has(l)){seen.add(l);out.push(l)}});
+     text=[header,...out].join("\n");
+    }else if(step.kind==="trim"){
+     text=text.split(/\r?\n/).map(l=>l.trim()).join("\n");
+    }
+   }
+   wfResult={type:"text",text};
+   $("wfresultpreview").textContent=text.slice(0,4000);
+  }
+  $("wfresultwrap").style.display="";
+  $("wfstatus").textContent="";
+ }catch(e){
+  $("wfstatus").textContent="Couldn't run that: "+e.message;
+ }
+}
+$("wfrun").onclick=runWorkflow;
+$("wfdownload").onclick=()=>{
+ if(!wfResult)return;
+ if(wfResult.type==="pdf"){
+  const blob=new Blob([wfResult.bytes],{type:"application/pdf"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="workflow-output.pdf";a.click();
+ }else{
+  const blob=new Blob([wfResult.text],{type:"text/plain"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="workflow-output.txt";a.click();
+ }
 };
 
 $("vsave").onclick=async()=>{
