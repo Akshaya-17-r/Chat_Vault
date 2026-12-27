@@ -89,6 +89,28 @@ header.top .iconbtn:hover{background:var(--line)}
 .chip{border:1px solid var(--line);background:var(--panel2);border-radius:20px;padding:5px 12px;cursor:pointer;font-size:12.5px}
 .chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:18px;box-shadow:var(--shadow)}
+.guidepreview{background:#fff;border:1px solid var(--line);border-radius:7px;padding:28px 32px;max-height:520px;overflow:auto;font-size:14px;line-height:1.6}
+.guidepreview h1{font-size:24px;margin:0 0 6px;color:var(--ac2)}
+.guidepreview h2{font-size:16.5px;margin:20px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ac-soft);color:var(--ac2)}
+.guidepreview p{margin:0 0 10px}
+.guidepreview ul{margin:0 0 10px 20px}
+.guidepreview li{margin-bottom:4px}
+.guidepreview.theme-teams h2{border-bottom-color:#5b5fc7;color:#5b5fc7}
+.guidepreview.theme-api h1,.guidepreview.theme-api h2{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.guidepreview.theme-api h2{border-bottom-color:#0d9488;color:#0d9488}
+.guidepreview.theme-kt h2{border-bottom-color:#c026d3;color:#c026d3}
+.beautgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.beautcol textarea{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;resize:vertical}
+.beautlbl{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+@media(max-width:760px){.beautgrid{grid-template-columns:1fr}}
+.dmntablewrap{overflow-x:auto}
+.dmntable{border-collapse:collapse;width:100%;font-size:13px}
+.dmntable th,.dmntable td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+.dmntable th{background:var(--panel2);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);text-align:left}
+.dmntable input,.dmntable select{width:100%;border:none;background:none;font:inherit;padding:2px}
+.dmntable .dmnwhen{background:#f5f3ff}
+.dmntable .dmnthen{background:#ecfdf5}
+.dmnrmbtn{color:var(--danger);background:none;border:none;cursor:pointer;font-size:14px}
 .panel h3{font-size:14.5px;margin-bottom:12px}
 textarea,.in{width:100%;border:1px solid var(--line);border-radius:5px;padding:10px 12px;background:var(--panel2)}
 .mut{color:var(--mut)}
@@ -342,6 +364,34 @@ a{color:var(--ac2)}
     <div class="row" style="margin-top:10px"><button class="btn p" id="add">Save</button><button class="btn" id="pickfile">Upload file</button><input id="file" type="file" multiple style="display:none"></div>
     <div class="mut statusline" id="status" style="margin-top:8px;font-size:12.5px"></div>
    </div>
+
+   <div class="panel">
+    <h3>Beautifier</h3>
+    <p class="mut" style="margin-top:-6px">Paste clumsy or minified JS, JSON, HTML, CSS or SQL on the left — get it neatly formatted on the right.</p>
+    <div class="row" style="margin-bottom:10px">
+     <select id="beautlang"><option value="auto">Auto-detect</option><option value="js">JavaScript</option><option value="json">JSON</option><option value="html">HTML</option><option value="css">CSS</option><option value="sql">SQL</option></select>
+     <label class="row" style="gap:6px;font-size:13px"><input type="checkbox" id="beautcomments" checked style="width:auto"> Keep comments</label>
+     <span class="spacer"></span>
+     <button class="btn" id="beautpick">Upload / paste file</button><input id="beautfile" type="file" style="display:none">
+    </div>
+    <div class="beautgrid">
+     <div class="beautcol">
+      <div class="beautlbl">Your code</div>
+      <textarea id="beautin" rows="12" placeholder="Paste clumsy code here…"></textarea>
+     </div>
+     <div class="beautcol">
+      <div class="beautlbl">Beautified <span id="beautdetected" class="mut" style="font-weight:400"></span></div>
+      <textarea id="beautout" rows="12" readonly placeholder="Beautified output appears here…"></textarea>
+     </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+     <button class="btn p" id="beautgo">Beautify</button>
+     <button class="btn" id="beautcopy">Copy</button>
+     <button class="btn" id="beautdl">Download</button>
+     <span class="mut statusline" id="beautstatus" style="font-size:12.5px"></span>
+    </div>
+   </div>
+
    <div class="row" style="margin-bottom:14px" id="codechips"></div>
    <div id="list-code"></div>
   </section>
@@ -353,6 +403,31 @@ a{color:var(--ac2)}
     <div class="row" style="margin-top:10px"><button class="btn p" id="adddocs">Save</button><button class="btn" id="pickfiledocs">Upload file</button></div>
     <div class="mut statusline" id="docstatus" style="margin-top:8px;font-size:12.5px"></div>
    </div>
+
+   <div class="panel">
+    <h3>Create a guide from a template</h3>
+    <p class="mut" style="margin-top:-6px">Paste raw notes, a transcript, or a spec — pick a template and it's turned into a structured guide you can save here, or download as PDF, PPTX or an image. Need a decision table instead? <button class="btn" id="opendmnfromdocs" style="padding:2px 10px">Open DMN Builder →</button></p>
+    <div class="row" style="margin-bottom:8px" id="doctemplates"></div>
+    <input id="docguidetitle" class="in" style="width:100%;margin-bottom:8px" placeholder="Guide title, e.g. Teams Bot Setup Guide">
+    <textarea id="docguidesrc" rows="6" placeholder="Paste the raw text to turn into a guide…"></textarea>
+    <div class="row" style="margin-top:10px">
+     <button class="btn p" id="docguidegen">Generate guide</button>
+     <span class="mut statusline" id="docguidestatus" style="font-size:12.5px"></span>
+    </div>
+    <div class="panel" id="docguidepreviewwrap" style="display:none;margin-top:14px;background:var(--panel2)">
+     <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h4 style="margin:0">Preview</h4>
+      <div class="row">
+       <button class="btn" id="docguidesave">Save as document</button>
+       <button class="btn" id="docguidepdf">Download PDF</button>
+       <button class="btn" id="docguidepptx">Download PPTX</button>
+       <button class="btn" id="docguideimg">Download image</button>
+      </div>
+     </div>
+     <div id="docguidepreview" class="guidepreview"></div>
+    </div>
+   </div>
+
    <div id="list-docs"></div>
   </section>
 
@@ -471,9 +546,11 @@ a{color:var(--ac2)}
        <button class="wbtool" data-wt="pen" title="Pen">✏️</button>
        <button class="wbtool" data-wt="marker" title="Marker / highlighter">🖊️</button>
        <button class="wbtool" data-wt="note" title="Sticky note">🟨</button>
-       <button class="wbtool" data-wt="rect" title="Rectangle">▭</button>
+       <button class="wbtool" data-wt="rect" title="Rectangle / card">▭</button>
        <button class="wbtool" data-wt="ellipse" title="Ellipse">⬭</button>
-       <button class="wbtool" data-wt="arrow" title="Arrow">↗</button>
+       <button class="wbtool" data-wt="diamond" title="Diamond / decision">◇</button>
+       <button class="wbtool" data-wt="star" title="Star">✳</button>
+       <button class="wbtool" data-wt="arrow" title="Arrow — drag from one card to another to connect them, or drag on empty canvas for a free arrow">↗</button>
        <button class="wbtool" data-wt="text" title="Text">T</button>
        <button class="wbtool" data-wt="eraser" title="Eraser (click an item to delete it)">🧽</button>
       </div>
@@ -499,6 +576,7 @@ a{color:var(--ac2)}
     <button class="chip on" data-st="bpmn">BPMN Viewer</button>
     <button class="chip" data-st="json">JSON Explorer</button>
     <button class="chip" data-st="sql">SQL Explainer</button>
+    <button class="chip" data-st="dmn">DMN Builder</button>
    </div>
 
    <div id="st-bpmn">
@@ -553,6 +631,28 @@ a{color:var(--ac2)}
     <div class="panel" id="sqlresultpanel" style="display:none">
      <h3>Explanation</h3>
      <div class="ansbox" id="sqlans"></div>
+    </div>
+   </div>
+
+   <div id="st-dmn" style="display:none">
+    <div class="panel">
+     <h3>DMN decision table builder</h3>
+     <p class="mut" style="margin-top:-6px">Build a real DMN-style decision table — inputs, outputs and rules — and save it to Code &amp; Syntax.</p>
+     <div class="row" style="flex-wrap:wrap">
+      <div class="in" style="flex:2;min-width:220px"><input id="dmnname" style="width:100%;border:none;background:none" placeholder="Decision name, e.g. Discount Decision"></div>
+      <div class="in" style="flex:1;min-width:180px"><input id="dmnid" style="width:100%;border:none;background:none;color:var(--mut)" readonly></div>
+      <select id="dmnhitpolicy"><option>Unique</option><option>First</option><option>Priority</option><option>Any</option><option>Collect</option><option>Rule order</option></select>
+     </div>
+    </div>
+    <div class="panel">
+     <div class="row" style="margin-bottom:10px">
+      <button class="btn" id="dmnaddinput">+ Input</button>
+      <button class="btn" id="dmnaddoutput">+ Output</button>
+      <button class="btn" id="dmnaddrule">+ Rule</button>
+      <span class="spacer"></span>
+      <button class="btn p" id="dmnsave">Save decision table</button>
+     </div>
+     <div class="dmntablewrap"><table class="dmntable" id="dmntable"></table></div>
     </div>
    </div>
   </section>
@@ -874,7 +974,7 @@ async function summarizeFile(file){
 }
 
 /* ---------------- view rendering ---------------- */
-const CODE_TYPES=["JS","HTML","JSON","BPMN","Query"];
+const CODE_TYPES=["JS","HTML","JSON","BPMN","Query","DMN"];
 let codeFilter="All";
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 function btn(text,fn,cls){const b=document.createElement("button");b.type="button";b.className="btn"+(cls?" "+cls:"");b.textContent=text;b.onclick=fn;return b}
@@ -1025,6 +1125,205 @@ $("file").onchange=async()=>{
  }
  setStatus(`Saved ${n} file${n>1?"s":""}.`);$("file").value="";
 };
+
+/* ---------------- Documents: guide generator (templates + export) ---------------- */
+const DOC_GUIDE_TEMPLATES=[
+ ["kt","KT / knowledge-transfer guide","kt","Structure this as a knowledge-transfer (KT) guide for a teammate taking over this work: an overview, step-by-step how it works, where things live, common issues/gotchas, and who to ask."],
+ ["teams","Teams setup guide","teams","Structure this as a step-by-step setup guide (like a Microsoft Teams app setup doc): prerequisites, numbered setup steps, configuration, and troubleshooting."],
+ ["api","API docs","api","Structure this as API documentation: endpoint summary, request/response shape, fields table as a bullet list, and example usage."],
+ ["blank","Blank / general guide","blank","Structure this into a clear guide with a short overview and logical sections."],
+];
+let docGuideTemplate="kt",docGuideMarkdown="";
+function renderDocTemplates(){
+ const wrap=$("doctemplates");if(!wrap)return;wrap.innerHTML="";
+ DOC_GUIDE_TEMPLATES.forEach(([key,label])=>{
+  const chip=el("button",label,"chip"+(docGuideTemplate===key?" on":""));
+  chip.onclick=()=>{docGuideTemplate=key;renderDocTemplates()};
+  wrap.append(chip);
+ });
+}
+renderDocTemplates();
+function heuristicGuide(title,text){
+ const blocks=text.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);
+ let md="# "+(title||"Untitled guide")+"\n\n";
+ blocks.forEach((b,i)=>{
+  const firstLine=b.split("\n")[0].slice(0,60);
+  md+="## "+(firstLine.replace(/[.:]$/,"")||("Section "+(i+1)))+"\n\n";
+  const rest=b.split("\n").slice(b.split("\n")[0].length<60?1:0).join("\n").trim()||b;
+  rest.split("\n").forEach(line=>{line=line.trim();if(line)md+=(/^[-*•]/.test(line)?line.replace(/^[-*•]\s*/,"- "):line)+"\n"});
+  md+="\n";
+ });
+ return md;
+}
+async function generateGuideMarkdown(title,text,templateKey){
+ const tpl=DOC_GUIDE_TEMPLATES.find(t=>t[0]===templateKey)||DOC_GUIDE_TEMPLATES[3];
+ try{
+  const health=await api("/api/health").catch(()=>({grokConfigured:false}));
+  if(!health.grokConfigured)throw new Error("no key");
+  const sys="You turn raw pasted text into a clean Markdown guide. "+tpl[3]+" Use # for the single title, ## for section headings, and - for bullet points. Output ONLY the markdown, no commentary, no code fences.";
+  const r=await api("/api/grok",{method:"POST",body:JSON.stringify({messages:[{role:"system",content:sys},{role:"user",content:"Title: "+(title||"Untitled guide")+"\n\nText:\n"+text.slice(0,6000)}],max_tokens:1200})});
+  let md=(r.content||"").trim().replace(/^```[a-z]*\n?/,"").replace(/```$/,"");
+  if(!md)throw new Error("empty");
+  if(!/^#\s/.test(md))md="# "+(title||"Untitled guide")+"\n\n"+md;
+  return md;
+ }catch(e){
+  return heuristicGuide(title,text);
+ }
+}
+function mdToHtml(md){
+ const lines=md.split("\n");let html="",inList=false;
+ const inline=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+ lines.forEach(line=>{
+  const l=line.trim();
+  if(/^-\s+/.test(l)){if(!inList){html+="<ul>";inList=true}html+="<li>"+inline(l.replace(/^-\s+/,""))+"</li>"}
+  else{
+   if(inList){html+="</ul>";inList=false}
+   if(/^#\s+/.test(l))html+="<h1>"+inline(l.replace(/^#\s+/,""))+"</h1>";
+   else if(/^##\s+/.test(l))html+="<h2>"+inline(l.replace(/^##\s+/,""))+"</h2>";
+   else if(l)html+="<p>"+inline(l)+"</p>";
+  }
+ });
+ if(inList)html+="</ul>";
+ return html;
+}
+$("docguidegen").onclick=async()=>{
+ const title=$("docguidetitle").value.trim(),src=$("docguidesrc").value.trim();
+ if(!src){toast("Paste some text to turn into a guide first.");return}
+ $("docguidestatus").textContent="Generating…";
+ docGuideMarkdown=await generateGuideMarkdown(title,src,docGuideTemplate);
+ const prev=$("docguidepreview");
+ prev.className="guidepreview theme-"+docGuideTemplate;
+ prev.innerHTML=mdToHtml(docGuideMarkdown);
+ $("docguidepreviewwrap").style.display="";
+ $("docguidestatus").textContent="";
+};
+$("docguidesave").onclick=()=>{
+ if(!docGuideMarkdown){toast("Generate a guide first.");return}
+ const title=($("docguidetitle").value.trim())||docGuideMarkdown.split("\n")[0].replace(/^#\s+/,"")||"Guide";
+ const r=add({id:"g"+Date.now(),type:"File",name:title+".md",text:title,summary:docGuideMarkdown.slice(0,400),indexText:docGuideMarkdown,who:"Me",chat:"Generated guide",when:new Date().toISOString()});
+ if(r>0){toast("Saved to Documents.");save();drawAll();}else toast("Already have something like this saved.");
+};
+$("docguideimg").onclick=async()=>{
+ if(!docGuideMarkdown){toast("Generate a guide first.");return}
+ await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+ const canvas=await html2canvas($("docguidepreview"),{backgroundColor:"#fff",scale:2});
+ canvas.toBlob(blob=>{
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(($("docguidetitle").value.trim())||"guide")+".png";a.click();
+ });
+};
+$("docguidepdf").onclick=async()=>{
+ if(!docGuideMarkdown){toast("Generate a guide first.");return}
+ await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+ await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+ const canvas=await html2canvas($("docguidepreview"),{backgroundColor:"#fff",scale:2});
+ const img=canvas.toDataURL("image/png");
+ const {jsPDF}=window.jspdf;
+ const pdf=new jsPDF({unit:"pt",format:"a4"});
+ const pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight();
+ const ratio=canvas.height/canvas.width;
+ let imgW=pageW-40,imgH=imgW*ratio,y=20;
+ if(imgH<=pageH-40){pdf.addImage(img,"PNG",20,y,imgW,imgH);}
+ else{
+  // slice into page-height chunks
+  const pageCanvasH=(pageH-40)/ratio*(canvas.width/imgW);
+  let sY=0;
+  while(sY<canvas.height){
+   const sliceH=Math.min(pageCanvasH,canvas.height-sY);
+   const sliceCanvas=document.createElement("canvas");sliceCanvas.width=canvas.width;sliceCanvas.height=sliceH;
+   sliceCanvas.getContext("2d").drawImage(canvas,0,sY,canvas.width,sliceH,0,0,canvas.width,sliceH);
+   if(sY>0)pdf.addPage();
+   pdf.addImage(sliceCanvas.toDataURL("image/png"),"PNG",20,20,imgW,sliceH*(imgW/canvas.width));
+   sY+=sliceH;
+  }
+ }
+ pdf.save((($("docguidetitle").value.trim())||"guide")+".pdf");
+};
+$("docguidepptx").onclick=async()=>{
+ if(!docGuideMarkdown){toast("Generate a guide first.");return}
+ await loadScript("https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js");
+ const pres=new window.PptxGenJS();
+ const sections=docGuideMarkdown.split(/\n(?=##\s)/);
+ const titleLine=(sections[0].match(/^#\s+(.+)/)||[,"Guide"])[1];
+ const slide0=pres.addSlide();
+ slide0.addText(titleLine,{x:0.5,y:2.2,w:9,h:1.2,fontSize:32,bold:true,color:"6D5BD0"});
+ sections.forEach(sec=>{
+  const lines=sec.split("\n").filter(l=>l.trim());
+  const heading=(lines[0]||"").replace(/^##?\s+/,"");
+  if(!heading||heading===titleLine)return;
+  const bullets=lines.slice(1).filter(l=>l.trim()).map(l=>l.replace(/^-\s+/,"").replace(/\*\*/g,""));
+  const slide=pres.addSlide();
+  slide.addText(heading,{x:0.4,y:0.3,w:9,h:0.7,fontSize:22,bold:true,color:"2563EB"});
+  if(bullets.length)slide.addText(bullets.map(b=>({text:b,options:{bullet:true,breakLine:true}})),{x:0.5,y:1.2,w:9,h:4.5,fontSize:14,color:"1F2937"});
+ });
+ pres.writeFile({fileName:(($("docguidetitle").value.trim())||"guide")+".pptx"});
+};
+
+/* ---------------- Code & Syntax: beautifier ---------------- */
+function beautDetect(code){
+ const c=classify(code);
+ if(c==="JSON")return"json";if(c==="HTML")return"html";if(c==="Query")return"sql";if(c==="JS")return"js";
+ const t=code.trim();
+ if(/^[\[{]/.test(t))try{JSON.parse(t);return"json"}catch(e){}
+ if(/\{[\s\S]*:[\s\S]*;/.test(t)&&/[.#][\w-]+\s*\{/.test(t))return"css";
+ return"js";
+}
+function simpleSqlFormat(sql){
+ const KEYWORDS=["SELECT","FROM","WHERE","AND","OR","JOIN","LEFT JOIN","RIGHT JOIN","INNER JOIN","ON","GROUP BY","ORDER BY","HAVING","INSERT INTO","VALUES","UPDATE","SET","DELETE FROM","CREATE TABLE","ALTER TABLE","LIMIT"];
+ let s=" "+sql.replace(/\s+/g," ").trim()+" ";
+ KEYWORDS.sort((a,b)=>b.length-a.length).forEach(k=>{
+  const re=new RegExp("\\s"+k.replace(/ /g,"\\s+")+"\\s","gi");
+  s=s.replace(re," \n"+k.toUpperCase()+" ");
+ });
+ return s.split("\n").map(l=>l.trim()).filter(Boolean).join("\n");
+}
+function stripComments(code,lang){
+ if(lang==="json")return code;
+ if(lang==="sql")return code.replace(/--.*$/gm,"");
+ return code.replace(/\/\*[\s\S]*?\*\//g,"").replace(/(^|[^:])\/\/.*$/gm,"$1");
+}
+async function beautify(code,lang){
+ const keep=$("beautcomments").checked;
+ const src=keep?code:stripComments(code,lang);
+ if(lang==="json"){return JSON.stringify(JSON.parse(src),null,2)}
+ if(lang==="sql"){
+  try{await loadScript("https://cdn.jsdelivr.net/npm/sql-formatter@15.3.2/dist/sql-formatter.min.js");
+   if(window.sqlFormatter)return window.sqlFormatter.format(src,{language:"sql"});
+  }catch(e){}
+  return simpleSqlFormat(src);
+ }
+ await loadScript("https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify.min.js");
+ if(lang==="html"){await loadScript("https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-html.min.js");return window.html_beautify(src,{indent_size:2})}
+ if(lang==="css"){await loadScript("https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-css.min.js");return window.css_beautify(src,{indent_size:2})}
+ return window.js_beautify(src,{indent_size:2});
+}
+$("beautlang").onchange=()=>{};
+$("beautgo").onclick=async()=>{
+ const code=$("beautin").value;
+ if(!code.trim()){toast("Paste some code first.");return}
+ const lang=$("beautlang").value==="auto"?beautDetect(code):$("beautlang").value;
+ $("beautdetected").textContent="("+lang.toUpperCase()+")";
+ $("beautstatus").textContent="Beautifying…";
+ try{
+  $("beautout").value=await beautify(code,lang);
+  $("beautstatus").textContent="";
+ }catch(e){
+  $("beautstatus").textContent="Couldn't parse that as "+lang.toUpperCase()+": "+e.message;
+ }
+};
+$("beautcopy").onclick=()=>copy($("beautout").value);
+$("beautdl").onclick=()=>{
+ const lang=$("beautlang").value==="auto"?beautDetect($("beautin").value):$("beautlang").value;
+ const ext={js:"js",json:"json",html:"html",css:"css",sql:"sql"}[lang]||"txt";
+ const blob=new Blob([$("beautout").value],{type:"text/plain"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="beautified."+ext;a.click();
+};
+$("beautpick").onclick=()=>$("beautfile").click();
+$("beautfile").onchange=async()=>{
+ const f=$("beautfile").files[0];if(!f)return;
+ $("beautin").value=await f.text();
+ $("beautfile").value="";
+};
+
 $("vsave").onclick=async()=>{
  const name=$("vname").value.trim(),secret=$("vsecret").value.trim();
  if(!name||!secret){toast("Enter both a name and the secret.");return}
@@ -1549,7 +1848,8 @@ function renderWbCanvas(){
  canvas.querySelectorAll(".wbnote,.wbtextwrap").forEach(n=>n.remove());
  svg.innerHTML="";
  ensureArrowMarker();
- wbElements.forEach(renderWbElement);
+ wbElements.filter(n=>n.type!=="arrow").forEach(renderWbElement);
+ wbElements.filter(n=>n.type==="arrow").forEach(renderWbElement);
 }
 function renderWbElement(n){
  const canvas=$("wbcanvas"),svg=$("wbsvg");
@@ -1590,32 +1890,66 @@ function renderWbElement(n){
   p.dataset.wbid=n.id;p.style.pointerEvents="stroke";p.style.cursor="pointer";
   p.onclick=()=>{if(wbTool==="eraser")deleteWbElement(n.id)};
   svg.append(p);
- }else if(n.type==="rect"){
-  const r=svgEl("rect");
-  r.setAttribute("x",n.x);r.setAttribute("y",n.y);r.setAttribute("width",n.w);r.setAttribute("height",n.h);
-  r.setAttribute("fill","none");r.setAttribute("stroke",n.color||"#1f2937");r.setAttribute("stroke-width",2.5);r.setAttribute("rx",4);
-  r.dataset.wbid=n.id;r.style.pointerEvents="stroke";r.style.cursor="pointer";
-  r.onclick=()=>{if(wbTool==="eraser")deleteWbElement(n.id)};
-  svg.append(r);
- }else if(n.type==="ellipse"){
-  const e2=svgEl("ellipse");
-  e2.setAttribute("cx",n.x+n.w/2);e2.setAttribute("cy",n.y+n.h/2);e2.setAttribute("rx",Math.abs(n.w/2));e2.setAttribute("ry",Math.abs(n.h/2));
-  e2.setAttribute("fill","none");e2.setAttribute("stroke",n.color||"#1f2937");e2.setAttribute("stroke-width",2.5);
-  e2.dataset.wbid=n.id;e2.style.pointerEvents="stroke";e2.style.cursor="pointer";
-  e2.onclick=()=>{if(wbTool==="eraser")deleteWbElement(n.id)};
-  svg.append(e2);
+ }else if(n.type==="rect"||n.type==="ellipse"||n.type==="diamond"||n.type==="star"){
+  const w=n.w||120,h=n.h||90;
+  const g=svgEl("g");g.dataset.wbid=n.id;g.setAttribute("transform","translate("+n.x+","+n.y+")");g.style.cursor="pointer";
+  let shape;
+  if(n.type==="rect"){shape=svgEl("rect");shape.setAttribute("x",0);shape.setAttribute("y",0);shape.setAttribute("width",w);shape.setAttribute("height",h);shape.setAttribute("rx",8);}
+  else if(n.type==="ellipse"){shape=svgEl("ellipse");shape.setAttribute("cx",w/2);shape.setAttribute("cy",h/2);shape.setAttribute("rx",w/2);shape.setAttribute("ry",h/2);}
+  else if(n.type==="diamond"){shape=svgEl("polygon");shape.setAttribute("points",(w/2)+",0 "+w+","+(h/2)+" "+(w/2)+","+h+" 0,"+(h/2));}
+  else{shape=svgEl("polygon");shape.setAttribute("points",starPoints(w,h));}
+  shape.setAttribute("fill",n.color||"#a5b4fc");shape.setAttribute("stroke","#1f2937");shape.setAttribute("stroke-width",1.5);shape.setAttribute("stroke-opacity",".35");
+  g.append(shape);
+  const fo=svgEl("foreignObject");fo.setAttribute("x",0);fo.setAttribute("y",0);fo.setAttribute("width",w);fo.setAttribute("height",h);fo.style.pointerEvents="none";
+  const lbl=document.createElementNS("http://www.w3.org/1999/xhtml","div");
+  lbl.setAttribute("contenteditable","true");
+  lbl.style.cssText="width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;font:600 13px/1.25 inherit;color:#1f2937;padding:6px;box-sizing:border-box;outline:none;pointer-events:auto;overflow:hidden";
+  lbl.textContent=n.label||"";
+  lbl.oninput=()=>{n.label=lbl.textContent;saveWbDebounced()};
+  fo.append(lbl);g.append(fo);
+  g.addEventListener("click",()=>{if(wbTool==="eraser")deleteWbElement(n.id)});
+  wbMakeDraggable(g,n,lbl);
+  svg.append(g);
  }else if(n.type==="arrow"){
   const line=svgEl("line");
-  line.setAttribute("x1",n.x1);line.setAttribute("y1",n.y1);line.setAttribute("x2",n.x2);line.setAttribute("y2",n.y2);
+  let x1=n.x1,y1=n.y1,x2=n.x2,y2=n.y2;
+  if(n.fromId&&n.toId){const a=wbElBox(n.fromId),b=wbElBox(n.toId);if(a&&b){x1=a.cx;y1=a.cy;x2=b.cx;y2=b.cy;}}
+  line.setAttribute("x1",x1);line.setAttribute("y1",y1);line.setAttribute("x2",x2);line.setAttribute("y2",y2);
   line.setAttribute("stroke",n.color||"#1f2937");line.setAttribute("stroke-width",2.5);line.setAttribute("marker-end","url(#wbarrowhead)");
   line.dataset.wbid=n.id;line.style.pointerEvents="stroke";line.style.cursor="pointer";
   line.onclick=()=>{if(wbTool==="eraser")deleteWbElement(n.id)};
   svg.append(line);
  }
 }
+function starPoints(w,h){
+ const cx=w/2,cy=h/2,outerR=Math.min(w,h)/2,innerR=outerR*.42,pts=[];
+ for(let i=0;i<10;i++){const r=i%2===0?outerR:innerR,ang=-Math.PI/2+i*Math.PI/5;pts.push((cx+r*Math.cos(ang)).toFixed(1)+","+(cy+r*Math.sin(ang)).toFixed(1));}
+ return pts.join(" ");
+}
+function wbElBox(id){
+ const n=wbElements.find(e=>e.id===id);if(!n)return null;
+ if(n.type==="text"){
+  const dom=$("wbcanvas").querySelector('[data-wbid="'+id+'"]');
+  const w=dom?dom.offsetWidth:160,h=dom?dom.offsetHeight:34;
+  return {cx:n.x+w/2,cy:n.y+h/2};
+ }
+ const w=n.w||170,h=n.h||140;
+ return {cx:n.x+w/2,cy:n.y+h/2};
+}
+function updateAttachedArrows(id){
+ const svg=$("wbsvg");if(!svg)return;
+ wbElements.forEach(n=>{
+  if(n.type==="arrow"&&(n.fromId===id||n.toId===id)){
+   const line=svg.querySelector('[data-wbid="'+n.id+'"]');if(!line)return;
+   const a=wbElBox(n.fromId),b=wbElBox(n.toId);
+   if(a&&b){line.setAttribute("x1",a.cx);line.setAttribute("y1",a.cy);line.setAttribute("x2",b.cx);line.setAttribute("y2",b.cy);}
+  }
+ });
+}
 function deleteWbElement(id){wbElements=wbElements.filter(e=>e.id!==id);renderWbCanvas();saveWbDebounced()}
 function wbMakeDraggable(dom,n,innerEditable){
  let dragging=false,sx=0,sy=0,ox=0,oy=0;
+ const isSvg=dom instanceof SVGElement;
  dom.onpointerdown=e=>{
   if(wbTool!=="select")return;
   dragging=true;sx=e.clientX;sy=e.clientY;ox=n.x;oy=n.y;
@@ -1625,7 +1959,9 @@ function wbMakeDraggable(dom,n,innerEditable){
  dom.onpointermove=e=>{
   if(!dragging)return;
   n.x=ox+(e.clientX-sx);n.y=oy+(e.clientY-sy);
-  dom.style.left=n.x+"px";dom.style.top=n.y+"px";
+  if(isSvg)dom.setAttribute("transform","translate("+n.x+","+n.y+")");
+  else{dom.style.left=n.x+"px";dom.style.top=n.y+"px";}
+  updateAttachedArrows(n.id);
  };
  dom.onpointerup=e=>{if(dragging){dragging=false;saveWbDebounced()}};
 }
@@ -1685,9 +2021,29 @@ function renderWbLiveShape(){
   line.setAttribute("x1",d.startX);line.setAttribute("y1",d.startY);line.setAttribute("x2",cx);line.setAttribute("y2",cy);
   line.setAttribute("stroke",wbColor);line.setAttribute("stroke-width",2.5);line.setAttribute("stroke-dasharray","4 3");
   $("wbsvg").append(line);wbLiveEl=line;
+ }else if(d.tool==="diamond"||d.tool==="star"){
+  const r=svgEl("rect");
+  r.setAttribute("x",Math.min(d.startX,cx));r.setAttribute("y",Math.min(d.startY,cy));
+  r.setAttribute("width",Math.abs(cx-d.startX));r.setAttribute("height",Math.abs(cy-d.startY));
+  r.setAttribute("fill","none");r.setAttribute("stroke",wbColor);r.setAttribute("stroke-width",2);r.setAttribute("stroke-dasharray","3 3");
+  $("wbsvg").append(r);wbLiveEl=r;
  }
 }
+function wbHitId(clientX,clientY){
+ const hit=document.elementFromPoint(clientX,clientY);
+ const el2=hit&&hit.closest?hit.closest("[data-wbid]"):null;
+ return el2?el2.dataset.wbid:null;
+}
 $("wbcanvas").onpointerdown=function(e){
+ if(wbTool==="arrow"){
+  const fromId=wbHitId(e.clientX,e.clientY);
+  const[x,y]=canvasPoint(e);
+  let sx=x,sy=y;
+  if(fromId){const b=wbElBox(fromId);if(b){sx=b.cx;sy=b.cy;}}
+  wbDrawing={tool:"arrow",startX:sx,startY:sy,fromId,points:[[sx,sy]]};
+  try{this.setPointerCapture(e.pointerId)}catch(err){}
+  return;
+ }
  if(e.target.closest(".wbnote,.wbtextwrap"))return;
  if(wbTool==="select"||wbTool==="eraser")return;
  const[x,y]=canvasPoint(e);
@@ -1725,8 +2081,16 @@ $("wbcanvas").onpointerup=function(e){
  }else if(d.tool==="ellipse"){
   const x=Math.min(d.startX,cx),y=Math.min(d.startY,cy),w=Math.abs(cx-d.startX),h=Math.abs(cy-d.startY);
   if(w>4&&h>4)n={id:wbUid(),type:"ellipse",x,y,w,h,color:wbColor};
+ }else if(d.tool==="diamond"||d.tool==="star"){
+  const x=Math.min(d.startX,cx),y=Math.min(d.startY,cy),w=Math.abs(cx-d.startX),h=Math.abs(cy-d.startY);
+  if(w>4&&h>4)n={id:wbUid(),type:d.tool,x,y,w,h,color:wbColor};
  }else if(d.tool==="arrow"){
-  if(Math.abs(cx-d.startX)>4||Math.abs(cy-d.startY)>4)n={id:wbUid(),type:"arrow",x1:d.startX,y1:d.startY,x2:cx,y2:cy,color:wbColor};
+  const toId=wbHitId(e.clientX,e.clientY);
+  if(d.fromId&&toId&&toId!==d.fromId){
+   n={id:wbUid(),type:"arrow",fromId:d.fromId,toId,color:wbColor};
+  }else if(Math.abs(cx-d.startX)>4||Math.abs(cy-d.startY)>4){
+   n={id:wbUid(),type:"arrow",x1:d.startX,y1:d.startY,x2:cx,y2:cy,color:wbColor};
+  }
  }
  if(n){wbElements.push(n);renderWbElement(n);saveWbDebounced()}
 };
@@ -1774,6 +2138,7 @@ document.querySelectorAll('#studiosubtabs .chip').forEach(c=>c.onclick=()=>{
  $("st-bpmn").style.display=c.dataset.st==="bpmn"?"":"none";
  $("st-json").style.display=c.dataset.st==="json"?"":"none";
  $("st-sql").style.display=c.dataset.st==="sql"?"":"none";
+ $("st-dmn").style.display=c.dataset.st==="dmn"?"":"none";
 });
 
 /* ---------------- AI Studio: BPMN viewer ---------------- */
@@ -2055,9 +2420,61 @@ $("sqlexplain").onclick=async()=>{
  }catch(e){$("sqlans").textContent=sqlHeuristicExplain(sql)}
 };
 
+/* ---------------- AI Studio: DMN decision-table builder ---------------- */
+let dmnState={inputs:[{label:"Input label"}],outputs:[{label:"Output label"}],rules:[]};
+function dmnUid(){return "decision_"+Date.now()}
+$("dmnid").value=dmnUid();
+function dmnRenderTable(){
+ const tbl=$("dmntable");
+ let head="<tr><th>#</th>";
+ dmnState.inputs.forEach((inp,i)=>head+=`<th class="dmnwhen">${inp.label||"Input"}<button class="dmnrmbtn" data-rmin="${i}" title="Remove column">✕</button></th>`);
+ dmnState.outputs.forEach((out,i)=>head+=`<th class="dmnthen">${out.label||"Output"}<button class="dmnrmbtn" data-rmout="${i}" title="Remove column">✕</button></th>`);
+ head+="<th></th></tr>";
+ let body="";
+ if(!dmnState.rules.length){
+  body=`<tr><td colspan="${dmnState.inputs.length+dmnState.outputs.length+2}" class="mut" style="text-align:center;padding:16px">No rules yet. Click <b>+ Rule</b> to add your first row.</td></tr>`;
+ }else{
+  dmnState.rules.forEach((rule,ri)=>{
+   body+=`<tr><td>${ri+1}</td>`;
+   dmnState.inputs.forEach((inp,ci)=>body+=`<td class="dmnwhen"><input data-rule="${ri}" data-kind="in" data-col="${ci}" value="${(rule.when[ci]||"").replace(/"/g,"&quot;")}" placeholder="Expression"></td>`);
+   dmnState.outputs.forEach((out,ci)=>body+=`<td class="dmnthen"><input data-rule="${ri}" data-kind="out" data-col="${ci}" value="${(rule.then[ci]||"").replace(/"/g,"&quot;")}" placeholder="Output name"></td>`);
+   body+=`<td><button class="dmnrmbtn" data-rmrule="${ri}" title="Remove rule">✕</button></td></tr>`;
+  });
+ }
+ tbl.innerHTML="<thead>"+head+"</thead><tbody>"+body+"</tbody>";
+ tbl.querySelectorAll("th input,td input").forEach(inp=>{
+  inp.oninput=()=>{};
+ });
+ tbl.querySelectorAll('[data-rmin]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rmin;dmnState.inputs.splice(i,1);dmnState.rules.forEach(r=>r.when.splice(i,1));dmnRenderTable()});
+ tbl.querySelectorAll('[data-rmout]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rmout;dmnState.outputs.splice(i,1);dmnState.rules.forEach(r=>r.then.splice(i,1));dmnRenderTable()});
+ tbl.querySelectorAll('[data-rmrule]').forEach(b=>b.onclick=()=>{dmnState.rules.splice(+b.dataset.rmrule,1);dmnRenderTable()});
+ tbl.querySelectorAll('td input[data-rule]').forEach(inp=>{
+  inp.oninput=()=>{
+   const ri=+inp.dataset.rule,ci=+inp.dataset.col;
+   if(inp.dataset.kind==="in")dmnState.rules[ri].when[ci]=inp.value;else dmnState.rules[ri].then[ci]=inp.value;
+  };
+ });
+}
+$("dmnaddinput").onclick=()=>{dmnState.inputs.push({label:"Input "+(dmnState.inputs.length+1)});dmnState.rules.forEach(r=>r.when.push(""));dmnRenderTable()};
+$("dmnaddoutput").onclick=()=>{dmnState.outputs.push({label:"Output "+(dmnState.outputs.length+1)});dmnState.rules.forEach(r=>r.then.push(""));dmnRenderTable()};
+$("dmnaddrule").onclick=()=>{dmnState.rules.push({when:dmnState.inputs.map(()=>""),then:dmnState.outputs.map(()=>"")});dmnRenderTable()};
+$("dmnsave").onclick=()=>{
+ const name=$("dmnname").value.trim();
+ if(!name){toast("Give the decision a name.");return}
+ const table={decisionName:name,decisionId:$("dmnid").value,hitPolicy:$("dmnhitpolicy").value,inputs:dmnState.inputs,outputs:dmnState.outputs,rules:dmnState.rules};
+ const r=add({id:"d"+Date.now(),type:"DMN",name,text:name,summary:dmnState.rules.length+" rule"+(dmnState.rules.length===1?"":"s")+" · "+dmnState.inputs.length+" input"+(dmnState.inputs.length===1?"":"s")+" · "+dmnState.outputs.length+" output"+(dmnState.outputs.length===1?"":"s"),indexText:JSON.stringify(table),who:"Me",chat:"Built in DMN Builder",when:new Date().toISOString()});
+ if(r>0){toast("Decision table saved to Code & Syntax.");$("dmnid").value=dmnUid();dmnState={inputs:[{label:"Input label"}],outputs:[{label:"Output label"}],rules:[]};$("dmnname").value="";dmnRenderTable();save();drawAll();}
+ else toast("Already have a decision table saved with this content.");
+};
+$("opendmnfromdocs").onclick=()=>{
+ document.querySelector('.navitem[data-v="studio"]').click();
+ document.querySelector('#studiosubtabs .chip[data-st="dmn"]').click();
+};
+dmnRenderTable();
+
 /* ---------------- Knowledge Graph (lite) ---------------- */
 let graphNodes=[],graphEdges=[];
-const GRAPH_COLORS={JS:"#6d5bd0",HTML:"#d6453d",JSON:"#0d9488",BPMN:"#c9742a",Query:"#4f3fae",Link:"#0891b2",File:"#be123c",Note:"#6b6d80",Task:"#0d9488",Board:"#6d5bd0",Checklist:"#c9742a",Whiteboard:"#0891b2"};
+const GRAPH_COLORS={JS:"#6d5bd0",HTML:"#d6453d",JSON:"#0d9488",BPMN:"#c9742a",DMN:"#9333ea",Query:"#4f3fae",Link:"#0891b2",File:"#be123c",Note:"#6b6d80",Task:"#0d9488",Board:"#6d5bd0",Checklist:"#c9742a",Whiteboard:"#0891b2"};
 function graphColor(t){return GRAPH_COLORS[t]||"#8a8da0"}
 async function gatherGraphNodes(){
  const nodes=[];
