@@ -481,6 +481,45 @@ a{color:var(--ac2)}
     </div>
    </div>
 
+   <div class="panel">
+    <h3>Converters</h3>
+    <p class="mut" style="margin-top:-6px">Quick format conversions — JSON ⇄ CSV, Base64, URL encoding, text case, Markdown → HTML.</p>
+    <div class="row" style="margin-bottom:10px">
+     <select id="convtype">
+      <option value="json2csv">JSON → CSV</option>
+      <option value="csv2json">CSV → JSON</option>
+      <option value="b64enc">Text → Base64</option>
+      <option value="b64dec">Base64 → Text</option>
+      <option value="urlenc">Text → URL-encoded</option>
+      <option value="urldec">URL-encoded → Text</option>
+      <option value="case">Text case converter</option>
+      <option value="md2html">Markdown → HTML</option>
+     </select>
+     <select id="convcase" style="display:none">
+      <option value="upper">UPPERCASE</option>
+      <option value="lower">lowercase</option>
+      <option value="title">Title Case</option>
+      <option value="sentence">Sentence case</option>
+     </select>
+    </div>
+    <div class="beautgrid">
+     <div class="beautcol">
+      <div class="beautlbl">Input</div>
+      <textarea id="convin" rows="10" placeholder="Paste input…"></textarea>
+     </div>
+     <div class="beautcol">
+      <div class="beautlbl">Output</div>
+      <textarea id="convout" rows="10" readonly placeholder="Converted output appears here…"></textarea>
+     </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+     <button class="btn p" id="convgo">Convert</button>
+     <button class="btn" id="convcopy">Copy</button>
+     <button class="btn" id="convdl">Download</button>
+     <span class="mut statusline" id="convstatus" style="font-size:12.5px"></span>
+    </div>
+   </div>
+
    <div class="row" style="margin-bottom:14px" id="codechips"></div>
    <div id="list-code"></div>
   </section>
@@ -1444,6 +1483,60 @@ $("beautfile").onchange=async()=>{
  const f=$("beautfile").files[0];if(!f)return;
  $("beautin").value=await f.text();
  $("beautfile").value="";
+};
+
+/* ---------------- Converters ---------------- */
+$("convtype").onchange=()=>{$("convcase").style.display=$("convtype").value==="case"?"":"none"};
+function csvParseLine(l){
+ const out=[];let cur="",inQ=false;
+ for(let i=0;i<l.length;i++){
+  const c=l[i];
+  if(inQ){if(c==='"'){if(l[i+1]==='"'){cur+='"';i++}else inQ=false}else cur+=c}
+  else{if(c==='"')inQ=true;else if(c===","){out.push(cur);cur=""}else cur+=c}
+ }
+ out.push(cur);return out;
+}
+function csvEscape(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function runConverter(){
+ const type=$("convtype").value,src=$("convin").value;
+ $("convstatus").textContent="";
+ try{
+  let out="";
+  if(type==="json2csv"){
+   const data=JSON.parse(src);
+   const arr=Array.isArray(data)?data:[data];
+   const cols=[...new Set(arr.flatMap(o=>Object.keys(o||{})))];
+   out=[cols.join(","),...arr.map(o=>cols.map(c=>csvEscape(o[c])).join(","))].join("\n");
+  }else if(type==="csv2json"){
+   const lines=src.split(/\r?\n/).filter(l=>l.length);
+   if(!lines.length)throw new Error("No rows found");
+   const header=csvParseLine(lines[0]);
+   const rows=lines.slice(1).map(l=>{const vals=csvParseLine(l);const o={};header.forEach((h,i)=>o[h]=vals[i]??"");return o});
+   out=JSON.stringify(rows,null,2);
+  }else if(type==="b64enc"){out=btoa(unescape(encodeURIComponent(src)))}
+  else if(type==="b64dec"){out=decodeURIComponent(escape(atob(src)))}
+  else if(type==="urlenc"){out=encodeURIComponent(src)}
+  else if(type==="urldec"){out=decodeURIComponent(src)}
+  else if(type==="case"){
+   const c=$("convcase").value;
+   if(c==="upper")out=src.toUpperCase();
+   else if(c==="lower")out=src.toLowerCase();
+   else if(c==="title")out=src.replace(/\w\S*/g,t=>t.charAt(0).toUpperCase()+t.slice(1).toLowerCase());
+   else out=src.charAt(0).toUpperCase()+src.slice(1).toLowerCase();
+  }else if(type==="md2html"){out=mdToHtml(src)}
+  $("convout").value=out;
+ }catch(e){
+  $("convout").value="";
+  $("convstatus").textContent="Couldn't convert that: "+e.message;
+ }
+}
+$("convgo").onclick=runConverter;
+$("convcopy").onclick=()=>copy($("convout").value);
+$("convdl").onclick=()=>{
+ const type=$("convtype").value;
+ const ext={json2csv:"csv",csv2json:"json",md2html:"html"}[type]||"txt";
+ const blob=new Blob([$("convout").value],{type:"text/plain"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="converted."+ext;a.click();
 };
 
 $("vsave").onclick=async()=>{
