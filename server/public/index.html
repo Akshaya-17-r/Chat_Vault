@@ -12,13 +12,14 @@
  --sidebar-w:236px;
 }
 *{box-sizing:border-box}
+html,body{width:100%;min-height:100%}
 body{margin:0;font:14px/1.6 "Inter","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:"Inter","Segoe UI",system-ui,sans-serif;letter-spacing:-.01em}
 button,input,textarea,select{font:inherit;color:inherit}
 h1,h2,h3{margin:0}
 .icon{width:18px;height:18px;flex:none}
 /* ---------- shell ---------- */
-#app{display:flex;min-height:100vh}
+#app{display:flex;min-height:100vh;width:100%}
 nav.side{width:var(--sidebar-w);flex:none;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 20px}
 .brand .mark{width:30px;height:30px;border-radius:5px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex:none}
@@ -35,7 +36,7 @@ nav.side{width:var(--sidebar-w);flex:none;background:var(--panel);border-right:1
 .navgroup-label{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--mut);text-transform:uppercase;padding:14px 12px 6px}
 .navgroup-label:first-of-type{padding-top:4px}
 .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
-main.view{flex:1;min-width:0;padding:28px 36px 60px;max-width:1100px}
+main.view{flex:1;min-width:0;width:100%;padding:28px 36px 60px}
 header.top{display:flex;align-items:center;gap:14px;margin-bottom:0;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:var(--radius);padding:20px 26px;box-shadow:var(--shadow);position:relative}
 header.top h2{font-size:22px;color:var(--fg);font-weight:700}
 header.top .sub{color:var(--mut);font-size:13px;margin-top:3px}
@@ -95,10 +96,31 @@ header.top .iconbtn:hover{background:var(--line)}
 .guidepreview p{margin:0 0 10px}
 .guidepreview ul{margin:0 0 10px 20px}
 .guidepreview li{margin-bottom:4px}
-.guidepreview.theme-teams h2{border-bottom-color:#5b5fc7;color:#5b5fc7}
-.guidepreview.theme-api h1,.guidepreview.theme-api h2{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.guidepreview.theme-api h2{border-bottom-color:#0d9488;color:#0d9488}
-.guidepreview.theme-kt h2{border-bottom-color:#c026d3;color:#c026d3}
+/* Aurora — gradient banner, modern sans */
+.guidepreview.theme-aurora{border:none;box-shadow:var(--shadow);padding-top:0}
+.guidepreview.theme-aurora::before{content:"";display:block;height:10px;margin:-1px -1px 24px;border-radius:7px 7px 0 0;background:linear-gradient(90deg,#6d5bd0,#0d9488)}
+.guidepreview.theme-aurora h1{background:linear-gradient(90deg,#6d5bd0,#0d9488);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:27px}
+.guidepreview.theme-aurora h2{border-bottom-color:#0d9488;color:#4f3fae}
+/* Slate Terminal — dark card, monospace, code-doc feel */
+.guidepreview.theme-slate{background:#0f172a;color:#cbd5e1;border-color:#1e293b}
+.guidepreview.theme-slate h1,.guidepreview.theme-slate h2{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.guidepreview.theme-slate h1{color:#5eead4}
+.guidepreview.theme-slate h2{border-bottom-color:#334155;color:#5eead4;background:#162033;padding:6px 10px;border-radius:5px;margin-left:-10px}
+.guidepreview.theme-slate p,.guidepreview.theme-slate li{color:#cbd5e1}
+/* Sunrise — warm gradient highlight sections */
+.guidepreview.theme-sunrise{border-color:#fde68a}
+.guidepreview.theme-sunrise h1{color:#ea580c}
+.guidepreview.theme-sunrise h2{border-bottom:none;color:#9a3412;background:linear-gradient(90deg,#fff7ed,#ffedd5);padding:7px 12px;border-radius:7px}
+/* Classic Paper — minimal serif, plain rules */
+.guidepreview.theme-paper{font-family:Georgia,"Times New Roman",serif}
+.guidepreview.theme-paper h1{border-bottom:2px solid #1d1f2b;padding-bottom:8px;color:#1d1f2b}
+.guidepreview.theme-paper h2{border-bottom:1px solid #ccc;color:#1d1f2b;font-weight:600}
+.tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;margin-bottom:10px}
+.tplcard{border:2px solid var(--line);border-radius:8px;padding:8px;cursor:pointer;background:var(--panel2);text-align:center;transition:border-color .12s,box-shadow .12s}
+.tplcard:hover{border-color:var(--ac-soft)}
+.tplcard.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac-soft)}
+.tplswatch{height:44px;border-radius:5px;margin-bottom:7px}
+.tplname{font-size:11.5px;font-weight:600}
 .beautgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .beautcol textarea{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;resize:vertical}
 .beautlbl{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
@@ -312,6 +334,49 @@ a{color:var(--ac2)}
 </style></head>
 <body>
 
+<div id="bootsplash" style="position:fixed;inset:0;z-index:99999;background:#0b0b10;color:#8b90a3;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;display:flex;flex-direction:column;padding:26px 30px;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease">
+ <div style="display:flex;align-items:center;gap:9px;color:#e5e7eb;font-size:14px;margin-bottom:26px;font-family:'Inter','Segoe UI',system-ui,sans-serif">
+  <span style="width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,#6d5bd0,#0d9488);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:11.5px">CV</span>
+  <b>ChatVault</b>
+ </div>
+ <div id="bootlog" style="font-size:12px;line-height:2"></div>
+ <pre id="bootascii" style="margin-top:28px;font-size:12px;line-height:1.25;color:#8b7cf0;opacity:0;transition:opacity .6s ease">┌──────────────────────────────────────┐
+│                                        │
+│     W E L C O M E   T O               │
+│     C H A T V A U L T                 │
+│                                        │
+└──────────────────────────────────────┘</pre>
+ <div style="margin-top:auto;font-size:11px;color:#4b5065">Booting your workspace…</div>
+</div>
+<script>
+(function(){
+ window.__bootStart=Date.now();
+ var lines=["Connecting to your workspace …","Starting ChatVault service …","Loading saved items …"];
+ var log=document.getElementById("bootlog");
+ if(log)lines.forEach(function(t,i){
+  setTimeout(function(){
+   var d=document.createElement("div");
+   d.textContent=(new Date()).toTimeString().slice(0,8)+"  "+t;
+   log.appendChild(d);
+  },i*260);
+ });
+ setTimeout(function(){
+  var a=document.getElementById("bootascii");
+  if(a)a.style.opacity="1";
+ },lines.length*260+150);
+ window.hideBootSplash=function(){
+  var el=document.getElementById("bootsplash");
+  if(!el)return;
+  var elapsed=Date.now()-(window.__bootStart||Date.now());
+  var wait=Math.max(0,1200-elapsed);
+  setTimeout(function(){
+   el.style.opacity="0";el.style.visibility="hidden";
+   setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el)},500);
+  },wait);
+ };
+})();
+</script>
+
 <div id="app">
  <nav class="side">
   <div class="brand"><div class="mark">CV</div><b>ChatVault</b></div>
@@ -431,7 +496,7 @@ a{color:var(--ac2)}
    <div class="panel">
     <h3>Create a guide from a template</h3>
     <p class="mut" style="margin-top:-6px">Paste raw notes, a transcript, or a spec — pick a template and it's turned into a structured guide you can save here, or download as PDF, PPTX or an image. Need a decision table instead? <button class="btn" id="opendmnfromdocs" style="padding:2px 10px">Open DMN Builder →</button></p>
-    <div class="row" style="margin-bottom:8px" id="doctemplates"></div>
+    <div class="tplgrid" id="doctemplates"></div>
     <input id="docguidetitle" class="in" style="width:100%;margin-bottom:8px" placeholder="Guide title, e.g. Teams Bot Setup Guide">
     <textarea id="docguidesrc" rows="6" placeholder="Paste the raw text to turn into a guide…"></textarea>
     <div class="row" style="margin-top:10px">
@@ -1183,18 +1248,20 @@ $("file").onchange=async()=>{
 
 /* ---------------- Documents: guide generator (templates + export) ---------------- */
 const DOC_GUIDE_TEMPLATES=[
- ["kt","KT / knowledge-transfer guide","kt","Structure this as a knowledge-transfer (KT) guide for a teammate taking over this work: an overview, step-by-step how it works, where things live, common issues/gotchas, and who to ask."],
- ["teams","Teams setup guide","teams","Structure this as a step-by-step setup guide (like a Microsoft Teams app setup doc): prerequisites, numbered setup steps, configuration, and troubleshooting."],
- ["api","API docs","api","Structure this as API documentation: endpoint summary, request/response shape, fields table as a bullet list, and example usage."],
- ["blank","Blank / general guide","blank","Structure this into a clear guide with a short overview and logical sections."],
+ ["aurora","Aurora","Structure this as a knowledge-transfer (KT) guide for a teammate taking over this work: an overview, step-by-step how it works, where things live, common issues/gotchas, and who to ask.","linear-gradient(135deg,#6d5bd0,#0d9488)"],
+ ["slate","Slate Terminal","Structure this as API documentation: endpoint summary, request/response shape, fields table as a bullet list, and example usage.","linear-gradient(135deg,#1f2937,#0f172a)"],
+ ["sunrise","Sunrise","Structure this as a step-by-step setup guide: prerequisites, numbered setup steps, configuration, and troubleshooting.","linear-gradient(135deg,#f59e0b,#ec4899)"],
+ ["paper","Classic Paper","Structure this into a clear guide with a short overview and logical sections.","#ffffff;border:1px solid #d1d5db"],
 ];
-let docGuideTemplate="kt",docGuideMarkdown="";
+let docGuideTemplate="aurora",docGuideMarkdown="";
 function renderDocTemplates(){
  const wrap=$("doctemplates");if(!wrap)return;wrap.innerHTML="";
- DOC_GUIDE_TEMPLATES.forEach(([key,label])=>{
-  const chip=el("button",label,"chip"+(docGuideTemplate===key?" on":""));
-  chip.onclick=()=>{docGuideTemplate=key;renderDocTemplates()};
-  wrap.append(chip);
+ DOC_GUIDE_TEMPLATES.forEach(([key,label,hint,swatch])=>{
+  const card=el("div","","tplcard"+(docGuideTemplate===key?" on":""));
+  const sw=el("div","","tplswatch");sw.style.background=swatch;
+  card.append(sw,el("div",label,"tplname"));
+  card.onclick=()=>{docGuideTemplate=key;renderDocTemplates()};
+  wrap.append(card);
  });
 }
 renderDocTemplates();
@@ -1215,7 +1282,7 @@ async function generateGuideMarkdown(title,text,templateKey){
  try{
   const health=await api("/api/health").catch(()=>({grokConfigured:false}));
   if(!health.grokConfigured)throw new Error("no key");
-  const sys="You turn raw pasted text into a clean Markdown guide. "+tpl[3]+" Use # for the single title, ## for section headings, and - for bullet points. Output ONLY the markdown, no commentary, no code fences.";
+  const sys="You turn raw pasted text into a clean Markdown guide. "+tpl[2]+" Use # for the single title, ## for section headings, and - for bullet points. Output ONLY the markdown, no commentary, no code fences.";
   const r=await api("/api/grok",{method:"POST",body:JSON.stringify({messages:[{role:"system",content:sys},{role:"user",content:"Title: "+(title||"Untitled guide")+"\n\nText:\n"+text.slice(0,6000)}],max_tokens:1200})});
   let md=(r.content||"").trim().replace(/^```[a-z]*\n?/,"").replace(/```$/,"");
   if(!md)throw new Error("empty");
@@ -2810,6 +2877,7 @@ async function boot(){
  $("grokstatus").textContent=health.grokConfigured?"An AI key ("+(health.aiProvider==="groq"?"Groq — free":"xAI/Grok")+") is configured on the server. AI features try it first for sharper answers, and fall back automatically to the free local version if it's ever unavailable.":"Running on the free, local version — no AI key is set, so Ask, Summarize and Quiz all use simple on-page text analysis instead. That costs nothing and needs no setup.";
  store("readonly",s=>s.get("data")).then(d=>{if(d)data=d;drawAll()});
  loadTasks();loadBoard();
+ if(window.hideBootSplash)window.hideBootSplash();
 }
 </script>
 </body></html>
