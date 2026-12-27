@@ -90,6 +90,13 @@ header.top .iconbtn:hover{background:var(--line)}
 .btn.p:hover{filter:brightness(1.08)}
 .btn.d{color:var(--danger)}
 .chip{border:1px solid var(--line);background:var(--panel2);border-radius:20px;padding:5px 12px;cursor:pointer;font-size:12.5px}
+.tbgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.toolgroup{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.toolgroup-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.toolgroup-icon{width:32px;height:32px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff}
+.toolgroup-title{font-size:13.5px;font-weight:700}
+.toolgroup-count{margin-left:auto;font-size:11px;color:var(--mut);background:var(--panel2);border-radius:20px;padding:2px 9px}
+.toolgroup-chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:18px;box-shadow:var(--shadow)}
 .guidepreview{background:#fff;border:1px solid var(--line);border-radius:7px;padding:28px 32px;max-height:520px;overflow:auto;font-size:14px;line-height:1.6}
@@ -718,7 +725,7 @@ a{color:var(--ac2)}
     <p class="mut" style="margin-top:-6px">A big grab-bag of small, instant utilities — formatters, validators, converters, generators, file/PDF tools and text tools. Everything runs right here in your browser — files aren't uploaded anywhere. Pick one below.</p>
     <input id="tbsearch" class="in" style="width:100%;margin-bottom:10px" placeholder="Search tools…">
     <div class="row" id="tbcats" style="flex-wrap:wrap;margin-bottom:12px"></div>
-    <div class="row" id="tblist" style="flex-wrap:wrap;margin-bottom:4px"></div>
+    <div class="tbgroups" id="tblist"></div>
    </div>
 
    <div class="panel" id="tbdetailwrap" style="display:none">
@@ -2001,6 +2008,13 @@ const TOOLBOX_TOOLS=[
  {id:"pdf-lastn",cat:"Files & PDF",name:"Keep Last N Pages",desc:"Drops everything before the Nth-from-last page of a PDF.",file:true,hint:"Upload a single PDF.",accept:".pdf",params:[{id:"n",label:"Pages to keep",default:"1"}],runFile:(files,p)=>fileKeepPages(files,parseInt(p.n,10)||1,true)},
 ];
 const TOOLBOX_CATS=["All",...new Set(TOOLBOX_TOOLS.map(t=>t.cat))];
+const TOOLBOX_CAT_META={
+ "Format & validate":{icon:"✓",grad:"linear-gradient(135deg,#0d9488,#0891b2)"},
+ "Convert":{icon:"⇄",grad:"linear-gradient(135deg,#6d5bd0,#4f3fae)"},
+ "Text tools":{icon:"Ab",grad:"linear-gradient(135deg,#c9742a,#d6453d)"},
+ "Generate":{icon:"✳",grad:"linear-gradient(135deg,#ec4899,#f59e0b)"},
+ "Files & PDF":{icon:"📄",grad:"linear-gradient(135deg,#1f2937,#4f3fae)"},
+};
 let tbActiveCat="All",tbSearch="",tbActiveTool=null;
 function renderTbCats(){
  const wrap=$("tbcats");if(!wrap)return;wrap.innerHTML="";
@@ -2013,12 +2027,28 @@ function renderTbCats(){
 function renderTbList(){
  const wrap=$("tblist");if(!wrap)return;wrap.innerHTML="";
  const q=tbSearch.toLowerCase();
- TOOLBOX_TOOLS.filter(t=>(tbActiveCat==="All"||t.cat===tbActiveCat)&&(!q||t.name.toLowerCase().includes(q)||t.desc.toLowerCase().includes(q))).forEach(t=>{
-  const b=el("button",t.name,"chip"+(tbActiveTool&&tbActiveTool.id===t.id?" on":""));
-  b.onclick=()=>selectTbTool(t.id);
-  wrap.append(b);
+ const cats=tbActiveCat==="All"?TOOLBOX_CATS.filter(c=>c!=="All"):[tbActiveCat];
+ let any=false;
+ cats.forEach(cat=>{
+  const tools=TOOLBOX_TOOLS.filter(t=>t.cat===cat&&(!q||t.name.toLowerCase().includes(q)||t.desc.toLowerCase().includes(q)));
+  if(!tools.length)return;
+  any=true;
+  const meta=TOOLBOX_CAT_META[cat]||{icon:"★",grad:"linear-gradient(135deg,#6d5bd0,#4f3fae)"};
+  const card=el("div","","toolgroup");
+  const head=el("div","","toolgroup-head");
+  const ic=el("div",meta.icon,"toolgroup-icon");ic.style.background=meta.grad;
+  head.append(ic,el("div",cat,"toolgroup-title"),el("div",String(tools.length),"toolgroup-count"));
+  const chips=el("div","","toolgroup-chips");
+  tools.forEach(t=>{
+   const b=el("button",t.name,"chip"+(tbActiveTool&&tbActiveTool.id===t.id?" on":""));
+   b.title=t.desc;
+   b.onclick=()=>selectTbTool(t.id);
+   chips.append(b);
+  });
+  card.append(head,chips);
+  wrap.append(card);
  });
- if(!wrap.children.length)wrap.append(el("p","No tools match that search.","mut"));
+ if(!any)wrap.append(el("p","No tools match that search.","mut"));
 }
 let tbFileResult=null;
 function selectTbTool(id){
