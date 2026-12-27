@@ -404,9 +404,9 @@ a{color:var(--ac2)}
   <button class="navitem" data-v="polls"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 7-7"/><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/></svg>Checklists</button>
   <button class="navitem" data-v="calendar"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v4M16 3v4"/></svg>Calendar</button>
 
-  <div class="navgroup-label">Automation</div>
-  <button class="navitem" data-v="workflows"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4" width="6" height="6" rx="1.3"/><rect x="2.5" y="14" width="6" height="6" rx="1.3"/><rect x="15.5" y="9" width="6" height="6" rx="1.3"/><path d="M8.5 7h3a3 3 0 0 1 3 3v2M8.5 17h3a3 3 0 0 0 3-3v-1"/></svg>Workflows</button>
+  <div class="navgroup-label">Tools</div>
   <button class="navitem" data-v="toolbox"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 1 5.4-5.4l-2.6 2.6-2-2z"/></svg>Toolbox</button>
+  <button class="navitem" data-v="beautifier"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 5l-2 14"/></svg>Beautifier</button>
 
   <div class="navgroup-label">AI &amp; intelligence</div>
   <button class="navitem" data-v="studio"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><path d="M14 17.5h7M17.5 14v7"/></svg>AI Studio</button>
@@ -496,7 +496,7 @@ a{color:var(--ac2)}
 
    <div class="panel">
     <h3>Converters</h3>
-    <p class="mut" style="margin-top:-6px">Quick format conversions — JSON ⇄ CSV, Base64, URL encoding, text case, Markdown → HTML.</p>
+    <p class="mut" style="margin-top:-6px">Quick format conversions — JSON ⇄ CSV, Base64, URL encoding, text case, Markdown → HTML, and PDF ⇄ JPG / images.</p>
     <div class="row" style="margin-bottom:10px">
      <select id="convtype">
       <option value="json2csv">JSON → CSV</option>
@@ -507,6 +507,8 @@ a{color:var(--ac2)}
       <option value="urldec">URL-encoded → Text</option>
       <option value="case">Text case converter</option>
       <option value="md2html">Markdown → HTML</option>
+      <option value="pdf2jpg">PDF → JPG</option>
+      <option value="jpg2pdf">JPG/PNG → PDF</option>
      </select>
      <select id="convcase" style="display:none">
       <option value="upper">UPPERCASE</option>
@@ -515,7 +517,7 @@ a{color:var(--ac2)}
       <option value="sentence">Sentence case</option>
      </select>
     </div>
-    <div class="beautgrid">
+    <div class="beautgrid" id="convtextio">
      <div class="beautcol">
       <div class="beautlbl">Input</div>
       <textarea id="convin" rows="10" placeholder="Paste input…"></textarea>
@@ -524,6 +526,11 @@ a{color:var(--ac2)}
       <div class="beautlbl">Output</div>
       <textarea id="convout" rows="10" readonly placeholder="Converted output appears here…"></textarea>
      </div>
+    </div>
+    <div id="convfileio" style="display:none">
+     <input type="file" id="convfilein" multiple>
+     <p class="mut" id="convfilehint" style="font-size:12px;margin-top:6px"></p>
+     <p class="mut" id="convfileresult" style="font-size:12.5px;margin-top:10px"></p>
     </div>
     <div class="row" style="margin-top:10px">
      <button class="btn p" id="convgo">Convert</button>
@@ -682,55 +689,10 @@ a{color:var(--ac2)}
    </div>
   </section>
 
-  <section class="section" id="sec-workflows">
-   <div class="panel">
-    <h3>Build a workflow</h3>
-    <p class="mut" style="margin-top:-6px">Chain file-processing steps together — merge or split PDFs, turn images into a PDF, rotate pages, or clean up JSON/CSV data. Add steps below in order, then run the whole pipeline at once. Everything runs right here in your browser — files aren't uploaded anywhere.</p>
-    <div class="mut" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">PDF &amp; images</div>
-    <div class="row" id="wfpalette-pdf" style="flex-wrap:wrap;margin-bottom:12px"></div>
-    <div class="mut" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Data (JSON / CSV)</div>
-    <div class="row" id="wfpalette-data" style="flex-wrap:wrap;margin-bottom:4px"></div>
-   </div>
-
-   <div class="panel">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px">
-     <h4 style="margin:0">Pipeline</h4>
-     <button class="btn" id="wfclear">Clear pipeline</button>
-    </div>
-    <div id="wfsteps"></div>
-    <p class="mut" id="wfempty" style="font-size:12.5px">No steps yet — click a step above to add it.</p>
-   </div>
-
-   <div class="panel">
-    <h4 style="margin:0 0 10px">Input</h4>
-    <div id="wfinput-pdf" style="display:none">
-     <input type="file" id="wfinfiles" multiple accept=".pdf,image/*">
-     <p class="mut" style="font-size:12px;margin-top:6px">Upload one or more PDFs or images — they're processed in upload order.</p>
-    </div>
-    <div id="wfinput-data" style="display:none">
-     <textarea id="wfintext" rows="6" placeholder="Paste JSON or CSV here…"></textarea>
-    </div>
-    <p class="mut" id="wfinput-none" style="font-size:12.5px">Add a step above to choose what kind of input this workflow needs.</p>
-   </div>
-
-   <div class="row">
-    <button class="btn p" id="wfrun">Run workflow</button>
-    <span class="mut statusline" id="wfstatus" style="font-size:12.5px"></span>
-   </div>
-
-   <div class="panel" id="wfresultwrap" style="display:none;margin-top:14px;background:var(--panel2)">
-    <div class="row" style="justify-content:space-between;margin-bottom:8px">
-     <h4 style="margin:0">Result</h4>
-     <button class="btn p" id="wfdownload">Download</button>
-    </div>
-    <pre id="wfresultpreview" style="max-height:260px;overflow:auto;font-size:12.5px;white-space:pre-wrap;margin:0"></pre>
-   </div>
-  </section>
-
   <section class="section" id="sec-toolbox">
    <div class="panel">
     <h3>Toolbox</h3>
-    <p class="mut" style="margin-top:-6px">A big grab-bag of small, instant utilities — formatters, validators, converters, generators and text tools. Everything runs right here in your browser. Pick one below.</p>
+    <p class="mut" style="margin-top:-6px">A big grab-bag of small, instant utilities — formatters, validators, converters, generators, file/PDF tools and text tools. Everything runs right here in your browser — files aren't uploaded anywhere. Pick one below.</p>
     <input id="tbsearch" class="in" style="width:100%;margin-bottom:10px" placeholder="Search tools…">
     <div class="row" id="tbcats" style="flex-wrap:wrap;margin-bottom:12px"></div>
     <div class="row" id="tblist" style="flex-wrap:wrap;margin-bottom:4px"></div>
@@ -740,16 +702,55 @@ a{color:var(--ac2)}
     <h4 id="tbname" style="margin:0 0 4px"></h4>
     <p class="mut" id="tbdesc" style="font-size:12.5px;margin:0 0 10px"></p>
     <div class="row" id="tbparams" style="margin-bottom:10px;flex-wrap:wrap"></div>
-    <div class="beautgrid">
-     <div class="beautcol"><div class="beautlbl">Input</div><textarea id="tbin" rows="9" placeholder="Paste input…"></textarea></div>
-     <div class="beautcol"><div class="beautlbl">Output</div><textarea id="tbout" rows="9" readonly placeholder="Result appears here…"></textarea></div>
+
+    <div id="tbtextio">
+     <div class="beautgrid">
+      <div class="beautcol"><div class="beautlbl">Input</div><textarea id="tbin" rows="9" placeholder="Paste input…"></textarea></div>
+      <div class="beautcol"><div class="beautlbl">Output</div><textarea id="tbout" rows="9" readonly placeholder="Result appears here…"></textarea></div>
+     </div>
+     <div id="tbimgpreview" style="margin-top:10px;display:none"></div>
     </div>
-    <div id="tbimgpreview" style="margin-top:10px;display:none"></div>
+
+    <div id="tbfileio" style="display:none">
+     <input type="file" id="tbfilein" multiple>
+     <p class="mut" id="tbfilehint" style="font-size:12px;margin-top:6px"></p>
+     <p class="mut" id="tbfileresult" style="font-size:12.5px;margin-top:10px"></p>
+    </div>
+
     <div class="row" style="margin-top:10px">
      <button class="btn p" id="tbrun">Run</button>
      <button class="btn" id="tbcopy">Copy</button>
      <button class="btn" id="tbdl">Download</button>
      <span class="mut statusline" id="tbstatus" style="font-size:12.5px"></span>
+    </div>
+   </div>
+  </section>
+
+  <section class="section" id="sec-beautifier">
+   <div class="panel">
+    <h3>Beautifier</h3>
+    <p class="mut" style="margin-top:-6px">Paste clumsy or minified JS, JSON, HTML, CSS or SQL on the left — get it neatly formatted on the right. (Also available inside Code &amp; Syntax.)</p>
+    <div class="row" style="margin-bottom:10px">
+     <select id="beautlang2"><option value="auto">Auto-detect</option><option value="js">JavaScript</option><option value="json">JSON</option><option value="html">HTML</option><option value="css">CSS</option><option value="sql">SQL</option></select>
+     <label class="row" style="gap:6px;font-size:13px"><input type="checkbox" id="beautcomments2" checked style="width:auto"> Keep comments</label>
+     <span class="spacer"></span>
+     <button class="btn" id="beautpick2">Upload / paste file</button><input id="beautfile2" type="file" style="display:none">
+    </div>
+    <div class="beautgrid">
+     <div class="beautcol">
+      <div class="beautlbl">Your code</div>
+      <textarea id="beautin2" rows="14" placeholder="Paste clumsy code here…"></textarea>
+     </div>
+     <div class="beautcol">
+      <div class="beautlbl">Beautified <span id="beautdetected2" class="mut" style="font-weight:400"></span></div>
+      <textarea id="beautout2" rows="14" readonly placeholder="Beautified output appears here…"></textarea>
+     </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+     <button class="btn p" id="beautgo2">Beautify</button>
+     <button class="btn" id="beautcopy2">Copy</button>
+     <button class="btn" id="beautdl2">Download</button>
+     <span class="mut statusline" id="beautstatus2" style="font-size:12.5px"></span>
     </div>
    </div>
   </section>
@@ -1357,7 +1358,7 @@ function drawCodeChips(hit){
 $("q").oninput=drawAll;
 
 /* ---------------- nav ---------------- */
-const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Task Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],whiteboard:["Whiteboard","A freeform canvas — pen, sticky notes, shapes and templates, everyone with the link can edit"],calendar:["Calendar","Add notes to any day — shared, no reminders"],workflows:["Workflows","Chain file-processing steps into a pipeline — merge/split PDFs, images to PDF, clean up JSON or CSV"],toolbox:["Toolbox","Instant formatters, validators, converters and generators — all client-side"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
+const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Task Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],whiteboard:["Whiteboard","A freeform canvas — pen, sticky notes, shapes and templates, everyone with the link can edit"],calendar:["Calendar","Add notes to any day — shared, no reminders"],toolbox:["Toolbox","Instant formatters, validators, converters, file/PDF tools and generators — all client-side"],beautifier:["Beautifier","Paste clumsy or minified code — get it neatly formatted"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
 document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".navitem[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
@@ -1555,8 +1556,7 @@ function stripComments(code,lang){
  if(lang==="sql")return code.replace(/--.*$/gm,"");
  return code.replace(/\/\*[\s\S]*?\*\//g,"").replace(/(^|[^:])\/\/.*$/gm,"$1");
 }
-async function beautify(code,lang){
- const keep=$("beautcomments").checked;
+async function beautify(code,lang,keep){
  const src=keep?code:stripComments(code,lang);
  if(lang==="json"){return JSON.stringify(JSON.parse(src),null,2)}
  if(lang==="sql"){
@@ -1570,36 +1570,51 @@ async function beautify(code,lang){
  if(lang==="css"){await loadScript("https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.15.1/beautify-css.min.js");return window.css_beautify(src,{indent_size:2})}
  return window.js_beautify(src,{indent_size:2});
 }
-$("beautlang").onchange=()=>{};
-$("beautgo").onclick=async()=>{
- const code=$("beautin").value;
- if(!code.trim()){toast("Paste some code first.");return}
- const lang=$("beautlang").value==="auto"?beautDetect(code):$("beautlang").value;
- $("beautdetected").textContent="("+lang.toUpperCase()+")";
- $("beautstatus").textContent="Beautifying…";
- try{
-  $("beautout").value=await beautify(code,lang);
-  $("beautstatus").textContent="";
- }catch(e){
-  $("beautstatus").textContent="Couldn't parse that as "+lang.toUpperCase()+": "+e.message;
- }
-};
-$("beautcopy").onclick=()=>copy($("beautout").value);
-$("beautdl").onclick=()=>{
- const lang=$("beautlang").value==="auto"?beautDetect($("beautin").value):$("beautlang").value;
- const ext={js:"js",json:"json",html:"html",css:"css",sql:"sql"}[lang]||"txt";
- const blob=new Blob([$("beautout").value],{type:"text/plain"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="beautified."+ext;a.click();
-};
-$("beautpick").onclick=()=>$("beautfile").click();
-$("beautfile").onchange=async()=>{
- const f=$("beautfile").files[0];if(!f)return;
- $("beautin").value=await f.text();
- $("beautfile").value="";
-};
+function wireBeautifier(ids){
+ const $$=k=>$(ids[k]);
+ $$("go").onclick=async()=>{
+  const code=$$("in").value;
+  if(!code.trim()){toast("Paste some code first.");return}
+  const lang=$$("lang").value==="auto"?beautDetect(code):$$("lang").value;
+  $$("detected").textContent="("+lang.toUpperCase()+")";
+  $$("status").textContent="Beautifying…";
+  try{
+   $$("out").value=await beautify(code,lang,$$("comments").checked);
+   $$("status").textContent="";
+  }catch(e){
+   $$("status").textContent="Couldn't parse that as "+lang.toUpperCase()+": "+e.message;
+  }
+ };
+ $$("copy").onclick=()=>copy($$("out").value);
+ $$("dl").onclick=()=>{
+  const lang=$$("lang").value==="auto"?beautDetect($$("in").value):$$("lang").value;
+  const ext={js:"js",json:"json",html:"html",css:"css",sql:"sql"}[lang]||"txt";
+  const blob=new Blob([$$("out").value],{type:"text/plain"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="beautified."+ext;a.click();
+ };
+ $$("pick").onclick=()=>$$("file").click();
+ $$("file").onchange=async()=>{
+  const f=$$("file").files[0];if(!f)return;
+  $$("in").value=await f.text();
+  $$("file").value="";
+ };
+}
+wireBeautifier({lang:"beautlang",comments:"beautcomments",in:"beautin",out:"beautout",detected:"beautdetected",status:"beautstatus",go:"beautgo",copy:"beautcopy",dl:"beautdl",pick:"beautpick",file:"beautfile"});
+wireBeautifier({lang:"beautlang2",comments:"beautcomments2",in:"beautin2",out:"beautout2",detected:"beautdetected2",status:"beautstatus2",go:"beautgo2",copy:"beautcopy2",dl:"beautdl2",pick:"beautpick2",file:"beautfile2"});
 
 /* ---------------- Converters ---------------- */
-$("convtype").onchange=()=>{$("convcase").style.display=$("convtype").value==="case"?"":"none"};
+let convFileResult=null;
+function convIsFileType(t){return t==="pdf2jpg"||t==="jpg2pdf"}
+$("convtype").onchange=()=>{
+ const t=$("convtype").value;
+ $("convcase").style.display=t==="case"?"":"none";
+ $("convtextio").style.display=convIsFileType(t)?"none":"";
+ $("convfileio").style.display=convIsFileType(t)?"":"none";
+ $("convfilein").accept=t==="pdf2jpg"?".pdf":"image/*";
+ $("convfilehint").textContent=t==="pdf2jpg"?"Upload a PDF — each page becomes a JPG (zipped if more than one page).":"Upload one or more JPG/PNG images — they become pages of one PDF, in upload order.";
+ $("convfileresult").textContent="";convFileResult=null;
+};
+$("convtype").onchange();
 function csvParseLine(l){
  const out=[];let cur="",inQ=false;
  for(let i=0;i<l.length;i++){
@@ -1610,9 +1625,23 @@ function csvParseLine(l){
  out.push(cur);return out;
 }
 function csvEscape(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
-function runConverter(){
- const type=$("convtype").value,src=$("convin").value;
+async function runConverter(){
+ const type=$("convtype").value;
  $("convstatus").textContent="";
+ if(convIsFileType(type)){
+  const files=[...($("convfilein").files||[])];
+  if(!files.length){$("convstatus").textContent="Upload a file first.";return}
+  $("convstatus").textContent="Converting…";$("convfileresult").textContent="";convFileResult=null;
+  try{
+   convFileResult=type==="pdf2jpg"?await filePdfToJpg(files):await fileJpgToPdf(files);
+   $("convfileresult").textContent=convFileResult.note;
+   $("convstatus").textContent="";
+  }catch(e){
+   $("convstatus").textContent="Couldn't convert that: "+e.message;
+  }
+  return;
+ }
+ const src=$("convin").value;
  try{
   let out="";
   if(type==="json2csv"){
@@ -1644,185 +1673,101 @@ function runConverter(){
  }
 }
 $("convgo").onclick=runConverter;
-$("convcopy").onclick=()=>copy($("convout").value);
+$("convcopy").onclick=()=>{if(convIsFileType($("convtype").value)){toast("File results can't be copied as text — use Download.");return}copy($("convout").value)};
 $("convdl").onclick=()=>{
  const type=$("convtype").value;
+ if(convIsFileType(type)){
+  if(!convFileResult){toast("Run the conversion first.");return}
+  fileDownloadResult(convFileResult);
+  return;
+ }
  const ext={json2csv:"csv",csv2json:"json",md2html:"html"}[type]||"txt";
  const blob=new Blob([$("convout").value],{type:"text/plain"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="converted."+ext;a.click();
 };
 
-/* ---------------- Workflows (file-processing pipeline builder) ---------------- */
-const WF_STEPS_PDF=[
- ["merge","Merge PDFs","Combines all uploaded PDFs into one, in upload order."],
- ["img2pdf","Images → PDF","Turns uploaded images into pages of one PDF."],
- ["rotate","Rotate pages 90°","Rotates every page 90° clockwise."],
- ["firstn","Keep first N pages","Drops everything after the Nth page."],
- ["lastn","Keep last N pages","Drops everything before the Nth-from-last page."],
-];
-const WF_STEPS_DATA=[
- ["json2csv","JSON → CSV","Converts a JSON array of objects into CSV rows."],
- ["csv2json","CSV → JSON","Converts CSV rows into a JSON array."],
- ["dedupe","Dedupe CSV rows","Removes exact-duplicate data rows."],
- ["trim","Trim whitespace","Trims leading/trailing whitespace from every line."],
-];
-let wfSteps=[],wfMode=null,wfResult=null;
-function renderWfPalette(){
- const pdfWrap=$("wfpalette-pdf"),dataWrap=$("wfpalette-data");
- if(!pdfWrap||!dataWrap)return;
- pdfWrap.innerHTML="";dataWrap.innerHTML="";
- WF_STEPS_PDF.forEach(([kind,label,desc])=>{
-  const b=el("button",label,"chip");
-  b.title=desc;b.disabled=wfMode==="data";
-  b.style.opacity=b.disabled?"0.45":"1";b.style.cursor=b.disabled?"not-allowed":"pointer";
-  b.onclick=()=>addWfStep("pdf",kind,label);
-  pdfWrap.append(b);
- });
- WF_STEPS_DATA.forEach(([kind,label,desc])=>{
-  const b=el("button",label,"chip");
-  b.title=desc;b.disabled=wfMode==="pdf";
-  b.style.opacity=b.disabled?"0.45":"1";b.style.cursor=b.disabled?"not-allowed":"pointer";
-  b.onclick=()=>addWfStep("data",kind,label);
-  dataWrap.append(b);
- });
-}
-function addWfStep(mode,kind,label){
- if(!wfMode)wfMode=mode;
- wfSteps.push({id:"s"+Date.now()+Math.random().toString(36).slice(2,6),kind,label,n:3});
- renderWfSteps();renderWfPalette();renderWfInput();
-}
-function removeWfStep(id){
- wfSteps=wfSteps.filter(s=>s.id!==id);
- if(!wfSteps.length)wfMode=null;
- renderWfSteps();renderWfPalette();renderWfInput();
-}
-function moveWfStep(id,dir){
- const i=wfSteps.findIndex(s=>s.id===id),j=i+dir;
- if(j<0||j>=wfSteps.length)return;
- [wfSteps[i],wfSteps[j]]=[wfSteps[j],wfSteps[i]];
- renderWfSteps();
-}
-function renderWfSteps(){
- const wrap=$("wfsteps");if(!wrap)return;wrap.innerHTML="";
- $("wfempty").style.display=wfSteps.length?"none":"";
- wfSteps.forEach((s,i)=>{
-  const row=el("div","","wfstep");
-  row.append(el("div",String(i+1),"wfstepnum"));
-  const nameWrap=el("div","","wfstepname");
-  nameWrap.append(document.createTextNode(s.label));
-  if(s.kind==="firstn"||s.kind==="lastn"){
-   nameWrap.append(document.createTextNode(" — pages:"));
-   const nInput=document.createElement("input");
-   nInput.type="number";nInput.min="1";nInput.value=s.n;
-   nInput.oninput=()=>{s.n=parseInt(nInput.value,10)||1};
-   nameWrap.append(nInput);
-  }
-  row.append(nameWrap);
-  const btns=el("div","","wfstepbtns");
-  const up=el("button","↑");up.title="Move up";up.onclick=()=>moveWfStep(s.id,-1);
-  const down=el("button","↓");down.title="Move down";down.onclick=()=>moveWfStep(s.id,1);
-  const rm=el("button","✕");rm.title="Remove";rm.onclick=()=>removeWfStep(s.id);
-  btns.append(up,down,rm);
-  row.append(btns);
-  wrap.append(row);
- });
-}
-function renderWfInput(){
- $("wfinput-pdf").style.display=wfMode==="pdf"?"":"none";
- $("wfinput-data").style.display=wfMode==="data"?"":"none";
- $("wfinput-none").style.display=wfMode?"none":"";
-}
-$("wfclear").onclick=()=>{
- wfSteps=[];wfMode=null;wfResult=null;
- renderWfSteps();renderWfPalette();renderWfInput();
- $("wfresultwrap").style.display="none";$("wfstatus").textContent="";
-};
-renderWfPalette();renderWfSteps();renderWfInput();
+/* ---------------- File/PDF engine (shared by Toolbox file-tools & Code&Syntax converters) ---------------- */
 async function wfLoadPdfLib(){await loadScript("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js");return window.PDFLib}
-async function runWorkflow(){
- if(!wfSteps.length){toast("Add at least one step first.");return}
- $("wfstatus").textContent="Running…";$("wfresultwrap").style.display="none";
- try{
-  if(wfMode==="pdf"){
-   const PDFLib=await wfLoadPdfLib();
-   const files=[...($("wfinfiles").files||[])];
-   if(!files.length)throw new Error("Upload at least one PDF or image first.");
-   let doc=await PDFLib.PDFDocument.create();
-   for(const step of wfSteps){
-    if(step.kind==="merge"){
-     doc=await PDFLib.PDFDocument.create();
-     for(const f of files){
-      if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))continue;
-      const src=await PDFLib.PDFDocument.load(await f.arrayBuffer());
-      const pages=await doc.copyPages(src,src.getPageIndices());
-      pages.forEach(p=>doc.addPage(p));
-     }
-    }else if(step.kind==="img2pdf"){
-     doc=await PDFLib.PDFDocument.create();
-     for(const f of files){
-      if(!/^image\//.test(f.type))continue;
-      const bytes=await f.arrayBuffer();
-      const img=/png$/i.test(f.type)?await doc.embedPng(bytes):await doc.embedJpg(bytes);
-      const page=doc.addPage([img.width,img.height]);
-      page.drawImage(img,{x:0,y:0,width:img.width,height:img.height});
-     }
-    }else if(step.kind==="rotate"){
-     const{degrees}=PDFLib;
-     doc.getPages().forEach(p=>p.setRotation(degrees(((p.getRotation().angle||0)+90)%360)));
-    }else if(step.kind==="firstn"){
-     const keep=Math.min(step.n||1,doc.getPageCount());
-     for(let i=doc.getPageCount()-1;i>=keep;i--)doc.removePage(i);
-    }else if(step.kind==="lastn"){
-     const total=doc.getPageCount(),keep=Math.min(step.n||1,total);
-     for(let i=0;i<total-keep;i++)doc.removePage(0);
-    }
-   }
-   const bytes=await doc.save();
-   wfResult={type:"pdf",bytes};
-   $("wfresultpreview").textContent=`PDF generated — ${doc.getPageCount()} page${doc.getPageCount()===1?"":"s"}.`;
-  }else{
-   let text=$("wfintext").value;
-   if(!text.trim())throw new Error("Paste some JSON or CSV first.");
-   for(const step of wfSteps){
-    if(step.kind==="json2csv"){
-     const data=JSON.parse(text);const arr=Array.isArray(data)?data:[data];
-     const cols=[...new Set(arr.flatMap(o=>Object.keys(o||{})))];
-     text=[cols.join(","),...arr.map(o=>cols.map(c=>csvEscape(o[c])).join(","))].join("\n");
-    }else if(step.kind==="csv2json"){
-     const lines=text.split(/\r?\n/).filter(l=>l.length);
-     if(!lines.length)throw new Error("No rows found");
-     const header=csvParseLine(lines[0]);
-     const rows=lines.slice(1).map(l=>{const vals=csvParseLine(l);const o={};header.forEach((h,i)=>o[h]=vals[i]??"");return o});
-     text=JSON.stringify(rows,null,2);
-    }else if(step.kind==="dedupe"){
-     const lines=text.split(/\r?\n/).filter(l=>l.length);
-     const header=lines[0]||"",seen=new Set(),out=[];
-     lines.slice(1).forEach(l=>{if(!seen.has(l)){seen.add(l);out.push(l)}});
-     text=[header,...out].join("\n");
-    }else if(step.kind==="trim"){
-     text=text.split(/\r?\n/).map(l=>l.trim()).join("\n");
-    }
-   }
-   wfResult={type:"text",text};
-   $("wfresultpreview").textContent=text.slice(0,4000);
-  }
-  $("wfresultwrap").style.display="";
-  $("wfstatus").textContent="";
- }catch(e){
-  $("wfstatus").textContent="Couldn't run that: "+e.message;
- }
+async function wfLoadPdfJs(){
+ await loadScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js");
+ window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+ return window.pdfjsLib;
 }
-$("wfrun").onclick=runWorkflow;
-$("wfdownload").onclick=()=>{
- if(!wfResult)return;
- if(wfResult.type==="pdf"){
-  const blob=new Blob([wfResult.bytes],{type:"application/pdf"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="workflow-output.pdf";a.click();
- }else{
-  const blob=new Blob([wfResult.text],{type:"text/plain"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="workflow-output.txt";a.click();
+async function wfLoadZip(){await loadScript("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");return window.JSZip}
+async function fileMergePdfs(files){
+ const PDFLib=await wfLoadPdfLib();
+ const pdfs=files.filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));
+ if(!pdfs.length)throw new Error("Upload at least one PDF.");
+ const doc=await PDFLib.PDFDocument.create();
+ for(const f of pdfs){
+  const src=await PDFLib.PDFDocument.load(await f.arrayBuffer());
+  const pages=await doc.copyPages(src,src.getPageIndices());
+  pages.forEach(p=>doc.addPage(p));
  }
-};
+ return {type:"pdf",bytes:await doc.save(),filename:"merged.pdf",note:`Merged ${pdfs.length} PDF${pdfs.length===1?"":"s"} into ${doc.getPageCount()} page${doc.getPageCount()===1?"":"s"}.`};
+}
+async function fileImagesToPdf(files){
+ const PDFLib=await wfLoadPdfLib();
+ const imgs=files.filter(f=>/^image\//.test(f.type));
+ if(!imgs.length)throw new Error("Upload at least one image (JPG or PNG).");
+ const doc=await PDFLib.PDFDocument.create();
+ for(const f of imgs){
+  const bytes=await f.arrayBuffer();
+  const img=/png$/i.test(f.type)?await doc.embedPng(bytes):await doc.embedJpg(bytes);
+  const page=doc.addPage([img.width,img.height]);
+  page.drawImage(img,{x:0,y:0,width:img.width,height:img.height});
+ }
+ return {type:"pdf",bytes:await doc.save(),filename:"images.pdf",note:`Built a ${imgs.length}-page PDF from your images.`};
+}
+async function fileRotatePdf(files){
+ const PDFLib=await wfLoadPdfLib();
+ const f=files.find(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));
+ if(!f)throw new Error("Upload a PDF.");
+ const doc=await PDFLib.PDFDocument.load(await f.arrayBuffer());
+ const {degrees}=PDFLib;
+ doc.getPages().forEach(p=>p.setRotation(degrees(((p.getRotation().angle||0)+90)%360)));
+ return {type:"pdf",bytes:await doc.save(),filename:"rotated.pdf",note:`Rotated all ${doc.getPageCount()} page(s) 90°.`};
+}
+async function fileKeepPages(files,n,fromEnd){
+ const PDFLib=await wfLoadPdfLib();
+ const f=files.find(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));
+ if(!f)throw new Error("Upload a PDF.");
+ const doc=await PDFLib.PDFDocument.load(await f.arrayBuffer());
+ const total=doc.getPageCount(),keep=Math.min(Math.max(1,n||1),total);
+ if(fromEnd){for(let i=0;i<total-keep;i++)doc.removePage(0)}
+ else{for(let i=total-1;i>=keep;i--)doc.removePage(i)}
+ return {type:"pdf",bytes:await doc.save(),filename:"pages.pdf",note:`Kept ${keep} of ${total} page(s).`};
+}
+async function filePdfToJpg(files,quality){
+ const pdfjsLib=await wfLoadPdfJs();
+ const f=files.find(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));
+ if(!f)throw new Error("Upload a PDF.");
+ const buf=await f.arrayBuffer();
+ const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+ const jpgs=[];
+ for(let i=1;i<=pdf.numPages;i++){
+  const page=await pdf.getPage(i);
+  const viewport=page.getViewport({scale:2});
+  const canvas=document.createElement("canvas");
+  canvas.width=viewport.width;canvas.height=viewport.height;
+  await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+  const blob=await new Promise(res=>canvas.toBlob(res,"image/jpeg",(quality||90)/100));
+  jpgs.push({name:`page-${i}.jpg`,blob});
+ }
+ if(jpgs.length===1)return {type:"image",blob:jpgs[0].blob,filename:jpgs[0].name,note:"Converted 1 page to a JPG image."};
+ const JSZip=await wfLoadZip();
+ const zip=new JSZip();
+ jpgs.forEach(j=>zip.file(j.name,j.blob));
+ const zipBlob=await zip.generateAsync({type:"blob"});
+ return {type:"zip",blob:zipBlob,filename:"pages.zip",note:`Converted ${jpgs.length} pages to JPG images (zipped).`};
+}
+async function fileJpgToPdf(files){return fileImagesToPdf(files)}
+function fileDownloadResult(r){
+ let blob;
+ if(r.type==="pdf")blob=new Blob([r.bytes],{type:"application/pdf"});
+ else blob=r.blob;
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=r.filename;a.click();
+}
 
 /* ---------------- Toolbox (many small instant utilities) ---------------- */
 async function tbEnsureYaml(){await loadScript("https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.umd.min.js");return window.jsyaml}
@@ -2022,6 +1967,13 @@ const TOOLBOX_TOOLS=[
  {id:"cron-explain",cat:"Generate",name:"Cron Expression Explainer",desc:"Explains a standard 5-field cron expression in plain English.",run:i=>tbCronExplain(i)},
  {id:"status-lookup",cat:"Generate",name:"HTTP Status Code Lookup",desc:"Looks up what an HTTP status code means.",run:i=>{const n=parseInt(i.trim(),10);if(!HTTP_STATUS_CODES[n]){const cat={1:"Informational",2:"Success",3:"Redirection",4:"Client error",5:"Server error"}[Math.floor(n/100)];return cat?`${n} — ${cat} (no specific name on file for this code)`:"Not a recognized HTTP status code"}return `${n} — ${HTTP_STATUS_CODES[n]}`}},
  {id:"qr-gen",cat:"Generate",name:"QR Code Generator",desc:"Turns text or a URL into a scannable QR code.",run:async i=>{await loadScript("https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js");const url=await window.QRCode.toDataURL(i,{width:240});const prev=$("tbimgpreview");prev.innerHTML="";const img=document.createElement("img");img.src=url;img.style.maxWidth="200px";img.style.borderRadius="6px";prev.append(img);prev.style.display="";return url}},
+ {id:"pdf-merge",cat:"Files & PDF",name:"Merge PDFs",desc:"Combines all uploaded PDFs into one, in upload order.",file:true,hint:"Upload two or more PDFs, in the order you want them merged.",accept:".pdf",runFile:files=>fileMergePdfs(files)},
+ {id:"img2pdf",cat:"Files & PDF",name:"Images → PDF",desc:"Turns uploaded JPG/PNG images into pages of one PDF.",file:true,hint:"Upload one or more images, in upload order.",accept:"image/*",runFile:files=>fileImagesToPdf(files)},
+ {id:"jpg2pdf-tb",cat:"Files & PDF",name:"JPG/PNG → PDF",desc:"Same as Images → PDF — turns photos into a PDF document.",file:true,hint:"Upload one or more JPG/PNG images, in upload order.",accept:"image/*",runFile:files=>fileJpgToPdf(files)},
+ {id:"pdf2jpg-tb",cat:"Files & PDF",name:"PDF → JPG",desc:"Renders every page of a PDF as a JPG image (zipped if more than one page).",file:true,hint:"Upload a single PDF.",accept:".pdf",runFile:files=>filePdfToJpg(files)},
+ {id:"pdf-rotate",cat:"Files & PDF",name:"Rotate PDF 90°",desc:"Rotates every page of a PDF 90° clockwise.",file:true,hint:"Upload a single PDF.",accept:".pdf",runFile:files=>fileRotatePdf(files)},
+ {id:"pdf-firstn",cat:"Files & PDF",name:"Keep First N Pages",desc:"Drops everything after the Nth page of a PDF.",file:true,hint:"Upload a single PDF.",accept:".pdf",params:[{id:"n",label:"Pages to keep",default:"1"}],runFile:(files,p)=>fileKeepPages(files,parseInt(p.n,10)||1,false)},
+ {id:"pdf-lastn",cat:"Files & PDF",name:"Keep Last N Pages",desc:"Drops everything before the Nth-from-last page of a PDF.",file:true,hint:"Upload a single PDF.",accept:".pdf",params:[{id:"n",label:"Pages to keep",default:"1"}],runFile:(files,p)=>fileKeepPages(files,parseInt(p.n,10)||1,true)},
 ];
 const TOOLBOX_CATS=["All",...new Set(TOOLBOX_TOOLS.map(t=>t.cat))];
 let tbActiveCat="All",tbSearch="",tbActiveTool=null;
@@ -2043,6 +1995,7 @@ function renderTbList(){
  });
  if(!wrap.children.length)wrap.append(el("p","No tools match that search.","mut"));
 }
+let tbFileResult=null;
 function selectTbTool(id){
  tbActiveTool=TOOLBOX_TOOLS.find(t=>t.id===id);
  if(!tbActiveTool)return;
@@ -2051,6 +2004,14 @@ function selectTbTool(id){
  $("tbdesc").textContent=tbActiveTool.desc;
  $("tbin").value="";$("tbout").value="";$("tbstatus").textContent="";
  $("tbimgpreview").style.display="none";$("tbimgpreview").innerHTML="";
+ tbFileResult=null;
+ $("tbtextio").style.display=tbActiveTool.file?"none":"";
+ $("tbfileio").style.display=tbActiveTool.file?"":"none";
+ if(tbActiveTool.file){
+  $("tbfilein").value="";$("tbfilein").accept=tbActiveTool.accept||"";
+  $("tbfilehint").textContent=tbActiveTool.hint||"";
+  $("tbfileresult").textContent="";
+ }
  const pwrap=$("tbparams");pwrap.innerHTML="";
  (tbActiveTool.params||[]).forEach(p=>{
   const wrap=el("div","","");wrap.style.display="flex";wrap.style.flexDirection="column";wrap.style.gap="4px";
@@ -2065,6 +2026,19 @@ $("tbrun").onclick=async()=>{
  if(!tbActiveTool)return;
  const params={};(tbActiveTool.params||[]).forEach(p=>{const f=$("tbparam_"+p.id);if(f)params[p.id]=f.value});
  $("tbstatus").textContent="Running…";
+ if(tbActiveTool.file){
+  const files=[...($("tbfilein").files||[])];
+  if(!files.length){$("tbstatus").textContent="Upload a file first.";return}
+  tbFileResult=null;$("tbfileresult").textContent="";
+  try{
+   tbFileResult=await tbActiveTool.runFile(files,params);
+   $("tbfileresult").textContent=tbFileResult.note;
+   $("tbstatus").textContent="";
+  }catch(e){
+   $("tbstatus").textContent="Couldn't run that: "+e.message;
+  }
+  return;
+ }
  try{
   const out=await tbActiveTool.run($("tbin").value,params);
   $("tbout").value=out;
@@ -2074,9 +2048,14 @@ $("tbrun").onclick=async()=>{
   $("tbstatus").textContent="Couldn't run that: "+e.message;
  }
 };
-$("tbcopy").onclick=()=>copy($("tbout").value);
+$("tbcopy").onclick=()=>{if(tbActiveTool&&tbActiveTool.file){toast("File results can't be copied as text — use Download.");return}copy($("tbout").value)};
 $("tbdl").onclick=()=>{
  if(!tbActiveTool)return;
+ if(tbActiveTool.file){
+  if(!tbFileResult){toast("Run the tool first.");return}
+  fileDownloadResult(tbFileResult);
+  return;
+ }
  const blob=new Blob([$("tbout").value],{type:"text/plain"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=tbActiveTool.id+".txt";a.click();
 };
