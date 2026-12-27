@@ -310,13 +310,13 @@ app.delete("/api/wiki/:id", (req, res) => {
   res.json({ ok: true });
 });
 
-// --- Whiteboards (shared sticky-note boards, Teams-Whiteboard-style) ---
+// --- Whiteboards (freeform canvas — pen, shapes, sticky notes, text) ---
 app.get("/api/whiteboards", (req, res) => {
   res.json({
     boards: whiteboards.map((b) => ({
       id: b.id,
       title: b.title,
-      noteCount: (b.notes || []).length,
+      elementCount: (b.elements || []).length,
       createdAt: b.createdAt,
       updatedAt: b.updatedAt,
     })),
@@ -328,13 +328,13 @@ app.get("/api/whiteboards/:id", (req, res) => {
   res.json(b);
 });
 app.post("/api/whiteboards", (req, res) => {
-  const { title, notes } = req.body || {};
+  const { title, elements } = req.body || {};
   if (!title || !title.trim()) return res.status(400).json({ error: "Board needs a title." });
   const b = {
     id: uid(),
     title: title.trim(),
-    notes: Array.isArray(notes)
-      ? notes.map((n) => ({ id: uid(), text: n.text || "", color: n.color || "#fde68a" }))
+    elements: Array.isArray(elements)
+      ? elements.map((n) => Object.assign({}, n, { id: n.id || uid() }))
       : [],
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -346,9 +346,9 @@ app.post("/api/whiteboards", (req, res) => {
 app.patch("/api/whiteboards/:id", (req, res) => {
   const b = whiteboards.find((x) => x.id === req.params.id);
   if (!b) return res.status(404).json({ error: "No such board." });
-  const { title, notes } = req.body || {};
+  const { title, elements } = req.body || {};
   if (typeof title === "string" && title.trim()) b.title = title.trim();
-  if (Array.isArray(notes)) b.notes = notes;
+  if (Array.isArray(elements)) b.elements = elements;
   b.updatedAt = Date.now();
   saveData("whiteboards", whiteboards);
   res.json({ board: b });

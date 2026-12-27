@@ -49,6 +49,15 @@ header.top .iconbtn:hover{background:var(--line)}
 .searchbar .icon{color:var(--ac)}
 /* Overview-only: a quick-jump hub so this page reads differently from the
    plain list pages, rather than another stats-row-then-list layout. */
+.ovhero{background:linear-gradient(120deg,var(--ac),var(--ac2));border-radius:var(--radius);padding:22px 24px;margin-bottom:18px;color:#fff;box-shadow:var(--shadow)}
+.ovhero-greet{font-size:20px;font-weight:700}
+.ovhero-date{font-size:12.5px;opacity:.85;margin-top:2px}
+.ovhero-brief{margin-top:12px;font-size:13px;background:#ffffff26;border-radius:6px;padding:8px 12px;display:inline-block}
+.pulse{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:6px}
+.pulse .stat{cursor:pointer}
+.timeline{position:relative}
+.timeline .card{margin-left:16px;position:relative}
+.timeline .card::before{content:"";position:absolute;left:-16px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--ac)}
 .quickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:22px}
 .quicktile{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:var(--fg)}
 .quicktile:hover{border-color:var(--ac);box-shadow:var(--shadow)}
@@ -88,7 +97,8 @@ textarea,.in{width:100%;border:1px solid var(--line);border-radius:5px;padding:1
 .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .kcol{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:10px;min-height:80px}
 .kcol h4{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px;margin:4px 6px 10px;text-transform:uppercase;letter-spacing:.03em}
-.tcard{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:10px;margin-bottom:8px;font-size:13px;box-shadow:var(--shadow)}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:10px;margin-bottom:8px;font-size:13px;box-shadow:var(--shadow);cursor:grab}
+.kcol.dragover{outline:2px dashed var(--ac);outline-offset:-4px}
 .tcard .row{margin-top:8px}
 .tcard select{border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:3px 6px;font-size:12px}
 @media(max-width:820px){.kanban{grid-template-columns:1fr}}
@@ -169,13 +179,39 @@ a{color:var(--ac2)}
  .stats{grid-template-columns:1fr 1fr}
 }
 /* ---------- AI Studio ---------- */
-.bpmncanvas{height:440px;border:1px solid var(--line);border-radius:5px;background:#fff;overflow:hidden}
+.bpmnlayout{display:flex;gap:14px;align-items:stretch}
+.bpmncanvas{flex:1;min-width:0;height:460px;border:1px solid var(--line);border-radius:5px;background:#fbfbfd;overflow:hidden}
+.bpmndetails{width:240px;flex:none;border:1px solid var(--line);border-radius:5px;background:var(--panel2);padding:12px;font-size:12.5px;overflow:auto;max-height:460px}
+.bpmndetails h4{font-size:13.5px;margin-bottom:8px;word-break:break-word}
+.bpmndrow{margin-bottom:8px;word-break:break-word}
+.bpmndk{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.bpmndv{display:block;margin-top:1px}
+@media(max-width:820px){.bpmnlayout{flex-direction:column}.bpmndetails{width:auto;max-height:200px}}
 /* ---------- Whiteboard ---------- */
-.wbcanvas{display:flex;flex-wrap:wrap;gap:14px;min-height:140px;padding:4px}
-.wbnote{width:170px;min-height:150px;border-radius:4px;padding:8px;box-shadow:0 2px 8px rgba(20,20,40,.15);display:flex;flex-direction:column;gap:6px}
-.wbnote textarea{flex:1;border:none;background:none;resize:none;font:13.5px/1.4 "Inter",sans-serif;color:#2a2a2a;padding:2px}
+.wbtoolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px 10px;margin-bottom:10px}
+.wbtoolgrp{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.wbtool{width:32px;height:32px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+.wbtool:hover{border-color:var(--ac)}
+.wbtool.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.wbcolor{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.wbcolor.on{box-shadow:0 0 0 2px var(--ac)}
+.wbcanvaswrap{overflow:auto;border:1px solid var(--line);border-radius:7px;max-height:65vh}
+.wbcanvas{position:relative;width:1600px;height:1100px;background-color:#fff;
+ background-image:radial-gradient(circle,#d8d9e3 1.3px,transparent 1.3px);background-size:22px 22px;
+ cursor:crosshair}
+.wbcanvas.tool-select{cursor:default}
+.wbsvg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.wbnote{position:absolute;width:170px;min-height:140px;border-radius:4px;padding:8px;box-shadow:0 2px 8px rgba(20,20,40,.2);display:flex;flex-direction:column;gap:6px;cursor:move}
+.wbnote textarea{flex:1;border:none;background:none;resize:none;font:13.5px/1.4 "Inter",sans-serif;color:#2a2a2a;padding:2px;cursor:text}
 .wbnotebar{display:flex;justify-content:flex-end;gap:4px}
 .wbnotebtn{border:none;background:rgba(255,255,255,.55);border-radius:4px;width:22px;height:22px;font-size:11px;cursor:pointer;line-height:1}
+.wbtextbox{position:absolute;min-width:60px;border:1px dashed transparent;background:none;font:16px/1.3 "Inter",sans-serif;padding:3px 5px;resize:both;overflow:auto;cursor:text}
+.wbtextbox:hover,.wbtextbox:focus{border-color:var(--ac)}
+.wbtextdel{position:absolute;top:-10px;right:-10px;width:18px;height:18px;border-radius:50%;border:none;background:var(--danger);color:#fff;font-size:10px;cursor:pointer;line-height:1;display:none}
+.wbtextwrap:hover .wbtextdel{display:block}
+.wbtextwrap{position:absolute}
+.wbshapedel{position:absolute;width:18px;height:18px;border-radius:50%;border:none;background:var(--danger);color:#fff;font-size:10px;cursor:pointer;line-height:1;display:none}
+.wbshapewrap:hover .wbshapedel{display:block}
 .wbnotebtn:hover{background:rgba(255,255,255,.9)}
 .jsontree{font:12.5px/1.7 Consolas,monospace;max-height:380px;overflow:auto;padding:4px 0}
 .jtline{white-space:nowrap;cursor:pointer;padding:1px 4px;border-radius:4px}
@@ -247,10 +283,8 @@ a{color:var(--ac2)}
   <button class="navitem" data-v="whiteboard"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><rect x="6" y="7.3" width="4.6" height="4.2" rx=".6"/><rect x="13.4" y="7.3" width="4.6" height="4.2" rx=".6"/><path d="M3 18l5-9"/></svg>Whiteboard</button>
 
   <div class="navgroup-label">Collaboration</div>
-  <button class="navitem" data-v="tasks"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="9.5" y="4" width="6" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>Tasks &amp; Board<span class="count" id="cnt-tasksboard"></span></button>
+  <button class="navitem" data-v="tasks"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="9.5" y="4" width="6" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>Task Board<span class="count" id="cnt-tasksboard"></span></button>
   <button class="navitem" data-v="polls"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 7-7"/><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/></svg>Checklists</button>
-  <button class="navitem" data-v="kudos"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Kudos</button>
-  <button class="navitem" data-v="standups"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.2 4.2l1.5 1.5M18.3 18.3l1.5 1.5M2 12h2.2M19.8 12H22M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></svg>Standups</button>
 
   <div class="navgroup-label">AI &amp; intelligence</div>
   <button class="navitem" data-v="studio"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><path d="M14 17.5h7M17.5 14v7"/></svg>AI Studio</button>
@@ -276,22 +310,14 @@ a{color:var(--ac2)}
   <div class="searchbar"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" placeholder="Search everything — by word, person or chat"></div>
 
   <section class="section on" id="sec-overview">
+   <div class="ovhero" id="ovhero">
+    <div class="ovhero-greet" id="ovgreet">Welcome back</div>
+    <div class="ovhero-date" id="ovdate"></div>
+    <div class="ovhero-brief" id="briefingpanel" style="display:none"><span id="briefingtext"></span></div>
+   </div>
+   <div class="pulse" id="stats"></div>
+   <h3 style="margin:20px 0 10px">Jump to a space</h3>
    <div class="quickgrid" id="quickgrid"></div>
-   <div class="panel" id="briefingpanel" style="display:none">
-    <h3>Knowledge briefing</h3>
-    <div class="mut" id="briefingtext"></div>
-   </div>
-   <div class="panel">
-    <h3>Quick actions</h3>
-    <div class="row" id="quickactions">
-     <button class="btn p" id="qa-upload">Upload file</button>
-     <button class="btn" id="qa-link">Save a link</button>
-     <button class="btn" id="qa-code">Add code snippet</button>
-     <button class="btn" id="qa-task">New task</button>
-     <button class="btn" id="qa-ask">Ask AI</button>
-    </div>
-   </div>
-   <div class="stats" id="stats"></div>
    <div class="analyticsgrid">
     <div class="panel" id="analyticspanel">
      <h3>By type</h3>
@@ -306,17 +332,18 @@ a{color:var(--ac2)}
      <div id="analytics-board"></div>
     </div>
    </div>
-   <div class="panel">
-    <h3>Add something yourself</h3>
-    <textarea id="paste" rows="4" placeholder="Paste a query, code, config, link or notes — paste several at once, they'll be split into separate cards"></textarea>
-    <div class="row" style="margin-top:10px"><button class="btn p" id="add">Save</button><button class="btn" id="pickfile">Upload file</button><input id="file" type="file" multiple style="display:none"></div>
-    <div class="mut statusline" id="status" style="margin-top:8px;font-size:12.5px"></div>
-   </div>
-   <h3 style="margin:18px 0 10px">Recent</h3>
-   <div id="list-overview"></div>
+   <h3 style="margin:20px 0 10px">Recent activity</h3>
+   <div class="timeline" id="list-overview"></div>
   </section>
 
   <section class="section" id="sec-code">
+   <div class="panel">
+    <h3>Add something yourself</h3>
+    <p class="mut" style="margin-top:-6px">Paste a query, code, config, link or notes — several at once get split into separate cards. It's auto-sorted onto the right page by what it looks like.</p>
+    <textarea id="paste" rows="4" placeholder="Paste a query, code, config, link or notes…"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn p" id="add">Save</button><button class="btn" id="pickfile">Upload file</button><input id="file" type="file" multiple style="display:none"></div>
+    <div class="mut statusline" id="status" style="margin-top:8px;font-size:12.5px"></div>
+   </div>
    <div class="row" style="margin-bottom:14px" id="codechips"></div>
    <div id="list-code"></div>
   </section>
@@ -332,6 +359,15 @@ a{color:var(--ac2)}
   </section>
 
   <section class="section" id="sec-links">
+   <div class="panel">
+    <h3>Add a link</h3>
+    <div class="row">
+     <input id="linkurl" class="in" style="flex:2;min-width:200px" placeholder="https://…">
+     <input id="linklabel" class="in" style="flex:1;min-width:140px" placeholder="Label (optional)">
+     <button class="btn p" id="linkadd">Save link</button>
+    </div>
+    <div class="mut statusline" id="linkstatus" style="margin-top:8px;font-size:12.5px"></div>
+   </div>
    <div id="list-links"></div>
   </section>
 
@@ -409,33 +445,6 @@ a{color:var(--ac2)}
    <div id="list-checklists"></div>
   </section>
 
-  <section class="section" id="sec-kudos">
-   <div class="panel">
-    <h3>Give kudos</h3>
-    <p class="mut" style="margin-top:-6px">A quick public thank-you — visible to everyone with the link.</p>
-    <div class="row">
-     <input id="kudosto" class="in" style="flex:1" placeholder="To (name)">
-     <input id="kudosfrom" class="in" style="flex:1" placeholder="From (your name, optional)">
-    </div>
-    <textarea id="kudosmsg" rows="2" style="margin-top:8px" placeholder="What are you thanking them for?"></textarea>
-    <div class="row" style="margin-top:10px"><button class="btn p" id="kudoscreate">🏆 Give kudos</button></div>
-   </div>
-   <div id="list-kudos"></div>
-  </section>
-
-  <section class="section" id="sec-standups">
-   <div class="panel">
-    <h3>Post a standup</h3>
-    <p class="mut" style="margin-top:-6px">Async daily check-in — what you did, what's next, and any blockers. No meeting required.</p>
-    <div class="in" style="margin-bottom:8px"><input id="standupname" style="width:100%;border:none;background:none" placeholder="Your name"></div>
-    <textarea id="standupyest" rows="2" placeholder="Yesterday / since last update"></textarea>
-    <textarea id="standuptoday" rows="2" style="margin-top:8px" placeholder="Today / next"></textarea>
-    <textarea id="standupblockers" rows="2" style="margin-top:8px" placeholder="Blockers (optional)"></textarea>
-    <div class="row" style="margin-top:10px"><button class="btn p" id="standupcreate">☀️ Post standup</button></div>
-   </div>
-   <div id="list-standups"></div>
-  </section>
-
   <section class="section" id="sec-whiteboard">
    <div id="wb-listview">
     <div class="panel">
@@ -448,17 +457,41 @@ a{color:var(--ac2)}
     <div id="list-whiteboard"></div>
    </div>
    <div id="wb-editview" style="display:none">
-    <div class="panel">
+    <div class="panel" style="padding-bottom:10px">
      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
       <button class="btn" id="wbback">← Back to all boards</button>
       <div class="row">
        <span class="mut" id="wbmeta" style="font-size:12px"></span>
-       <button class="btn p" id="wbaddnote">+ Note</button>
        <button class="btn" id="wbdelete" style="color:var(--danger)">Delete board</button>
       </div>
      </div>
      <div class="in" style="margin-bottom:10px"><input id="wbeditTitle" style="width:100%;border:none;background:none;font-weight:700;font-size:16px"></div>
-     <div class="wbcanvas" id="wbcanvas"></div>
+
+     <div class="wbtoolbar" id="wbtoolbar">
+      <div class="wbtoolgrp">
+       <button class="wbtool on" data-wt="select" title="Select / move">↖</button>
+       <button class="wbtool" data-wt="pen" title="Pen">✏️</button>
+       <button class="wbtool" data-wt="marker" title="Marker / highlighter">🖊️</button>
+       <button class="wbtool" data-wt="note" title="Sticky note">🟨</button>
+       <button class="wbtool" data-wt="rect" title="Rectangle">▭</button>
+       <button class="wbtool" data-wt="ellipse" title="Ellipse">⬭</button>
+       <button class="wbtool" data-wt="arrow" title="Arrow">↗</button>
+       <button class="wbtool" data-wt="text" title="Text">T</button>
+       <button class="wbtool" data-wt="eraser" title="Eraser (click an item to delete it)">🧽</button>
+      </div>
+      <div class="wbtoolgrp" id="wbcolors"></div>
+      <div class="wbtoolgrp">
+       <select id="wbtemplatepicker" class="in" style="max-width:170px"><option value="">Insert template…</option></select>
+       <button class="btn d" id="wbclear">Clear board</button>
+      </div>
+     </div>
+
+     <div class="wbcanvaswrap">
+      <div class="wbcanvas" id="wbcanvas">
+       <svg class="wbsvg" id="wbsvg"></svg>
+      </div>
+     </div>
+     <p class="mut" style="font-size:11.5px;margin-top:8px">Select tool: drag a note or shape to move it. Other tools: click or drag on the page. Changes save automatically.</p>
     </div>
    </div>
   </section>
@@ -477,7 +510,10 @@ a{color:var(--ac2)}
      <div class="row"><button class="btn p" id="bpmnpick">Upload .bpmn file</button><input id="bpmnfile" type="file" accept=".bpmn,.xml" style="display:none"><span class="mut statusline" id="bpmnstatus" style="font-size:12.5px"></span></div>
     </div>
     <div class="panel" id="bpmnviewerpanel" style="display:none">
-     <div id="bpmncanvas" class="bpmncanvas"></div>
+     <div class="bpmnlayout">
+      <div id="bpmncanvas" class="bpmncanvas"></div>
+      <div id="bpmndetails" class="bpmndetails"><div class="mut">Click a task, event or gateway to see its details here.</div></div>
+     </div>
      <div class="row" style="margin-top:12px">
       <input id="bpmnq" class="in" style="flex:1" placeholder="Ask about this workflow — e.g. what does the Checking Display Name task do?">
       <button class="btn p" id="bpmnask">Ask AI</button>
@@ -572,6 +608,7 @@ a{color:var(--ac2)}
      <button class="setcat" data-sc="ai">AI Configuration</button>
      <div class="setgrouplabel">Workspace</div>
      <button class="setcat" data-sc="integrations">Integrations</button>
+     <button class="setcat" data-sc="admin">Workspace Administration</button>
      <button class="setcat" data-sc="data">Security &amp; Data</button>
     </div>
 
@@ -588,7 +625,7 @@ a{color:var(--ac2)}
         <label for="profilename">Display name</label>
         <input class="in" id="profilename" placeholder="e.g. Giri">
        </div>
-       <p class="mut" style="font-size:12.5px">Saved only in this browser (no account, no server-side profile) — used to label your kudos, standups and comments.</p>
+       <p class="mut" style="font-size:12.5px">Saved only in this browser (no account, no server-side profile) — used to label your board comments.</p>
       </div>
      </div>
 
@@ -623,6 +660,8 @@ a{color:var(--ac2)}
        <p class="mut" id="grokstatus" style="margin-top:-4px"></p>
        <p class="mut" style="font-size:12.5px">Ask, Summarize and Quiz work fully free right now, using your saved items and simple on-page text analysis — no API key, no payment, nothing to set up. For sharper, model-written answers instead, get a free API key (no credit card) at <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a> and add it to the server's <code>.env</code> as <code>GROQ_API_KEY</code> — those three features will start using it automatically, and fall straight back to the free version if it's ever unavailable.</p>
        <p class="mut" style="font-size:12.5px">The AI key lives only in the server's environment file — it's never sent to the browser, so there's nothing to type or paste here.</p>
+       <div class="row"><button class="btn" id="aitest">Test AI connection</button></div>
+       <p class="mut" id="aiteststatus" style="font-size:12.5px;margin-top:6px"></p>
       </div>
      </div>
 
@@ -636,6 +675,23 @@ a{color:var(--ac2)}
         <div class="introw"><div class="iico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg></div><div><div style="font-weight:600">Render</div><div class="mut" style="font-size:12.5px">Hosts the live app — auto-deploys on every push to GitHub</div></div><div class="intstatus live">Deployed</div></div>
         <div class="introw"><div class="iico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 6l-10 7L2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></div><div><div style="font-weight:600">Email / Outlook</div><div class="mut" style="font-size:12.5px">Not connected — no org admin approval has been requested</div></div><div class="intstatus info">Not set up</div></div>
        </div>
+      </div>
+     </div>
+
+     <div class="setpane" data-sp="admin">
+      <div class="panel">
+       <h3>Workspace Administration</h3>
+       <p class="mut" style="margin-top:-4px;font-size:12.5px">There's no central admin console here on purpose — anyone with the link below is a full member of this workspace.</p>
+       <div class="fieldrow">
+        <label>Workspace link</label>
+        <div class="row"><input class="in" id="adminlink" readonly style="flex:1;min-width:200px"><button class="btn" id="admincopylink">Copy</button></div>
+       </div>
+       <div class="intlist" style="margin-top:14px">
+        <div class="introw"><div class="iico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg></div><div><div style="font-weight:600">Environment</div><div class="mut" style="font-size:12.5px">Running live on Render, auto-deployed from the <code>main</code> branch</div></div><div class="intstatus live">Production</div></div>
+        <div class="introw"><div class="iico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></div><div><div style="font-weight:600">Data storage</div><div class="mut" style="font-size:12.5px">Shared items (tasks, board, whiteboards, checklists) in a server-side JSON store; everything else stays only in each member's browser</div></div><div class="intstatus live">Self-hosted</div></div>
+       </div>
+       <div class="row" style="margin-top:14px"><button class="btn" id="adminreset">Reset my local preferences</button></div>
+       <p class="mut" style="font-size:11.5px;margin-top:4px">Clears your display name, accent colour and notification settings on this device — doesn't touch anyone's shared data.</p>
       </div>
      </div>
 
@@ -848,6 +904,14 @@ function cardFor(x){
  }else if(x.blob){
   if(x.summary)a.append(el("div",x.summary,"mut"));
   const dl=document.createElement("a");dl.textContent="Open file";dl.href=URL.createObjectURL(x.blob);dl.download=x.text;dl.target="_blank";dl.style.display="inline-block";dl.style.marginTop="6px";a.append(dl);
+  const sumOut=el("div",null,"ansbox");sumOut.style.display="none";sumOut.style.marginTop="8px";
+  actions.append(btn("Summarize",async()=>{
+   sumOut.style.display="";sumOut.textContent="Thinking…";a.append(sumOut);
+   const body=(x.indexText||x.text||"").trim();
+   const health=await api("/api/health").catch(()=>({grokConfigured:false}));
+   if(!health.grokConfigured){sumOut.textContent=(body.slice(0,400)||"(nothing indexed for this file)")+(body.length>400?"…":"")+"\n\n(Free local mode just shows the start of the text — add a Groq key in Settings for a real AI summary.)";return}
+   try{const ans=await grok([{role:"user",content:"Summarize this document in 3-4 plain-language sentences:\n\n"+body.slice(0,6000)}],400);sumOut.textContent=ans||body.slice(0,400)}catch(e){sumOut.textContent=body.slice(0,400)}
+  }));
  }else{
   const pre=document.createElement("pre");pre.textContent=x.text;a.append(pre);
   actions.append(btn("Copy",()=>copy(x.text)));
@@ -864,10 +928,10 @@ function drawAll(){
  $("cnt-vault").textContent=all.filter(x=>x.type==="Vault").length;
 
  $("stats").replaceChildren(
-  statCard(all.length,"Total items"),
-  statCard(all.filter(x=>CODE_TYPES.includes(x.type)).length,"Code & syntax"),
-  statCard(all.filter(x=>x.type==="File").length,"Documents"),
-  statCard(all.filter(x=>x.type==="Vault").length,"In vault"),
+  statCard(all.length,"Total items",()=>document.querySelector('.navitem[data-v="code"]').click()),
+  statCard(all.filter(x=>CODE_TYPES.includes(x.type)).length,"Code & syntax",()=>document.querySelector('.navitem[data-v="code"]').click()),
+  statCard(all.filter(x=>x.type==="File").length,"Documents",()=>document.querySelector('.navitem[data-v="docs"]').click()),
+  statCard(all.filter(x=>x.type==="Vault").length,"In vault",()=>document.querySelector('.navitem[data-v="vault"]').click()),
  );
  const hit=search(all).sort((a,b)=>(b.when||"").localeCompare(a.when||""));
  $("list-overview").replaceChildren(...renderList(hit.slice(0,40)));
@@ -906,7 +970,7 @@ function drawAnalytics(all){
   return wrap;
  }));
 }
-function statCard(n,l){const d=el("div",null,"stat");d.append(el("div",n,"n"),el("div",l,"l"));return d}
+function statCard(n,l,onclick){const d=el("div",null,"stat");d.append(el("div",n,"n"),el("div",l,"l"));if(onclick)d.onclick=onclick;return d}
 function renderList(items){
  if(!items.length)return[el("div","Nothing here yet.","empty")];
  return items.map(cardFor);
@@ -924,7 +988,7 @@ function drawCodeChips(hit){
 $("q").oninput=drawAll;
 
 /* ---------------- nav ---------------- */
-const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Tasks & Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],kudos:["Kudos","Give a teammate a public shout-out"],standups:["Standups","Async daily check-ins — what you did, what's next, any blockers"],whiteboard:["Whiteboard","Freeform sticky-note boards — start from a template, everyone with the link can edit"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
+const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Task Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],whiteboard:["Whiteboard","A freeform canvas — pen, sticky notes, shapes and templates, everyone with the link can edit"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
 document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".navitem[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
@@ -932,8 +996,6 @@ document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  $("viewtitle").textContent=TITLES[b.dataset.v][0];$("viewsub").textContent=TITLES[b.dataset.v][1];
  if(b.dataset.v==="tasks"){loadTasks();loadBoard();}
  if(b.dataset.v==="polls")loadChecklists();
- if(b.dataset.v==="kudos")loadKudos();
- if(b.dataset.v==="standups")loadStandups();
  if(b.dataset.v==="whiteboard"){$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards();}
  if(b.dataset.v==="graph")loadKnowledgeGraph();
 });
@@ -1066,6 +1128,9 @@ function drawTaskChips(){
 }
 function taskCard(t){
  const c=el("div",null,"tcard");
+ c.draggable=true;
+ c.title="Drag to another column, or use the dropdown, to change status";
+ c.ondragstart=e=>{e.dataTransfer.setData("text/plain",t.id)};
  const top=el("div",null,"row");
  if(t.kind==="request")top.innerHTML=`<span class="badge">Request</span>`;
  const db=dueBadge(t.dueDate,t.status==="done");
@@ -1088,6 +1153,17 @@ $("taskadd").onclick=async()=>{
  try{await api("/api/tasks",{method:"POST",body:JSON.stringify({title,kind,dueDate})});$("taskinput").value="";$("taskdue").value="";loadTasks()}catch(e){toast(e.message)}
 };
 $("taskinput").onkeydown=e=>{if(e.key==="Enter")$("taskadd").click()};
+document.querySelectorAll(".kanban .kcol").forEach(col=>{
+ col.ondragover=e=>{e.preventDefault();col.classList.add("dragover")};
+ col.ondragleave=()=>col.classList.remove("dragover");
+ col.ondrop=async e=>{
+  e.preventDefault();col.classList.remove("dragover");
+  const id=e.dataTransfer.getData("text/plain");
+  if(!id)return;
+  const status=col.querySelector("[id^='col-']").id.replace("col-","");
+  try{await api("/api/tasks/"+id,{method:"PATCH",body:JSON.stringify({status})});loadTasks()}catch(err){toast(err.message)}
+ };
+});
 
 /* ---------------- board (shared Jira-style issue tracker) ---------------- */
 let lastBoard=[];
@@ -1397,64 +1473,7 @@ $("clcreate").onclick=async()=>{
  try{await api("/api/checklists",{method:"POST",body:JSON.stringify({title,items})});$("clname").value="";$("clitems").value="";loadChecklists()}catch(e){toast(e.message)}
 };
 
-/* ---------------- kudos ---------------- */
-const KUDOS_COLORS=["#d97706","#7c3aed","#0d9488","#be123c","#0891b2"];
-async function loadKudos(){
- let j={kudos:[]};try{j=await api("/api/kudos")}catch(e){toast(e.message);return}
- $("list-kudos").replaceChildren(...(j.kudos.length?j.kudos.slice().reverse().map(kudosCard):[el("div","No kudos yet — be the first to thank someone above.","empty")]));
-}
-function kudosCard(k){
- const card=el("div",null,"card");
- const color=KUDOS_COLORS[Math.abs((k.to||"").split("").reduce((a,c)=>a+c.charCodeAt(0),0))%KUDOS_COLORS.length];
- const head=el("div",null,"row");head.style.alignItems="center";head.style.gap="8px";
- const badge=el("span","🏆 "+(k.to||"Someone"));badge.style.cssText=`font-weight:700;color:${color}`;
- head.append(badge);
- if(k.from)head.append(el("span","from "+k.from,"mut"));
- card.append(head);
- if(k.message)card.append(el("div",k.message,"name"));
- const actions=el("div",null,"row");actions.style.marginTop="8px";
- actions.append(btn("Remove",async()=>{try{await api("/api/kudos/"+k.id,{method:"DELETE"});loadKudos()}catch(e){toast(e.message)}},"d"));
- card.append(actions);
- return card;
-}
-$("kudoscreate").onclick=async()=>{
- const to=$("kudosto").value.trim();
- if(!to){toast("Who's this kudos for?");return}
- const body={to,from:$("kudosfrom").value.trim(),message:$("kudosmsg").value.trim()};
- try{await api("/api/kudos",{method:"POST",body:JSON.stringify(body)});$("kudosto").value="";$("kudosfrom").value="";$("kudosmsg").value="";loadKudos()}catch(e){toast(e.message)}
-};
-
-/* ---------------- standups ---------------- */
-async function loadStandups(){
- let j={standups:[]};try{j=await api("/api/standups")}catch(e){toast(e.message);return}
- $("list-standups").replaceChildren(...(j.standups.length?j.standups.slice().reverse().map(standupCard):[el("div","No standups posted yet — post one above.","empty")]));
-}
-function standupCard(s){
- const card=el("div",null,"card");
- const head=el("div",null,"row");head.style.justifyContent="space-between";
- head.append(el("div",s.author||"Someone","name"));
- head.append(el("span",new Date(s.createdAt).toLocaleString(),"mut"));
- card.append(head);
- if(s.yesterday)card.append(el("div","Yesterday: "+s.yesterday));
- if(s.today)card.append(el("div","Today: "+s.today));
- if(s.blockers){const b=el("div","Blockers: "+s.blockers);b.style.color="var(--danger)";card.append(b)}
- const actions=el("div",null,"row");actions.style.marginTop="8px";
- actions.append(btn("Remove",async()=>{try{await api("/api/standups/"+s.id,{method:"DELETE"});loadStandups()}catch(e){toast(e.message)}},"d"));
- card.append(actions);
- return card;
-}
-$("standupcreate").onclick=async()=>{
- const author=$("standupname").value.trim();
- if(!author){toast("Add your name.");return}
- const body={author,yesterday:$("standupyest").value.trim(),today:$("standuptoday").value.trim(),blockers:$("standupblockers").value.trim()};
- try{
-  await api("/api/standups",{method:"POST",body:JSON.stringify(body)});
-  $("standupyest").value="";$("standuptoday").value="";$("standupblockers").value="";
-  loadStandups();
- }catch(e){toast(e.message)}
-};
-
-/* ---------------- whiteboard ---------------- */
+/* ---------------- whiteboard (freeform canvas: pen, shapes, notes, text, templates) ---------------- */
 const WB_TEMPLATES=[
  ["blank","Blank board",[]],
  ["brainstorm","Brainstorming",[["Idea","#fde68a"],["Idea","#fde68a"],["Idea","#fde68a"]]],
@@ -1466,8 +1485,15 @@ const WB_TEMPLATES=[
  ["games","Games",[["Icebreaker","#fde68a"],["Team challenge","#86efac"]]],
  ["workshops","Workshops",[["Agenda","#a5b4fc"],["Breakout notes","#fde68a"],["Outcomes","#86efac"]]],
 ];
+const WB_PALETTE=["#1f2937","#dc2626","#2563eb","#16a34a","#f59e0b","#fde68a","#86efac","#a5b4fc","#fca5a5","#f0abfc"];
 const WB_NOTE_COLORS=["#fde68a","#86efac","#a5b4fc","#fca5a5","#fdba74","#f0abfc"];
-let currentWbId=null,wbPendingTemplate=null;
+let currentWbId=null,wbPendingTemplate=null,wbElements=[],wbTool="select",wbColor=WB_PALETTE[0],wbSaveTimer=null,wbDrawing=null,wbLiveEl=null;
+
+function wbUid(){return "n"+Date.now()+Math.random().toString(36).slice(2,8)}
+function templateNotes(key,offsetX,offsetY){
+ const tpl=WB_TEMPLATES.find(t=>t[0]===key);if(!tpl)return[];
+ return tpl[2].map(([text,color],i)=>({id:wbUid()+i,type:"note",text,color,x:(offsetX||40)+i*190,y:offsetY||40,w:170,h:140}));
+}
 function renderWbTemplates(){
  const wrap=$("wbtemplates");if(!wrap)return;
  wrap.innerHTML="";
@@ -1477,6 +1503,13 @@ function renderWbTemplates(){
   wrap.append(chip);
  });
 }
+function renderWbTemplatePicker(){
+ const sel=$("wbtemplatepicker");if(!sel)return;
+ sel.innerHTML='<option value="">Insert template…</option>';
+ WB_TEMPLATES.filter(t=>t[0]!=="blank").forEach(([key,label])=>{
+  const o=document.createElement("option");o.value=key;o.textContent=label;sel.append(o);
+ });
+}
 async function loadWhiteboards(){
  let j={boards:[]};try{j=await api("/api/whiteboards")}catch(e){toast(e.message);return}
  $("list-whiteboard").replaceChildren(...(j.boards.length?j.boards.map(wbCard):[el("div","No whiteboards yet — pick a template above and create one.","empty")]));
@@ -1484,7 +1517,7 @@ async function loadWhiteboards(){
 function wbCard(b){
  const card=el("div",null,"card");card.style.cursor="pointer";
  card.append(el("div",b.title,"name"));
- card.append(el("div",b.noteCount+" note"+(b.noteCount===1?"":"s"),"mut"));
+ card.append(el("div",b.elementCount+" item"+(b.elementCount===1?"":"s"),"mut"));
  card.append(el("div","Updated "+new Date(b.updatedAt).toLocaleString(),"mut"));
  card.onclick=()=>openWhiteboard(b.id);
  return card;
@@ -1493,48 +1526,217 @@ async function openWhiteboard(id){
  let b;try{b=await api("/api/whiteboards/"+id)}catch(e){toast(e.message);return}
  currentWbId=b.id;
  $("wbeditTitle").value=b.title;
- $("wbmeta").textContent=(b.notes||[]).length+" note"+((b.notes||[]).length===1?"":"s")+" · updated "+new Date(b.updatedAt).toLocaleString();
- renderWbCanvas(b.notes||[]);
+ wbElements=b.elements||[];
+ $("wbmeta").textContent=wbElements.length+" item"+(wbElements.length===1?"":"s")+" · updated "+new Date(b.updatedAt).toLocaleString();
+ setWbTool("select");
+ renderWbCanvas();
  $("wb-listview").style.display="none";
  $("wb-editview").style.display="";
 }
-function renderWbCanvas(notes){
- const canvas=$("wbcanvas");canvas.innerHTML="";
- if(!notes.length){canvas.append(el("div","No notes yet — click + Note to add one.","empty"));return}
- notes.forEach(n=>{
+
+/* -- rendering -- */
+function svgEl(tag){return document.createElementNS("http://www.w3.org/2000/svg",tag)}
+function pathD(points){return (points||[]).map((p,i)=>(i===0?"M":"L")+p[0]+" "+p[1]).join(" ")}
+function ensureArrowMarker(){
+ const svg=$("wbsvg");if(!svg||svg.querySelector("#wbarrowhead"))return;
+ const defs=svgEl("defs");
+ const marker=svgEl("marker");
+ marker.setAttribute("id","wbarrowhead");marker.setAttribute("viewBox","0 0 10 10");marker.setAttribute("refX","8");marker.setAttribute("refY","5");
+ marker.setAttribute("markerWidth","7");marker.setAttribute("markerHeight","7");marker.setAttribute("orient","auto-start-reverse");
+ const path=svgEl("path");path.setAttribute("d","M0 0L10 5L0 10z");path.setAttribute("fill","#1f2937");
+ marker.append(path);defs.append(marker);svg.append(defs);
+}
+function renderWbCanvas(){
+ const canvas=$("wbcanvas"),svg=$("wbsvg");
+ canvas.querySelectorAll(".wbnote,.wbtextwrap").forEach(n=>n.remove());
+ svg.innerHTML="";
+ ensureArrowMarker();
+ wbElements.forEach(renderWbElement);
+}
+function renderWbElement(n){
+ const canvas=$("wbcanvas"),svg=$("wbsvg");
+ if(n.type==="note"){
   const note=document.createElement("div");
-  note.className="wbnote";note.style.background=n.color||"#fde68a";
+  note.className="wbnote";note.dataset.wbid=n.id;
+  note.style.left=n.x+"px";note.style.top=n.y+"px";note.style.width=(n.w||170)+"px";
+  note.style.background=n.color||"#fde68a";
   const ta=document.createElement("textarea");
   ta.value=n.text||"";ta.placeholder="Add text";
-  ta.oninput=()=>{n.text=ta.value;saveWbNotesDebounced()};
+  ta.oninput=()=>{n.text=ta.value;saveWbDebounced()};
   const bar=document.createElement("div");bar.className="wbnotebar";
   const colorBtn=el("button","🎨","wbnotebtn");
-  colorBtn.onclick=()=>{const i=WB_NOTE_COLORS.indexOf(n.color);n.color=WB_NOTE_COLORS[(i+1+WB_NOTE_COLORS.length)%WB_NOTE_COLORS.length];note.style.background=n.color;saveWbNotesDebounced()};
+  colorBtn.onclick=()=>{const i=WB_NOTE_COLORS.indexOf(n.color);n.color=WB_NOTE_COLORS[(i+1+WB_NOTE_COLORS.length)%WB_NOTE_COLORS.length];note.style.background=n.color;saveWbDebounced()};
   const delBtn=el("button","✕","wbnotebtn");
-  delBtn.onclick=()=>{note.wbdeleted=true;const idx=canvas._notes.indexOf(n);if(idx>-1)canvas._notes.splice(idx,1);note.remove();saveWbNotes(canvas._notes);if(!canvas._notes.length)renderWbCanvas([])};
+  delBtn.onclick=()=>deleteWbElement(n.id);
   bar.append(colorBtn,delBtn);
   note.append(bar,ta);
+  wbMakeDraggable(note,n,ta);
   canvas.append(note);
- });
- canvas._notes=notes;
+ }else if(n.type==="text"){
+  const wrap=document.createElement("div");wrap.className="wbtextwrap";wrap.dataset.wbid=n.id;
+  wrap.style.left=n.x+"px";wrap.style.top=n.y+"px";
+  const box=document.createElement("div");box.className="wbtextbox";box.contentEditable="true";
+  box.style.color=n.color||"#1f2937";box.style.fontSize=(n.fontSize||16)+"px";
+  box.textContent=n.text||"";
+  box.oninput=()=>{n.text=box.textContent;saveWbDebounced()};
+  const del=el("button","✕","wbtextdel");del.onclick=()=>deleteWbElement(n.id);
+  wrap.append(box,del);
+  wbMakeDraggable(wrap,n,box);
+  canvas.append(wrap);
+ }else if(n.type==="path"){
+  const p=svgEl("path");
+  p.setAttribute("d",pathD(n.points));p.setAttribute("fill","none");
+  p.setAttribute("stroke",n.color||"#1f2937");p.setAttribute("stroke-width",n.width||3);
+  p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");
+  if(n.opacity)p.setAttribute("stroke-opacity",n.opacity);
+  p.dataset.wbid=n.id;p.style.pointerEvents="stroke";p.style.cursor="pointer";
+  p.onclick=()=>{if(wbTool==="eraser")deleteWbElement(n.id)};
+  svg.append(p);
+ }else if(n.type==="rect"){
+  const r=svgEl("rect");
+  r.setAttribute("x",n.x);r.setAttribute("y",n.y);r.setAttribute("width",n.w);r.setAttribute("height",n.h);
+  r.setAttribute("fill","none");r.setAttribute("stroke",n.color||"#1f2937");r.setAttribute("stroke-width",2.5);r.setAttribute("rx",4);
+  r.dataset.wbid=n.id;r.style.pointerEvents="stroke";r.style.cursor="pointer";
+  r.onclick=()=>{if(wbTool==="eraser")deleteWbElement(n.id)};
+  svg.append(r);
+ }else if(n.type==="ellipse"){
+  const e2=svgEl("ellipse");
+  e2.setAttribute("cx",n.x+n.w/2);e2.setAttribute("cy",n.y+n.h/2);e2.setAttribute("rx",Math.abs(n.w/2));e2.setAttribute("ry",Math.abs(n.h/2));
+  e2.setAttribute("fill","none");e2.setAttribute("stroke",n.color||"#1f2937");e2.setAttribute("stroke-width",2.5);
+  e2.dataset.wbid=n.id;e2.style.pointerEvents="stroke";e2.style.cursor="pointer";
+  e2.onclick=()=>{if(wbTool==="eraser")deleteWbElement(n.id)};
+  svg.append(e2);
+ }else if(n.type==="arrow"){
+  const line=svgEl("line");
+  line.setAttribute("x1",n.x1);line.setAttribute("y1",n.y1);line.setAttribute("x2",n.x2);line.setAttribute("y2",n.y2);
+  line.setAttribute("stroke",n.color||"#1f2937");line.setAttribute("stroke-width",2.5);line.setAttribute("marker-end","url(#wbarrowhead)");
+  line.dataset.wbid=n.id;line.style.pointerEvents="stroke";line.style.cursor="pointer";
+  line.onclick=()=>{if(wbTool==="eraser")deleteWbElement(n.id)};
+  svg.append(line);
+ }
 }
-let wbSaveTimer=null;
-function saveWbNotesDebounced(){clearTimeout(wbSaveTimer);wbSaveTimer=setTimeout(()=>saveWbNotes($("wbcanvas")._notes||[]),500)}
-async function saveWbNotes(notes){
+function deleteWbElement(id){wbElements=wbElements.filter(e=>e.id!==id);renderWbCanvas();saveWbDebounced()}
+function wbMakeDraggable(dom,n,innerEditable){
+ let dragging=false,sx=0,sy=0,ox=0,oy=0;
+ dom.onpointerdown=e=>{
+  if(wbTool!=="select")return;
+  dragging=true;sx=e.clientX;sy=e.clientY;ox=n.x;oy=n.y;
+  try{dom.setPointerCapture(e.pointerId)}catch(err){}
+  e.stopPropagation();
+ };
+ dom.onpointermove=e=>{
+  if(!dragging)return;
+  n.x=ox+(e.clientX-sx);n.y=oy+(e.clientY-sy);
+  dom.style.left=n.x+"px";dom.style.top=n.y+"px";
+ };
+ dom.onpointerup=e=>{if(dragging){dragging=false;saveWbDebounced()}};
+}
+function saveWbDebounced(){clearTimeout(wbSaveTimer);wbSaveTimer=setTimeout(saveWbElements,500)}
+async function saveWbElements(){
  if(!currentWbId)return;
- try{await api("/api/whiteboards/"+currentWbId,{method:"PATCH",body:JSON.stringify({notes})});}catch(e){toast(e.message)}
+ try{await api("/api/whiteboards/"+currentWbId,{method:"PATCH",body:JSON.stringify({elements:wbElements})});}catch(e){toast(e.message)}
 }
+
+/* -- toolbar -- */
+function setWbTool(t){
+ wbTool=t;
+ document.querySelectorAll(".wbtool[data-wt]").forEach(b=>b.classList.toggle("on",b.dataset.wt===t));
+ const canvas=$("wbcanvas");if(canvas)canvas.classList.toggle("tool-select",t==="select");
+}
+document.querySelectorAll(".wbtool[data-wt]").forEach(b=>b.onclick=()=>setWbTool(b.dataset.wt));
+function renderWbColors(){
+ const wrap=$("wbcolors");if(!wrap)return;
+ wrap.innerHTML="";
+ WB_PALETTE.forEach(c=>{
+  const sw=document.createElement("button");sw.type="button";sw.className="wbcolor"+(c===wbColor?" on":"");sw.style.background=c;sw.title=c;
+  sw.onclick=()=>{wbColor=c;wrap.querySelectorAll(".wbcolor").forEach(s=>s.classList.remove("on"));sw.classList.add("on")};
+  wrap.append(sw);
+ });
+}
+
+/* -- drawing on the canvas -- */
+function canvasPoint(e){const rect=$("wbcanvas").getBoundingClientRect();return[e.clientX-rect.left,e.clientY-rect.top]}
+function clearWbLive(){if(wbLiveEl){wbLiveEl.remove();wbLiveEl=null}}
+function renderWbLivePath(){
+ clearWbLive();
+ const p=svgEl("path");
+ p.setAttribute("d",pathD(wbDrawing.points));p.setAttribute("fill","none");
+ p.setAttribute("stroke",wbDrawing.tool==="marker"?wbColor:wbColor);
+ p.setAttribute("stroke-width",wbDrawing.tool==="marker"?16:3);
+ if(wbDrawing.tool==="marker")p.setAttribute("stroke-opacity",.4);
+ p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");
+ $("wbsvg").append(p);wbLiveEl=p;
+}
+function renderWbLiveShape(){
+ clearWbLive();
+ const d=wbDrawing,cx=d.curX??d.startX,cy=d.curY??d.startY;
+ if(d.tool==="rect"){
+  const r=svgEl("rect");
+  r.setAttribute("x",Math.min(d.startX,cx));r.setAttribute("y",Math.min(d.startY,cy));
+  r.setAttribute("width",Math.abs(cx-d.startX));r.setAttribute("height",Math.abs(cy-d.startY));
+  r.setAttribute("fill","none");r.setAttribute("stroke",wbColor);r.setAttribute("stroke-width",2.5);r.setAttribute("stroke-dasharray","4 3");
+  $("wbsvg").append(r);wbLiveEl=r;
+ }else if(d.tool==="ellipse"){
+  const e2=svgEl("ellipse");
+  e2.setAttribute("cx",(d.startX+cx)/2);e2.setAttribute("cy",(d.startY+cy)/2);
+  e2.setAttribute("rx",Math.abs(cx-d.startX)/2);e2.setAttribute("ry",Math.abs(cy-d.startY)/2);
+  e2.setAttribute("fill","none");e2.setAttribute("stroke",wbColor);e2.setAttribute("stroke-width",2.5);e2.setAttribute("stroke-dasharray","4 3");
+  $("wbsvg").append(e2);wbLiveEl=e2;
+ }else if(d.tool==="arrow"){
+  const line=svgEl("line");
+  line.setAttribute("x1",d.startX);line.setAttribute("y1",d.startY);line.setAttribute("x2",cx);line.setAttribute("y2",cy);
+  line.setAttribute("stroke",wbColor);line.setAttribute("stroke-width",2.5);line.setAttribute("stroke-dasharray","4 3");
+  $("wbsvg").append(line);wbLiveEl=line;
+ }
+}
+$("wbcanvas").onpointerdown=function(e){
+ if(e.target.closest(".wbnote,.wbtextwrap"))return;
+ if(wbTool==="select"||wbTool==="eraser")return;
+ const[x,y]=canvasPoint(e);
+ if(wbTool==="note"){
+  const color=WB_NOTE_COLORS.includes(wbColor)?wbColor:"#fde68a";
+  const n={id:wbUid(),type:"note",text:"",color,x:x-85,y:y-70,w:170,h:140};
+  wbElements.push(n);renderWbElement(n);saveWbDebounced();
+  return;
+ }
+ if(wbTool==="text"){
+  const n={id:wbUid(),type:"text",text:"",color:wbColor,fontSize:16,x,y};
+  wbElements.push(n);renderWbElement(n);saveWbDebounced();
+  setTimeout(()=>{const box=$("wbcanvas").querySelector('[data-wbid="'+n.id+'"] .wbtextbox');if(box)box.focus()},10);
+  return;
+ }
+ wbDrawing={tool:wbTool,startX:x,startY:y,points:[[x,y]]};
+ try{this.setPointerCapture(e.pointerId)}catch(err){}
+};
+$("wbcanvas").onpointermove=function(e){
+ if(!wbDrawing)return;
+ const[x,y]=canvasPoint(e);
+ if(wbDrawing.tool==="pen"||wbDrawing.tool==="marker"){wbDrawing.points.push([x,y]);renderWbLivePath()}
+ else{wbDrawing.curX=x;wbDrawing.curY=y;renderWbLiveShape()}
+};
+$("wbcanvas").onpointerup=function(e){
+ if(!wbDrawing)return;
+ const d=wbDrawing;wbDrawing=null;clearWbLive();
+ const cx=d.curX??d.startX,cy=d.curY??d.startY;
+ let n=null;
+ if(d.tool==="pen"||d.tool==="marker"){
+  if(d.points.length>1)n={id:wbUid(),type:"path",points:d.points,color:wbColor,width:d.tool==="marker"?16:3,opacity:d.tool==="marker"?.4:1};
+ }else if(d.tool==="rect"){
+  const x=Math.min(d.startX,cx),y=Math.min(d.startY,cy),w=Math.abs(cx-d.startX),h=Math.abs(cy-d.startY);
+  if(w>4&&h>4)n={id:wbUid(),type:"rect",x,y,w,h,color:wbColor};
+ }else if(d.tool==="ellipse"){
+  const x=Math.min(d.startX,cx),y=Math.min(d.startY,cy),w=Math.abs(cx-d.startX),h=Math.abs(cy-d.startY);
+  if(w>4&&h>4)n={id:wbUid(),type:"ellipse",x,y,w,h,color:wbColor};
+ }else if(d.tool==="arrow"){
+  if(Math.abs(cx-d.startX)>4||Math.abs(cy-d.startY)>4)n={id:wbUid(),type:"arrow",x1:d.startX,y1:d.startY,x2:cx,y2:cy,color:wbColor};
+ }
+ if(n){wbElements.push(n);renderWbElement(n);saveWbDebounced()}
+};
+
 $("wbback").onclick=()=>{currentWbId=null;$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards()};
 $("wbeditTitle").onchange=async()=>{
  if(!currentWbId)return;
  try{await api("/api/whiteboards/"+currentWbId,{method:"PATCH",body:JSON.stringify({title:$("wbeditTitle").value.trim()})});loadWhiteboards();}catch(e){toast(e.message)}
-};
-$("wbaddnote").onclick=()=>{
- const canvas=$("wbcanvas");
- const notes=canvas._notes||[];
- notes.push({id:"n"+Date.now()+Math.random().toString(36).slice(2,6),text:"",color:WB_NOTE_COLORS[notes.length%WB_NOTE_COLORS.length]});
- renderWbCanvas(notes);
- saveWbNotes(notes);
 };
 $("wbdelete").onclick=async()=>{
  if(!currentWbId)return;
@@ -1544,15 +1746,28 @@ $("wbtitle").onkeydown=(e)=>{if(e.key==="Enter")createWhiteboard()};
 async function createWhiteboard(){
  const title=$("wbtitle").value.trim();
  if(!title){toast("Give the board a title.");return}
- const tpl=WB_TEMPLATES.find(t=>t[0]===(wbPendingTemplate||"blank"))||WB_TEMPLATES[0];
- const notes=tpl[2].map(([text,color])=>({text,color}));
+ const elements=templateNotes(wbPendingTemplate||"blank",40,40);
  try{
-  await api("/api/whiteboards",{method:"POST",body:JSON.stringify({title,notes})});
+  await api("/api/whiteboards",{method:"POST",body:JSON.stringify({title,elements})});
   $("wbtitle").value="";wbPendingTemplate=null;renderWbTemplates();
   loadWhiteboards();
  }catch(e){toast(e.message)}
 }
-renderWbTemplates();
+$("wbtemplatepicker").onchange=()=>{
+ const key=$("wbtemplatepicker").value;if(!key)return;
+ const maxY=wbElements.reduce((m,e2)=>Math.max(m,(e2.y||0)+(e2.h||150)),20);
+ const notes=templateNotes(key,40,maxY+30);
+ notes.forEach(n=>{wbElements.push(n);renderWbElement(n)});
+ saveWbDebounced();
+ $("wbtemplatepicker").value="";
+};
+let wbClearArmed=false;
+$("wbclear").onclick=()=>{
+ if(!wbElements.length)return;
+ if(!wbClearArmed){wbClearArmed=true;$("wbclear").textContent="Click again to confirm";setTimeout(()=>{wbClearArmed=false;$("wbclear").textContent="Clear board"},3000);return}
+ wbElements=[];renderWbCanvas();saveWbDebounced();wbClearArmed=false;$("wbclear").textContent="Clear board";
+};
+renderWbTemplates();renderWbTemplatePicker();renderWbColors();setWbTool("select");
 $("wbcreate").onclick=createWhiteboard;
 
 /* ---------------- AI Studio: subtab toggle ---------------- */
@@ -1566,6 +1781,136 @@ document.querySelectorAll('#studiosubtabs .chip').forEach(c=>c.onclick=()=>{
 /* ---------------- AI Studio: BPMN viewer ---------------- */
 let bpmnViewer=null,bpmnXmlCurrent="";
 $("bpmnpick").onclick=()=>$("bpmnfile").click();
+
+// Best-effort auto-layout: re-lays out flow nodes into clean left-to-right
+// layers (by longest path from a start node) so files with messy or missing
+// diagram coordinates stop overlapping. Pools/lanes and anything we don't
+// recognise are left untouched; on any failure we fall back to the file's
+// own layout.
+function autoLayoutBpmnXml(xmlStr){
+ try{
+  const doc=new DOMParser().parseFromString(xmlStr,"application/xml");
+  if(doc.querySelector("parsererror"))return xmlStr;
+  const DI_NS="http://www.omg.org/spec/BPMN/20100524/DI";
+  const allEls=[...doc.getElementsByTagName("*")];
+  const seqFlows=allEls.filter(e=>e.localName==="sequenceFlow");
+  const nodeEls=allEls.filter(e=>/Task|Event|Gateway|SubProcess|CallActivity/.test(e.localName)&&e.getAttribute("id"));
+  const nodeIds=new Set(nodeEls.map(e=>e.getAttribute("id")));
+  const edges=seqFlows.map(f=>({id:f.getAttribute("id"),source:f.getAttribute("sourceRef"),target:f.getAttribute("targetRef")})).filter(e=>nodeIds.has(e.source)&&nodeIds.has(e.target));
+  if(!nodeEls.length)return xmlStr;
+
+  const outgoing={},incomingCount={};
+  nodeEls.forEach(n=>{const id=n.getAttribute("id");outgoing[id]=[];incomingCount[id]=0});
+  edges.forEach(e=>{outgoing[e.source].push(e.target);incomingCount[e.target]=(incomingCount[e.target]||0)+1});
+
+  const rank={};
+  let frontier=nodeEls.map(n=>n.getAttribute("id")).filter(id=>!incomingCount[id]);
+  if(!frontier.length)frontier=[nodeEls[0].getAttribute("id")];
+  frontier.forEach(id=>rank[id]=0);
+  let guard=0;
+  while(frontier.length&&guard<4000){
+   guard++;
+   const next=[];
+   frontier.forEach(id=>{
+    (outgoing[id]||[]).forEach(t=>{
+     const newRank=(rank[id]||0)+1;
+     if(rank[t]===undefined||newRank>rank[t]){rank[t]=newRank;next.push(t)}
+    });
+   });
+   frontier=next;
+  }
+  nodeEls.forEach(n=>{const id=n.getAttribute("id");if(rank[id]===undefined)rank[id]=0});
+
+  const cols={};
+  nodeEls.forEach(n=>{const id=n.getAttribute("id");(cols[rank[id]]=cols[rank[id]]||[]).push(id)});
+  const colSpacing=190,rowSpacing=130,marginX=60,marginY=60;
+  const pos={};
+  Object.keys(cols).map(Number).sort((a,b)=>a-b).forEach(rk=>{
+   cols[rk].forEach((id,i)=>{pos[id]={x:marginX+rk*colSpacing,y:marginY+i*rowSpacing}});
+  });
+
+  const shapeEls=allEls.filter(e=>e.localName==="BPMNShape");
+  shapeEls.forEach(shape=>{
+   const ref=shape.getAttribute("bpmnElement");
+   if(!pos[ref])return;
+   const bounds=[...shape.children].find(c=>c.localName==="Bounds");
+   if(!bounds)return;
+   bounds.setAttribute("x",pos[ref].x);
+   bounds.setAttribute("y",pos[ref].y);
+  });
+
+  function centerOf(id){
+   const s=shapeEls.find(sh=>sh.getAttribute("bpmnElement")===id);
+   if(!s)return null;
+   const b=[...s.children].find(c=>c.localName==="Bounds");
+   if(!b)return null;
+   const x=parseFloat(b.getAttribute("x")),y=parseFloat(b.getAttribute("y")),w=parseFloat(b.getAttribute("width"))||80,h=parseFloat(b.getAttribute("height"))||50;
+   return{left:{x,y:y+h/2},right:{x:x+w,y:y+h/2}};
+  }
+  const edgeEls=allEls.filter(e=>e.localName==="BPMNEdge");
+  edgeEls.forEach(edgeShape=>{
+   const ref=edgeShape.getAttribute("bpmnElement");
+   const flow=edges.find(e=>e.id===ref);
+   if(!flow)return;
+   const sc=centerOf(flow.source),tc=centerOf(flow.target);
+   if(!sc||!tc)return;
+   [...edgeShape.children].filter(c=>c.localName==="waypoint").forEach(w=>edgeShape.removeChild(w));
+   const wp1=doc.createElementNS(DI_NS,"waypoint");wp1.setAttribute("x",sc.right.x);wp1.setAttribute("y",sc.right.y);
+   const wp2=doc.createElementNS(DI_NS,"waypoint");wp2.setAttribute("x",tc.left.x);wp2.setAttribute("y",tc.left.y);
+   edgeShape.appendChild(wp1);edgeShape.appendChild(wp2);
+  });
+
+  return new XMLSerializer().serializeToString(doc);
+ }catch(e){return xmlStr}
+}
+
+function bpmnColorFor(type){
+ if(/StartEvent/.test(type))return{fill:"#dcfce7",stroke:"#16a34a"};
+ if(/EndEvent/.test(type))return{fill:"#fee2e2",stroke:"#dc2626"};
+ if(/Event/.test(type))return{fill:"#fef9c3",stroke:"#ca8a04"};
+ if(/Gateway/.test(type))return{fill:"#fef3c7",stroke:"#d97706"};
+ if(/SubProcess|CallActivity/.test(type))return{fill:"#f3e8ff",stroke:"#9333ea"};
+ if(/Task|Activity/.test(type))return{fill:"#e0e7ff",stroke:"#4f46e5"};
+ return null;
+}
+function colorizeBpmn(){
+ try{
+  const registry=bpmnViewer.get("elementRegistry"),canvas=bpmnViewer.get("canvas");
+  registry.getAll().forEach(elm=>{
+   if(elm.waypoints)return;
+   const c=bpmnColorFor(elm.type||"");
+   if(!c)return;
+   const gfx=canvas.getGraphics(elm);
+   if(!gfx)return;
+   const shape=gfx.querySelector("rect,circle,polygon,path");
+   if(shape){shape.style.fill=c.fill;shape.style.stroke=c.stroke;shape.style.strokeWidth="2px"}
+  });
+ }catch(e){}
+}
+function showBpmnElementDetails(elm){
+ const panel=$("bpmndetails");if(!panel)return;
+ const bo=elm.businessObject||{};
+ panel.innerHTML="";
+ const head=document.createElement("h4");head.textContent=bo.name||bo.id||"Element";panel.append(head);
+ const rows=[["Type",(bo.$type||elm.type||"").replace("bpmn:","")]];
+ if(bo.id)rows.push(["ID",bo.id]);
+ const docs=bo.documentation;
+ if(Array.isArray(docs)&&docs.length)rows.push(["Documentation",docs.map(d=>d.text).filter(Boolean).join(" ")]);
+ const ext=bo.extensionElements&&bo.extensionElements.values;
+ if(Array.isArray(ext))ext.forEach(v=>{
+  if(v&&v.$type&&/ExecutionListener/.test(v.$type))rows.push(["Execution listener",(v.event||"")+" → "+(v.delegateExpression||v.class||"(inline)")]);
+  if(v&&v.$type&&/FormData/.test(v.$type))rows.push(["Form fields",(v.fields||[]).map(f=>f.id).filter(Boolean).join(", ")||"(none)"]);
+ });
+ Object.keys(bo).forEach(k=>{
+  if(/delegateExpression|class$/i.test(k)&&typeof bo[k]==="string")rows.push(["Delegate expression",bo[k]]);
+ });
+ rows.forEach(([k,v])=>{
+  const row=document.createElement("div");row.className="bpmndrow";
+  const kEl=document.createElement("span");kEl.className="bpmndk";kEl.textContent=k;
+  const vEl=document.createElement("span");vEl.className="bpmndv";vEl.textContent=v||"—";
+  row.append(kEl,vEl);panel.append(row);
+ });
+}
 $("bpmnfile").onchange=async()=>{
  const f=$("bpmnfile").files[0];if(!f)return;
  $("bpmnstatus").textContent="Loading…";
@@ -1578,11 +1923,15 @@ $("bpmnfile").onchange=async()=>{
   if(bpmnViewer){try{bpmnViewer.destroy()}catch(e){}bpmnViewer=null}
   $("bpmncanvas").innerHTML="";
   bpmnViewer=new BpmnJS({container:"#bpmncanvas"});
-  await bpmnViewer.importXML(xml);
+  let layouted=xml;try{layouted=autoLayoutBpmnXml(xml)}catch(e){}
+  try{await bpmnViewer.importXML(layouted)}catch(e){await bpmnViewer.importXML(xml)}
   bpmnViewer.get("canvas").zoom("fit-viewport");
+  colorizeBpmn();
+  try{bpmnViewer.get("eventBus").on("element.click",e=>showBpmnElementDetails(e.element))}catch(e){}
   bpmnXmlCurrent=xml;
   $("bpmnstatus").textContent="Loaded "+f.name;
   $("bpmnans").textContent="";
+  $("bpmndetails").innerHTML='<div class="mut">Click a task, event or gateway to see its details here.</div>';
  }catch(e){$("bpmnstatus").textContent="Couldn't read that as BPMN: "+e.message}
 };
 function bpmnHeuristicSummary(xml){
@@ -1710,24 +2059,22 @@ $("sqlexplain").onclick=async()=>{
 
 /* ---------------- Knowledge Graph (lite) ---------------- */
 let graphNodes=[],graphEdges=[];
-const GRAPH_COLORS={JS:"#6d5bd0",HTML:"#d6453d",JSON:"#0d9488",BPMN:"#c9742a",Query:"#4f3fae",Link:"#0891b2",File:"#be123c",Note:"#6b6d80",Task:"#0d9488",Board:"#6d5bd0",Checklist:"#c9742a",Standup:"#4f3fae",Whiteboard:"#0891b2"};
+const GRAPH_COLORS={JS:"#6d5bd0",HTML:"#d6453d",JSON:"#0d9488",BPMN:"#c9742a",Query:"#4f3fae",Link:"#0891b2",File:"#be123c",Note:"#6b6d80",Task:"#0d9488",Board:"#6d5bd0",Checklist:"#c9742a",Whiteboard:"#0891b2"};
 function graphColor(t){return GRAPH_COLORS[t]||"#8a8da0"}
 async function gatherGraphNodes(){
  const nodes=[];
  data.items.filter(x=>x.type!=="Vault").forEach(x=>nodes.push({id:"item-"+x.id,label:(x.name||x.text||x.type||"").slice(0,36),type:x.type,text:(x.indexText||x.text||"")}));
- let tasksR={tasks:[]},boardR={issues:[]},checklistsR={checklists:[]},standupsR={standups:[]},wbR={boards:[]};
+ let tasksR={tasks:[]},boardR={issues:[]},checklistsR={checklists:[]},wbR={boards:[]};
  try{tasksR=await api("/api/tasks")}catch(e){}
  try{boardR=await api("/api/board")}catch(e){}
  try{checklistsR=await api("/api/checklists")}catch(e){}
- try{standupsR=await api("/api/standups")}catch(e){}
  try{wbR=await api("/api/whiteboards")}catch(e){}
  (tasksR.tasks||[]).forEach(t=>nodes.push({id:"task-"+t.id,label:(t.title||"Task").slice(0,36),type:"Task",text:t.title||""}));
  (boardR.issues||[]).forEach(b=>nodes.push({id:"board-"+b.id,label:(b.title||b.key||"Issue").slice(0,36),type:"Board",text:(b.title||"")+" "+(b.description||"")}));
  (checklistsR.checklists||[]).forEach(c=>nodes.push({id:"cl-"+c.id,label:(c.title||"Checklist").slice(0,36),type:"Checklist",text:(c.title||"")+" "+(c.items||[]).map(i=>i.text).join(" ")}));
- (standupsR.standups||[]).forEach(s=>nodes.push({id:"su-"+s.id,label:(s.author||"Standup").slice(0,36),type:"Standup",text:[s.yesterday,s.today,s.blockers].filter(Boolean).join(" ")}));
  for(const b of (wbR.boards||[])){
   let full=null;try{full=await api("/api/whiteboards/"+b.id)}catch(e){}
-  const noteText=full?(full.notes||[]).map(n=>n.text).join(" "):"";
+  const noteText=full?(full.elements||[]).map(n=>n.text||"").join(" "):"";
   nodes.push({id:"wb-"+b.id,label:(b.title||"Whiteboard").slice(0,36),type:"Whiteboard",text:(b.title||"")+" "+noteText});
  }
  return nodes.filter(n=>n.text&&n.text.trim().length>2);
@@ -1825,12 +2172,17 @@ $("aipanel-overlay").onclick=closeAiPanel;
 $("aipanelask").onclick=()=>{const q=$("aipanelq").value.trim();if(q)askChatVaultShared(q,$("aipanelans"))};
 $("aipanelq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("aipanelask").click()}});
 
-/* ---------------- Overview: Quick actions row ---------------- */
-$("qa-upload").onclick=()=>$("pickfile").click();
-$("qa-link").onclick=()=>{$("paste").focus();$("paste").placeholder="Paste a link, e.g. https://…"};
-$("qa-code").onclick=()=>{$("paste").focus();$("paste").placeholder="Paste code, a query, config or markup"};
-$("qa-task").onclick=()=>{document.querySelector('.navitem[data-v="tasks"]').click();$("taskinput").focus()};
-$("qa-ask").onclick=openAiPanel;
+/* ---------------- Links: add a link directly ---------------- */
+$("linkadd").onclick=()=>{
+ const url=$("linkurl").value.trim();
+ if(!url){toast("Paste a link first.");return}
+ const label=$("linklabel").value.trim();
+ const r=add({id:"n"+Date.now()+Math.random().toString(36).slice(2,6),type:"Link",text:url,name:label||url,who:"Me",chat:"Added by me",when:new Date().toISOString()});
+ if(r>0){$("linkurl").value="";$("linklabel").value="";$("linkstatus").textContent="Saved.";toast("Link saved");save();drawAll()}
+ else if(r<0){$("linkstatus").textContent="Already saved — looks like a duplicate."}
+ else{$("linkstatus").textContent="That looked like a password/key — use the Secure Vault instead."}
+};
+$("linkurl").onkeydown=e=>{if(e.key==="Enter")$("linkadd").click()};
 
 /* ---------------- Settings page ---------------- */
 document.querySelectorAll('.setcat[data-sc]').forEach(c=>c.onclick=()=>{
@@ -1838,7 +2190,7 @@ document.querySelectorAll('.setcat[data-sc]').forEach(c=>c.onclick=()=>{
  document.querySelectorAll('.setpane[data-sp]').forEach(p=>p.classList.toggle('on',p.dataset.sp===c.dataset.sc));
 });
 
-const ACCENTS=[["#6d5bd0","#4f3fae"],["#2563eb","#1d4ed8"],["#0d9488","#0b7a70"],["#c9742a","#a85f20"],["#d6453d","#b8362f"],["#16a34a","#117a33"]];
+const ACCENTS=[["#6d5bd0","#4f3fae"],["#2563eb","#1d4ed8"],["#0ea5e9","#0284c7"],["#0d9488","#0b7a70"],["#16a34a","#117a33"],["#65a30d","#4d7c0f"],["#ca8a04","#a16207"],["#c9742a","#a85f20"],["#ea580c","#c2410c"],["#d6453d","#b8362f"],["#e11d48","#be123c"],["#db2777","#be185d"],["#c026d3","#a21caf"],["#9333ea","#7e22ce"],["#7c3aed","#6d28d9"],["#4f46e5","#4338ca"],["#0891b2","#0e7490"],["#475569","#334155"]];
 function applyAccent(a,b,persist){
  document.documentElement.style.setProperty("--ac",a);
  document.documentElement.style.setProperty("--ac2",b);
@@ -1868,12 +2220,28 @@ function refreshProfileDisplay(){
 }
 $("profilename").value=localStorage.getItem("cv_profile_name")||"";
 refreshProfileDisplay();
-$("profilename").oninput=()=>{localStorage.setItem("cv_profile_name",$("profilename").value);refreshProfileDisplay()};
+$("profilename").oninput=()=>{localStorage.setItem("cv_profile_name",$("profilename").value);refreshProfileDisplay();if(typeof updateOvHero==="function")updateOvHero()};
 
 $("notif-toasts").checked=localStorage.getItem("cv_notif_toasts")!=="off";
 $("notif-toasts").onchange=()=>{localStorage.setItem("cv_notif_toasts",$("notif-toasts").checked?"on":"off")};
 $("notif-briefing").checked=localStorage.getItem("cv_notif_briefing")!=="off";
 $("notif-briefing").onchange=()=>{localStorage.setItem("cv_notif_briefing",$("notif-briefing").checked?"on":"off");updateBriefing()};
+
+$("aitest").onclick=async()=>{
+ $("aiteststatus").textContent="Checking…";
+ try{
+  const health=await api("/api/health");
+  $("aiteststatus").textContent=health.grokConfigured?"✓ Connected — using "+(health.aiProvider==="groq"?"Groq":"xAI/Grok")+".":"No AI key configured on the server — Ask/Summarize/Quiz are using the free local mode (this is fine, just not using a model).";
+ }catch(e){$("aiteststatus").textContent="Couldn't reach the server: "+e.message}
+};
+
+$("adminlink").value=location.origin+location.pathname;
+$("admincopylink").onclick=()=>copy($("adminlink").value);
+$("adminreset").onclick=()=>{
+ ["cv_profile_name","cv_accent","cv_notif_toasts","cv_notif_briefing"].forEach(k=>localStorage.removeItem(k));
+ toast("Local preferences reset.");
+ location.reload();
+};
 
 /* ---------------- boot ---------------- */
 function buildQuickGrid(){
@@ -1893,8 +2261,16 @@ function buildQuickGrid(){
   grid.appendChild(tile);
  });
 }
+function updateOvHero(){
+ const name=localStorage.getItem("cv_profile_name")||"";
+ const hr=new Date().getHours();
+ const salute=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+ $("ovgreet").textContent=salute+(name?", "+name:"")+" 👋";
+ $("ovdate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+}
 async function boot(){
  buildQuickGrid();
+ updateOvHero();
  const health=await api("/api/health").catch(()=>({grokConfigured:false}));
  $("grokstatus").textContent=health.grokConfigured?"An AI key ("+(health.aiProvider==="groq"?"Groq — free":"xAI/Grok")+") is configured on the server. AI features try it first for sharper answers, and fall back automatically to the free local version if it's ever unavailable.":"Running on the free, local version — no AI key is set, so Ask, Summarize and Quiz all use simple on-page text analysis instead. That costs nothing and needs no setup.";
  store("readonly",s=>s.get("data")).then(d=>{if(d)data=d;drawAll()});
