@@ -11,11 +11,6 @@
  --radius:6px;--shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px rgba(20,20,40,.06);
  --sidebar-w:236px;
 }
-.dark{
- --bg:#14151d;--panel:#1b1d27;--panel2:#20222e;--fg:#eef0f6;--mut:#9398ab;--line:#2b2e3c;
- --ac:#7b7fff;--ac2:#9a9dff;--ac-soft:#272a44;--ok:#36c98f;--warn:#e2995a;--danger:#ef6a62;
- --shadow:0 1px 2px rgba(0,0,0,.2),0 10px 30px rgba(0,0,0,.35);
-}
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.6 "Inter","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:"Inter","Segoe UI",system-ui,sans-serif;letter-spacing:-.01em}
@@ -24,7 +19,7 @@ h1,h2,h3{margin:0}
 .icon{width:18px;height:18px;flex:none}
 /* ---------- shell ---------- */
 #app{display:flex;min-height:100vh}
-nav.side{width:var(--sidebar-w);flex:none;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+nav.side{width:var(--sidebar-w);flex:none;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 20px}
 .brand .mark{width:30px;height:30px;border-radius:5px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex:none}
 .brand b{font-size:15.5px}
@@ -37,6 +32,8 @@ nav.side{width:var(--sidebar-w);flex:none;background:var(--panel);border-right:1
 .navitem:hover .icon,.navitem.on .icon{color:var(--ac2)}
 .navitem .count{margin-left:auto;font-size:11.5px;background:var(--panel2);color:var(--mut);border-radius:20px;padding:1px 7px}
 .navitem.on .count{background:#ffffff55;color:var(--ac2)}
+.navgroup-label{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--mut);text-transform:uppercase;padding:14px 12px 6px}
+.navgroup-label:first-of-type{padding-top:4px}
 .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
 main.view{flex:1;min-width:0;padding:28px 36px 60px;max-width:1100px}
 header.top{display:flex;align-items:center;gap:14px;margin-bottom:0;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:var(--radius);padding:20px 26px;box-shadow:var(--shadow);position:relative}
@@ -157,7 +154,7 @@ a{color:var(--ac2)}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:5px;font-size:13px;opacity:0;transform:translateY(8px);transition:.25s;z-index:60;max-width:320px}
 .toast.on{opacity:1;transform:translateY(0)}
 @media(max-width:820px){#app.on{flex-direction:column}nav.side{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:10px}
- .brand{display:none}.navitem{flex-direction:column;gap:4px;font-size:11px;white-space:nowrap}.navitem .count{display:none}.side-foot{display:none}
+ .brand{display:none}.navitem{flex-direction:column;gap:4px;font-size:11px;white-space:nowrap}.navitem .count{display:none}.side-foot{display:none}.navgroup-label{display:none}
  main.view{padding:18px}}
 @media(max-width:700px){
  header.top{flex-wrap:wrap}
@@ -186,6 +183,38 @@ a{color:var(--ac2)}
 .graphnode text{font:600 10.5px "Inter",sans-serif;fill:var(--fg)}
 .graphnode{cursor:pointer}
 .graphedge{stroke:var(--line);stroke-width:1.4}
+/* ---------- Settings ---------- */
+.settingsshell{display:flex;align-items:flex-start;gap:22px}
+.settingsnav{width:210px;flex:none;display:flex;flex-direction:column;gap:2px;position:sticky;top:18px}
+.setgrouplabel{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--mut);text-transform:uppercase;padding:14px 10px 6px}
+.setgrouplabel:first-child{padding-top:2px}
+.setcat{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:5px;cursor:pointer;color:var(--mut);font-weight:500;border:none;background:none;width:100%;text-align:left;font-size:13.5px}
+.setcat:hover{background:var(--panel2);color:var(--fg)}
+.setcat.on{background:var(--ac-soft);color:var(--ac2);font-weight:600}
+.settingsbody{flex:1;min-width:0}
+.setpane{display:none}
+.setpane.on{display:block}
+.profilehead{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.profileavatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;flex:none}
+.fieldrow{margin:14px 0}
+.fieldrow label{display:block;font-size:12.5px;font-weight:600;color:var(--mut);margin-bottom:5px}
+.accentswatch{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent;display:inline-block}
+.accentswatch.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--panel)}
+.togglerow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.togglerow:last-child{border-bottom:none}
+.switch{position:relative;width:40px;height:22px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switchtrack{position:absolute;inset:0;background:var(--line);border-radius:20px;cursor:pointer;transition:.18s}
+.switchtrack:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked+.switchtrack{background:var(--ac)}
+.switch input:checked+.switchtrack:before{transform:translateX(18px)}
+.intlist{display:flex;flex-direction:column;gap:10px}
+.introw{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:6px}
+.introw .iico{width:34px;height:34px;border-radius:6px;background:var(--panel2);display:flex;align-items:center;justify-content:center;flex:none;color:var(--ac2)}
+.intstatus{margin-left:auto;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:20px}
+.intstatus.live{background:#0d948822;color:var(--ok)}
+.intstatus.info{background:var(--panel2);color:var(--mut)}
+@media(max-width:820px){.settingsshell{flex-direction:column}.settingsnav{width:100%;flex-direction:row;flex-wrap:wrap;position:static}.setgrouplabel{display:none}}
 /* ---------- AI side panel ---------- */
 .aipanel-overlay{position:fixed;inset:0;background:rgba(10,10,20,.25);z-index:70;display:none}
 .aipanel-overlay.on{display:block}
@@ -200,20 +229,31 @@ a{color:var(--ac2)}
 <div id="app">
  <nav class="side">
   <div class="brand"><div class="mark">CV</div><b>ChatVault</b></div>
+
+  <div class="navgroup-label">Workspace</div>
   <button class="navitem on" data-v="overview"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Overview</button>
+
+  <div class="navgroup-label">Knowledge library</div>
   <button class="navitem" data-v="code"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3"/></svg>Code &amp; Syntax<span class="count" id="cnt-code"></span></button>
   <button class="navitem" data-v="docs"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/></svg>Documents<span class="count" id="cnt-docs"></span></button>
   <button class="navitem" data-v="links"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="12" r="3.3"/><circle cx="16" cy="12" r="3.3"/><path d="M10.5 12h3"/></svg>Links<span class="count" id="cnt-links"></span></button>
-  <button class="navitem" data-v="vault"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure Vault<span class="count" id="cnt-vault"></span></button>
+  <button class="navitem" data-v="wiki"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 4.5v18"/><path d="M8 7h8M8 10.5h8"/></svg>Wiki</button>
+
+  <div class="navgroup-label">Collaboration</div>
   <button class="navitem" data-v="tasks"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="9.5" y="4" width="6" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>Tasks &amp; Board<span class="count" id="cnt-tasksboard"></span></button>
   <button class="navitem" data-v="polls"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 7-7"/><path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11"/></svg>Checklists</button>
   <button class="navitem" data-v="kudos"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Kudos</button>
   <button class="navitem" data-v="standups"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.2 4.2l1.5 1.5M18.3 18.3l1.5 1.5M2 12h2.2M19.8 12H22M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></svg>Standups</button>
-  <button class="navitem" data-v="wiki"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 4.5v18"/><path d="M8 7h8M8 10.5h8"/></svg>Wiki</button>
+
+  <div class="navgroup-label">AI &amp; intelligence</div>
   <button class="navitem" data-v="studio"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><path d="M14 17.5h7M17.5 14v7"/></svg>AI Studio</button>
   <button class="navitem" data-v="graph"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2.3"/><circle cx="19" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><circle cx="19" cy="18" r="2.3"/><path d="M7 7l9 9.5M12 15.8V8M14 6h3"/></svg>Knowledge Graph</button>
   <button class="navitem" data-v="ai"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18 9.3l-4.2 1.7L12 16l-1.8-5-4.2-1.7 4.2-1.7z"/></svg>AI Assistant</button>
+
+  <div class="navgroup-label">Management</div>
+  <button class="navitem" data-v="vault"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure Vault<span class="count" id="cnt-vault"></span></button>
   <button class="navitem" data-v="settings"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
+
   <div class="side-foot">
   </div>
  </nav>
@@ -515,15 +555,92 @@ a{color:var(--ac2)}
   </section>
 
   <section class="section" id="sec-settings">
-   <div class="panel">
-    <h3>AI Assistant</h3>
-    <p class="mut" id="grokstatus" style="margin-top:-4px"></p>
-    <p class="mut" style="font-size:12.5px">Ask, Summarize and Quiz work fully free right now, using your saved items and simple on-page text analysis — no API key, no payment, nothing to set up. For sharper, model-written answers instead, get a free API key (no credit card) at <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a> and add it to the server's <code>.env</code> as <code>GROQ_API_KEY</code> — those three features will start using it automatically, and fall straight back to the free version if it's ever unavailable.</p>
-   </div>
-   <div class="panel">
-    <h3>Data</h3>
-    <p class="mut" style="margin-top:-4px">Everything you save lives only in this browser's local storage — nothing is uploaded anywhere except the text you explicitly ask the AI assistant about.</p>
-    <div class="row"><button class="btn d" id="wipe">Delete all saved data</button></div>
+   <div class="settingsshell">
+    <div class="settingsnav" id="settingsnav">
+     <div class="setgrouplabel">Personal</div>
+     <button class="setcat on" data-sc="profile">My Profile</button>
+     <button class="setcat" data-sc="appearance">Appearance</button>
+     <button class="setcat" data-sc="notifications">Notifications</button>
+     <div class="setgrouplabel">AI &amp; intelligence</div>
+     <button class="setcat" data-sc="ai">AI Configuration</button>
+     <div class="setgrouplabel">Workspace</div>
+     <button class="setcat" data-sc="integrations">Integrations</button>
+     <button class="setcat" data-sc="data">Security &amp; Data</button>
+    </div>
+
+    <div class="settingsbody">
+
+     <div class="setpane on" data-sp="profile">
+      <div class="panel">
+       <h3>My Profile</h3>
+       <div class="profilehead">
+        <div class="profileavatar" id="profileavatar">?</div>
+        <div><div style="font-weight:700;font-size:15px" id="profilenamedisplay">—</div><div class="mut" style="font-size:12.5px">Workspace member · no sign-in required here</div></div>
+       </div>
+       <div class="fieldrow">
+        <label for="profilename">Display name</label>
+        <input class="in" id="profilename" placeholder="e.g. Giri">
+       </div>
+       <p class="mut" style="font-size:12.5px">Saved only in this browser (no account, no server-side profile) — used to label your kudos, standups and comments.</p>
+      </div>
+     </div>
+
+     <div class="setpane" data-sp="appearance">
+      <div class="panel">
+       <h3>Appearance</h3>
+       <p class="mut" style="margin-top:-4px;font-size:12.5px">ChatVault is light-themed, end to end — pick an accent colour to make it yours.</p>
+       <div class="fieldrow">
+        <label>Accent colour</label>
+        <div class="row" id="accentswatches" style="gap:10px"></div>
+       </div>
+      </div>
+     </div>
+
+     <div class="setpane" data-sp="notifications">
+      <div class="panel">
+       <h3>Notifications</h3>
+       <div class="togglerow">
+        <div><div style="font-weight:600">In-app toast notifications</div><div class="mut" style="font-size:12.5px">Little confirmation pop-ups after saving, deleting or updating something</div></div>
+        <label class="switch"><input type="checkbox" id="notif-toasts" checked><span class="switchtrack"></span></label>
+       </div>
+       <div class="togglerow">
+        <div><div style="font-weight:600">Knowledge briefing on Overview</div><div class="mut" style="font-size:12.5px">The one-line summary of saved items, open tasks and board issues</div></div>
+        <label class="switch"><input type="checkbox" id="notif-briefing" checked><span class="switchtrack"></span></label>
+       </div>
+      </div>
+     </div>
+
+     <div class="setpane" data-sp="ai">
+      <div class="panel">
+       <h3>AI Configuration</h3>
+       <p class="mut" id="grokstatus" style="margin-top:-4px"></p>
+       <p class="mut" style="font-size:12.5px">Ask, Summarize and Quiz work fully free right now, using your saved items and simple on-page text analysis — no API key, no payment, nothing to set up. For sharper, model-written answers instead, get a free API key (no credit card) at <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a> and add it to the server's <code>.env</code> as <code>GROQ_API_KEY</code> — those three features will start using it automatically, and fall straight back to the free version if it's ever unavailable.</p>
+       <p class="mut" style="font-size:12.5px">The AI key lives only in the server's environment file — it's never sent to the browser, so there's nothing to type or paste here.</p>
+      </div>
+     </div>
+
+     <div class="setpane" data-sp="integrations">
+      <div class="panel">
+       <h3>Integrations</h3>
+       <p class="mut" style="margin-top:-4px;font-size:12.5px">ChatVault is self-hosted and link-based on purpose — no org-wide admin consent or OAuth app review needed to use it.</p>
+       <div class="intlist">
+        <div class="introw"><div class="iico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></div><div><div style="font-weight:600">Microsoft Teams</div><div class="mut" style="font-size:12.5px">Runs as a personal tab (iframe) — no Graph API permissions requested</div></div><div class="intstatus live">Active</div></div>
+        <div class="introw"><div class="iico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 18c-4-2-4-10 0-12M15 18c4-2 4-10 0-12M3 12h18"/></svg></div><div><div style="font-weight:600">GitHub</div><div class="mut" style="font-size:12.5px">Source of truth for the app's code — every change is a commit</div></div><div class="intstatus live">Connected</div></div>
+        <div class="introw"><div class="iico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg></div><div><div style="font-weight:600">Render</div><div class="mut" style="font-size:12.5px">Hosts the live app — auto-deploys on every push to GitHub</div></div><div class="intstatus live">Deployed</div></div>
+        <div class="introw"><div class="iico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 6l-10 7L2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></div><div><div style="font-weight:600">Email / Outlook</div><div class="mut" style="font-size:12.5px">Not connected — no org admin approval has been requested</div></div><div class="intstatus info">Not set up</div></div>
+       </div>
+      </div>
+     </div>
+
+     <div class="setpane" data-sp="data">
+      <div class="panel">
+       <h3>Security &amp; Data</h3>
+       <p class="mut" style="margin-top:-4px;font-size:12.5px">There's no login and no server-side database here — everything you save lives only in this browser's local storage, nothing is uploaded anywhere except the text you explicitly ask the AI assistant about. Treat anyone with the app's link as having full access.</p>
+       <div class="row"><button class="btn d" id="wipe">Delete all saved data</button></div>
+      </div>
+     </div>
+
+    </div>
    </div>
   </section>
  </main>
@@ -544,7 +661,7 @@ a{color:var(--ac2)}
 
 <script>
 const $=id=>document.getElementById(id);
-function toast(msg){const t=$("toast");t.textContent=msg;t.className="toast on";clearTimeout(toast._t);toast._t=setTimeout(()=>t.className="toast",2600)}
+function toast(msg){if(localStorage.getItem("cv_notif_toasts")==="off")return;const t=$("toast");t.textContent=msg;t.className="toast on";clearTimeout(toast._t);toast._t=setTimeout(()=>t.className="toast",2600)}
 
 /* ---------------- api (no login — open to anyone with the URL) ---------------- */
 async function api(path,opts){
@@ -757,6 +874,7 @@ function drawAll(){
 function updateBriefing(){
  const panel=$("briefingpanel"),text=$("briefingtext");
  if(!panel||!text)return;
+ if(localStorage.getItem("cv_notif_briefing")==="off"){panel.style.display="none";return}
  const total=data.items.filter(x=>x.type!=="Vault").length;
  const openTasks=(typeof lastTasks!=="undefined"?lastTasks:[]).filter(t=>t.status!=="done").length;
  const openBoard=(typeof lastBoard!=="undefined"?lastBoard:[]).filter(b=>b.status!=="done").length;
@@ -1644,6 +1762,49 @@ $("qa-link").onclick=()=>{$("paste").focus();$("paste").placeholder="Paste a lin
 $("qa-code").onclick=()=>{$("paste").focus();$("paste").placeholder="Paste code, a query, config or markup"};
 $("qa-task").onclick=()=>{document.querySelector('.navitem[data-v="tasks"]').click();$("taskinput").focus()};
 $("qa-ask").onclick=openAiPanel;
+
+/* ---------------- Settings page ---------------- */
+document.querySelectorAll('.setcat[data-sc]').forEach(c=>c.onclick=()=>{
+ document.querySelectorAll('.setcat[data-sc]').forEach(x=>x.classList.remove('on'));c.classList.add('on');
+ document.querySelectorAll('.setpane[data-sp]').forEach(p=>p.classList.toggle('on',p.dataset.sp===c.dataset.sc));
+});
+
+const ACCENTS=[["#6d5bd0","#4f3fae"],["#2563eb","#1d4ed8"],["#0d9488","#0b7a70"],["#c9742a","#a85f20"],["#d6453d","#b8362f"],["#16a34a","#117a33"]];
+function applyAccent(a,b,persist){
+ document.documentElement.style.setProperty("--ac",a);
+ document.documentElement.style.setProperty("--ac2",b);
+ document.documentElement.style.setProperty("--ac-soft",a+"22");
+ if(persist)localStorage.setItem("cv_accent",a+","+b);
+}
+function renderAccentSwatches(){
+ const wrap=$("accentswatches");if(!wrap)return;
+ wrap.innerHTML="";
+ const saved=localStorage.getItem("cv_accent");
+ ACCENTS.forEach(([a,b])=>{
+  const sw=document.createElement("button");
+  sw.className="accentswatch"+(saved===a+","+b?" on":"");
+  sw.style.background="linear-gradient(135deg,"+a+","+b+")";
+  sw.title=a;
+  sw.onclick=()=>{applyAccent(a,b,true);wrap.querySelectorAll(".accentswatch").forEach(s=>s.classList.remove("on"));sw.classList.add("on")};
+  wrap.append(sw);
+ });
+}
+renderAccentSwatches();
+(function(){const saved=localStorage.getItem("cv_accent");if(saved){const parts=saved.split(",");applyAccent(parts[0],parts[1],false)}})();
+
+function refreshProfileDisplay(){
+ const name=localStorage.getItem("cv_profile_name")||"";
+ $("profilenamedisplay").textContent=name||"Set your name below";
+ $("profileavatar").textContent=(name.trim()[0]||"?").toUpperCase();
+}
+$("profilename").value=localStorage.getItem("cv_profile_name")||"";
+refreshProfileDisplay();
+$("profilename").oninput=()=>{localStorage.setItem("cv_profile_name",$("profilename").value);refreshProfileDisplay()};
+
+$("notif-toasts").checked=localStorage.getItem("cv_notif_toasts")!=="off";
+$("notif-toasts").onchange=()=>{localStorage.setItem("cv_notif_toasts",$("notif-toasts").checked?"on":"off")};
+$("notif-briefing").checked=localStorage.getItem("cv_notif_briefing")!=="off";
+$("notif-briefing").onchange=()=>{localStorage.setItem("cv_notif_briefing",$("notif-briefing").checked?"on":"off");updateBriefing()};
 
 /* ---------------- boot ---------------- */
 function buildQuickGrid(){
