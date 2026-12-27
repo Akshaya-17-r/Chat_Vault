@@ -316,8 +316,6 @@ a{color:var(--ac2)}
     <div class="ovhero-brief" id="briefingpanel" style="display:none"><span id="briefingtext"></span></div>
    </div>
    <div class="pulse" id="stats"></div>
-   <h3 style="margin:20px 0 10px">Jump to a space</h3>
-   <div class="quickgrid" id="quickgrid"></div>
    <div class="analyticsgrid">
     <div class="panel" id="analyticspanel">
      <h3>By type</h3>
@@ -2244,23 +2242,6 @@ $("adminreset").onclick=()=>{
 };
 
 /* ---------------- boot ---------------- */
-function buildQuickGrid(){
- const grid=$("quickgrid");grid.innerHTML="";
- document.querySelectorAll('.navitem[data-v]').forEach(b=>{
-  const v=b.dataset.v;
-  if(v==="overview"||v==="settings")return;
-  const icon=b.querySelector("svg").outerHTML;
-  // Note: boot() (and so buildQuickGrid) runs before TITLES is assigned
-  // further down this script, so this reads the nav label directly
-  // rather than looking it up in TITLES.
-  const label=b.textContent.replace(/\d+$/,"").trim();
-  const tile=document.createElement("button");
-  tile.className="quicktile";
-  tile.innerHTML=`<span class="qicon">${icon}</span><span><span class="qlabel">${label}</span><br><span class="qcount">Open →</span></span>`;
-  tile.onclick=()=>b.click();
-  grid.appendChild(tile);
- });
-}
 function updateOvHero(){
  const name=localStorage.getItem("cv_profile_name")||"";
  const hr=new Date().getHours();
@@ -2269,7 +2250,6 @@ function updateOvHero(){
  $("ovdate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
 }
 async function boot(){
- buildQuickGrid();
  updateOvHero();
  const health=await api("/api/health").catch(()=>({grokConfigured:false}));
  $("grokstatus").textContent=health.grokConfigured?"An AI key ("+(health.aiProvider==="groq"?"Groq — free":"xAI/Grok")+") is configured on the server. AI features try it first for sharper answers, and fall back automatically to the free local version if it's ever unavailable.":"Running on the free, local version — no AI key is set, so Ask, Summarize and Quiz all use simple on-page text analysis instead. That costs nothing and needs no setup.";
