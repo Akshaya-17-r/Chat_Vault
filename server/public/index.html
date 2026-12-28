@@ -90,13 +90,23 @@ header.top .iconbtn:hover{background:var(--line)}
 .btn.p:hover{filter:brightness(1.08)}
 .btn.d{color:var(--danger)}
 .chip{border:1px solid var(--line);background:var(--panel2);border-radius:20px;padding:5px 12px;cursor:pointer;font-size:12.5px}
-.tbgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.toolgroup{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
-.toolgroup-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.toolgroup-icon{width:32px;height:32px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff}
-.toolgroup-title{font-size:13.5px;font-weight:700}
-.toolgroup-count{margin-left:auto;font-size:11px;color:var(--mut);background:var(--panel2);border-radius:20px;padding:2px 9px}
-.toolgroup-chips{display:flex;flex-wrap:wrap;gap:7px}
+.tbgroups{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+@media(max-width:1100px){.tbgroups{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){.tbgroups{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.tbgroups{grid-template-columns:1fr}}
+#list-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+#list-links .card{margin-bottom:0}
+.toolgroup{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.toolgroup-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.toolgroup-icon{width:30px;height:30px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.toolgroup-title{font-size:12.5px;font-weight:700}
+.toolgroup-count{margin-left:auto;font-size:10.5px;color:var(--mut);background:var(--panel2);border-radius:20px;padding:2px 8px}
+.toolgroup-chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.toolgroup-chips .chip{font-size:11.5px;padding:4px 9px}
+.toolgroup-viewall{margin-top:10px;background:none;border:none;color:var(--brand,#6d5bd0);font-size:12px;font-weight:600;cursor:pointer;text-align:left;padding:0}
+.tbfulllist{display:flex;flex-wrap:wrap;gap:8px}
+.tbmodal-backdrop{position:fixed;inset:0;background:rgba(15,15,25,.5);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px}
+.tbmodal{background:var(--panel);border-radius:var(--radius);box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:720px;width:100%;max-height:88vh;overflow:auto;padding:22px}
 .chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:18px;box-shadow:var(--shadow)}
 .guidepreview{background:#fff;border:1px solid var(--line);border-radius:7px;padding:28px 32px;max-height:520px;overflow:auto;font-size:14px;line-height:1.6}
@@ -153,6 +163,26 @@ header.top .iconbtn:hover{background:var(--line)}
 /* Paper mockup */
 .tplmock.m-paper .tplmock-h1{background:#1d1f2b;height:8px}
 .tplmock.m-paper .tplmock-h2{background:none;border-bottom:1px solid #ccc;border-radius:0;width:50%;height:1px;margin-bottom:9px}
+/* Coral (solid) */
+.tplmock.m-coral{background:#fff5f5;border-color:#fecaca}
+.tplmock.m-coral .tplmock-h1{background:#e11d48}
+.tplmock.m-coral .tplmock-h2{background:#fda4af;width:46%}
+.tplmock.m-coral .tplmock-ln{background:#fecdd3}
+/* Emerald (solid) */
+.tplmock.m-emerald{background:#f0fdf4;border-color:#bbf7d0}
+.tplmock.m-emerald .tplmock-h1{background:#059669}
+.tplmock.m-emerald .tplmock-h2{background:#6ee7b7;width:46%}
+.tplmock.m-emerald .tplmock-ln{background:#bbf7d0}
+/* Violet Mix (gradient) */
+.tplmock.m-violetmix{position:relative;background:#faf5ff;border-color:#e9d5ff}
+.tplmock.m-violetmix::before{content:"";position:absolute;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,#9333ea,#ec4899,#f59e0b)}
+.tplmock.m-violetmix .tplmock-h1{background:linear-gradient(90deg,#9333ea,#ec4899);margin-top:6px}
+.tplmock.m-violetmix .tplmock-h2{background:#f59e0b;width:40%}
+/* Ocean (solid) */
+.tplmock.m-ocean{background:#eff6ff;border-color:#bfdbfe}
+.tplmock.m-ocean .tplmock-h1{background:#2563eb}
+.tplmock.m-ocean .tplmock-h2{background:#93c5fd;width:46%}
+.tplmock.m-ocean .tplmock-ln{background:#bfdbfe}
 .beautgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .beautcol textarea{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;resize:vertical}
 .beautlbl{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
@@ -440,7 +470,6 @@ a{color:var(--ac2)}
 
   <div class="navgroup-label">AI &amp; intelligence</div>
   <button class="navitem" data-v="studio"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><path d="M14 17.5h7M17.5 14v7"/></svg>AI Studio</button>
-  <button class="navitem" data-v="graph"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2.3"/><circle cx="19" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><circle cx="19" cy="18" r="2.3"/><path d="M7 7l9 9.5M12 15.8V8M14 6h3"/></svg>Knowledge Graph</button>
   <button class="navitem" data-v="ai"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18 9.3l-4.2 1.7L12 16l-1.8-5-4.2-1.7 4.2-1.7z"/></svg>AI Assistant</button>
 
   <div class="navgroup-label">Management</div>
@@ -493,7 +522,7 @@ a{color:var(--ac2)}
     <h3>Add something yourself</h3>
     <p class="mut" style="margin-top:-6px">Paste a query, code, config, link or notes — several at once get split into separate cards. It's auto-sorted onto the right page by what it looks like.</p>
     <textarea id="paste" rows="4" placeholder="Paste a query, code, config, link or notes…"></textarea>
-    <div class="row" style="margin-top:10px"><button class="btn p" id="add">Save</button><button class="btn" id="pickfile">Upload file</button><input id="file" type="file" multiple style="display:none"></div>
+    <div class="row" style="margin-top:10px"><button class="btn p" id="add">Save</button><input id="file" type="file" multiple style="display:none"></div>
     <div class="mut statusline" id="status" style="margin-top:8px;font-size:12.5px"></div>
    </div>
 
@@ -575,13 +604,10 @@ a{color:var(--ac2)}
   </section>
 
   <section class="section" id="sec-docs">
-   <div class="panel">
-    <h3>Add a document</h3>
-    <textarea id="pastedocs" rows="3" placeholder="Paste notes or text, or upload a file"></textarea>
-    <div class="row" style="margin-top:10px"><button class="btn p" id="adddocs">Save</button><button class="btn" id="pickfiledocs">Upload file</button></div>
-    <div class="mut statusline" id="docstatus" style="margin-top:8px;font-size:12.5px"></div>
-   </div>
-
+   <textarea id="pastedocs" rows="3" style="display:none"></textarea>
+   <button id="adddocs" style="display:none"></button>
+   <button id="pickfiledocs" style="display:none"></button>
+   <div class="mut statusline" id="docstatus" style="display:none"></div>
    <div class="panel">
     <h3>Create a guide from a template</h3>
     <p class="mut" style="margin-top:-6px">Paste raw notes, a transcript, or a spec — pick a template and it's turned into a structured guide you can save here, or download as PDF, PPTX or an image. Need a decision table instead? <button class="btn" id="opendmnfromdocs" style="padding:2px 10px">Open DMN Builder →</button></p>
@@ -606,6 +632,7 @@ a{color:var(--ac2)}
     </div>
    </div>
 
+   <div class="row" style="margin:4px 0 10px"><input id="docsq" class="in" style="flex:1" placeholder="Search your saved documents…"></div>
    <div id="list-docs"></div>
   </section>
 
@@ -726,8 +753,16 @@ a{color:var(--ac2)}
     <input id="tbsearch" class="in" style="width:100%;margin-bottom:10px" placeholder="Search tools…">
     <div class="row" id="tbcats" style="flex-wrap:wrap;margin-bottom:12px"></div>
     <div class="tbgroups" id="tblist"></div>
+    <div id="tbviewall" style="display:none">
+     <button class="btn" id="tbviewallback" style="margin-bottom:12px">← Back to all groups</button>
+     <h4 id="tbviewalltitle" style="margin:0 0 10px"></h4>
+     <div class="tbfulllist" id="tbviewalllist"></div>
+    </div>
    </div>
 
+   <div class="tbmodal-backdrop" id="tbmodalbackdrop" style="display:none"><div class="tbmodal" id="tbmodalbox"></div></div>
+
+   <div id="tbdetailanchor"></div>
    <div class="panel" id="tbdetailwrap" style="display:none">
     <h4 id="tbname" style="margin:0 0 4px"></h4>
     <p class="mut" id="tbdesc" style="font-size:12.5px;margin:0 0 10px"></p>
@@ -928,21 +963,6 @@ a{color:var(--ac2)}
      </div>
      <div class="dmntablewrap"><table class="dmntable" id="dmntable"></table></div>
     </div>
-   </div>
-  </section>
-
-  <section class="section" id="sec-graph">
-   <div class="panel">
-    <h3>Knowledge Graph</h3>
-    <p class="mut" style="margin-top:-6px">How what you've saved connects — matched by shared words across code, docs, links, tasks, board issues, checklists, whiteboards and more.</p>
-    <select id="graphfocus" class="in"></select>
-   </div>
-   <div class="panel">
-    <div id="graphsvgwrap" style="overflow:auto"></div>
-   </div>
-   <div class="panel">
-    <h3>Related items</h3>
-    <div id="graphrelated"></div>
    </div>
   </section>
 
@@ -1335,7 +1355,10 @@ function drawAll(){
  );
  const hit=search(all).sort((a,b)=>(b.when||"").localeCompare(a.when||""));
  $("list-overview").replaceChildren(...renderList(hit.slice(0,40)));
- $("list-docs").replaceChildren(...renderList(hit.filter(x=>x.type==="File")));
+ const docsq=($("docsq")?.value||"").trim().toLowerCase();
+ let docHits=hit.filter(x=>x.type==="File");
+ if(docsq)docHits=docHits.filter(x=>((x.name||"")+" "+(x.text||"")).toLowerCase().includes(docsq));
+ $("list-docs").replaceChildren(...renderList(docHits));
  $("list-links").replaceChildren(...renderList(hit.filter(x=>x.type==="Link")));
  $("list-vault").replaceChildren(...renderList(hit.filter(x=>x.type==="Vault")));
  drawCodeChips(hit);
@@ -1386,9 +1409,10 @@ function drawCodeChips(hit){
  $("list-code").replaceChildren(...renderList(items));
 }
 $("q").oninput=drawAll;
+$("docsq").oninput=drawAll;
 
 /* ---------------- nav ---------------- */
-const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Task Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],whiteboard:["Whiteboard","A freeform canvas — pen, sticky notes, shapes and templates, everyone with the link can edit"],calendar:["Calendar","Add notes to any day — shared, no reminders"],toolbox:["Toolbox","Instant formatters, validators, converters, file/PDF tools and generators — all client-side"],beautifier:["Beautifier","Paste clumsy or minified code — get it neatly formatted"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],graph:["Knowledge Graph","How your saved items connect to each other"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
+const TITLES={overview:["Overview","Everything you've saved, at a glance"],code:["Code & Syntax","Queries, scripts, config and markup"],docs:["Documents","Uploaded files with AI or heuristic summaries"],links:["Links","Saved URLs"],vault:["Secure Vault","Saved locally in your browser, plain text, never transmitted"],tasks:["Task Board","A shared kanban for tasks, plus a Jira-style issue tracker — everyone with the link sees the same thing"],polls:["Checklists","A reusable, shared checklist — everyone with the link sees the same one"],whiteboard:["Whiteboard","A freeform canvas — pen, sticky notes, shapes and templates, everyone with the link can edit"],calendar:["Calendar","Add notes to any day — shared, no reminders"],toolbox:["Toolbox","Instant formatters, validators, converters, file/PDF tools and generators — all client-side"],beautifier:["Beautifier","Paste clumsy or minified code — get it neatly formatted"],studio:["AI Studio","Upload or paste a BPMN workflow, JSON or SQL — view it, ask AI about it"],ai:["AI Assistant","Free, local — ask questions, summarize, or generate a quiz from what you've saved or pasted"],settings:["Settings",""]};
 document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".navitem[data-v]").forEach(x=>x.classList.remove("on"));b.classList.add("on");
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
@@ -1397,7 +1421,6 @@ document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  if(b.dataset.v==="tasks"){loadTasks();loadBoard();}
  if(b.dataset.v==="polls")loadChecklists();
  if(b.dataset.v==="whiteboard"){$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards();}
- if(b.dataset.v==="graph")loadKnowledgeGraph();
  if(b.dataset.v==="calendar")renderCalendar();
 });
 
@@ -1416,7 +1439,6 @@ async function saveFromPaste(taId){
 }
 $("add").onclick=()=>saveFromPaste("paste");
 $("adddocs").onclick=()=>saveFromPaste("pastedocs");
-$("pickfile").onclick=()=>$("file").click();
 $("pickfiledocs").onclick=()=>$("file").click();
 $("file").onchange=async()=>{
  const when=new Date().toISOString();let n=0;const files=[...$("file").files];
@@ -1435,6 +1457,10 @@ const DOC_GUIDE_TEMPLATES=[
  ["slate","Slate Terminal","Structure this as API documentation: endpoint summary, request/response shape, fields table as a bullet list, and example usage.","Dark card, monospace"],
  ["sunrise","Sunrise","Structure this as a step-by-step setup guide: prerequisites, numbered setup steps, configuration, and troubleshooting.","Warm gradient sections"],
  ["paper","Classic Paper","Structure this into a clear guide with a short overview and logical sections.","Minimal serif, plain rules"],
+ ["coral","Coral","Structure this as a KT handover note: context, what changed, what to watch, and who owns it next.","Solid coral/rose"],
+ ["emerald","Emerald","Structure this as a release/runbook note: what shipped, how to verify, rollback steps.","Solid emerald green"],
+ ["violetmix","Violet Mix","Structure this as a feature brief: goal, approach, open questions, next steps.","Multi-colour gradient banner"],
+ ["ocean","Ocean","Structure this as a troubleshooting guide: symptom, cause, fix, prevention.","Solid ocean blue"],
 ];
 let docGuideTemplate="aurora",docGuideMarkdown="";
 function renderDocTemplates(){
@@ -1958,12 +1984,6 @@ const TOOLBOX_TOOLS=[
  {id:"html-text",cat:"Convert",name:"HTML → Plain Text",desc:"Strips all HTML tags, keeping just the text.",run:i=>tbHtmlToText(i)},
  {id:"ts-date",cat:"Convert",name:"Timestamp → Date",desc:"Converts a Unix timestamp (seconds or ms) to an ISO date.",run:i=>{const n=Number(i.trim());if(isNaN(n))throw new Error("Not a number");return new Date(n<2e10?n*1000:n).toISOString()}},
  {id:"date-ts",cat:"Convert",name:"Date → Timestamp",desc:"Converts a date string to a Unix timestamp (seconds).",run:i=>{const d=new Date(i.trim());if(isNaN(d.getTime()))throw new Error("Not a valid date");return String(Math.floor(d.getTime()/1000))}},
- {id:"px-rem",cat:"Convert",name:"px → rem Converter",desc:"Converts px values (one per line) to rem.",params:[{id:"base",label:"Base font size (px)",default:"16"}],run:(i,p)=>{const base=parseFloat(p.base)||16;return i.split("\n").map(l=>{const n=parseFloat(l);return isNaN(n)?l:(n/base)+"rem"}).join("\n")}},
- {id:"rem-px",cat:"Convert",name:"rem → px Converter",desc:"Converts rem values (one per line) to px.",params:[{id:"base",label:"Base font size (px)",default:"16"}],run:(i,p)=>{const base=parseFloat(p.base)||16;return i.split("\n").map(l=>{const n=parseFloat(l);return isNaN(n)?l:(n*base)+"px"}).join("\n")}},
- {id:"hex-rgb",cat:"Convert",name:"HEX → RGB",desc:"Converts a hex color (#rrggbb) to rgb().",run:i=>{const c=tbHexToRgb(i);return `rgb(${c.r}, ${c.g}, ${c.b})`}},
- {id:"rgb-hex",cat:"Convert",name:"RGB → HEX",desc:"Converts rgb values (r,g,b) to a hex color.",run:i=>tbRgbToHex(tbParseRgbLine(i))},
- {id:"hex-hsl",cat:"Convert",name:"HEX → HSL",desc:"Converts a hex color to hsl().",run:i=>{const hsl=tbRgbToHsl(tbHexToRgb(i));return `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`}},
- {id:"hsl-hex",cat:"Convert",name:"HSL → HEX",desc:"Converts h,s,l values to a hex color.",run:i=>{const m=i.match(/(\d+)[,\s]+(\d+)%?[,\s]+(\d+)%?/);if(!m)throw new Error("Expected h,s,l");return tbRgbToHex(tbHslToRgb({h:+m[1],s:+m[2],l:+m[3]}))}},
  {id:"html-entity-enc",cat:"Convert",name:"HTML Entity Encoder",desc:"Escapes text as HTML entities.",run:i=>{const d=document.createElement("div");d.textContent=i;return d.innerHTML}},
  {id:"html-entity-dec",cat:"Convert",name:"HTML Entity Decoder",desc:"Unescapes HTML entities back to text.",run:i=>{const d=document.createElement("div");d.innerHTML=i;return d.textContent}},
  {id:"unicode-enc",cat:"Convert",name:"Unicode Encoder",desc:"Encodes text as \\uXXXX escape sequences.",run:i=>[...i].map(c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0")).join("")},
@@ -1974,6 +1994,27 @@ const TOOLBOX_TOOLS=[
  {id:"hex-dec",cat:"Convert",name:"Hex Decoder",desc:"Decodes space-separated hex bytes back to text.",run:i=>i.trim().split(/\s+/).map(h=>String.fromCharCode(parseInt(h,16))).join("")},
  {id:"jwt-decode",cat:"Convert",name:"JWT Decoder",desc:"Decodes a JWT's header and payload (does not verify the signature).",run:i=>{const parts=i.trim().split(".");if(parts.length<2)throw new Error("Not a JWT (expected 3 dot-separated parts)");const dec=s=>decodeURIComponent(atob(s.replace(/-/g,"+").replace(/_/g,"/")).split("").map(c=>"%"+c.charCodeAt(0).toString(16).padStart(2,"0")).join(""));return "Header:\n"+JSON.stringify(JSON.parse(dec(parts[0])),null,2)+"\n\nPayload:\n"+JSON.stringify(JSON.parse(dec(parts[1])),null,2)}},
  {id:"slug",cat:"Convert",name:"Slug Generator",desc:"Turns text into a URL-friendly slug.",run:i=>i.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")},
+ {id:"currency-conv",cat:"Convert",name:"Currency Converter",desc:"Converts an amount between currencies (e.g. 100 USD to INR).",params:[{id:"from",label:"From (e.g. USD)",default:"USD"},{id:"to",label:"To (e.g. INR)",default:"INR"}],run:async(i,p)=>{
+   const amt=parseFloat(i.trim());
+   if(isNaN(amt))throw new Error("Enter a numeric amount");
+   const from=(p.from||"USD").trim().toUpperCase(),to=(p.to||"INR").trim().toUpperCase();
+   const FALLBACK={USD:1,INR:83.3,EUR:0.92,GBP:0.79,JPY:149.5,AUD:1.52,CAD:1.36,SGD:1.34,AED:3.67,CNY:7.2,CHF:0.88};
+   try{
+     const r=await fetch(`https://api.exchangerate-api.com/v4/latest/${from}`);
+     if(!r.ok)throw new Error("bad response");
+     const data=await r.json();
+     const rate=data.rates&&data.rates[to];
+     if(!rate)throw new Error("rate not found");
+     return `${amt} ${from} = ${(amt*rate).toFixed(2)} ${to}\n(live rate: 1 ${from} = ${rate} ${to})`;
+   }catch(e){
+     if(FALLBACK[from]&&FALLBACK[to]){
+       const usd=amt/FALLBACK[from];
+       const converted=usd*FALLBACK[to];
+       return `${amt} ${from} = ${converted.toFixed(2)} ${to}\n(offline approximate rate — live lookup unavailable)`;
+     }
+     throw new Error("Could not convert — unknown currency code and no offline rate available");
+   }
+ }},
  {id:"word-count",cat:"Text tools",name:"Word Counter",desc:"Counts words in the input.",run:i=>{const words=i.trim().split(/\s+/).filter(Boolean);return `${words.length} word${words.length===1?"":"s"}`}},
  {id:"char-count",cat:"Text tools",name:"Character Counter",desc:"Counts characters, with and without whitespace.",run:i=>`${i.length} characters (${i.replace(/\s/g,"").length} without whitespace)`},
  {id:"dedupe-lines",cat:"Text tools",name:"Remove Duplicate Lines",desc:"Removes repeated lines, keeping the first occurrence.",run:i=>{const seen=new Set();return i.split("\n").filter(l=>{if(seen.has(l))return false;seen.add(l);return true}).join("\n")}},
@@ -1989,10 +2030,6 @@ const TOOLBOX_TOOLS=[
  {id:"string-gen",cat:"Generate",name:"Random String Generator",desc:"Generates a random alphanumeric string.",params:[{id:"length",label:"Length",default:"16"}],run:(i,p)=>{const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";const len=Math.max(1,Math.min(256,parseInt(p.length,10)||16));const arr=new Uint32Array(len);crypto.getRandomValues(arr);return Array.from(arr,v=>chars[v%chars.length]).join("")}},
  {id:"number-gen",cat:"Generate",name:"Random Number Generator",desc:"Generates a random whole number in a range.",params:[{id:"min",label:"Min",default:"1"},{id:"max",label:"Max",default:"100"}],run:(i,p)=>{const min=parseInt(p.min,10)||0,max=parseInt(p.max,10)||100;return String(Math.floor(Math.random()*(max-min+1))+min)}},
  {id:"hash-gen",cat:"Generate",name:"Hash Generator",desc:"Computes a cryptographic hash of the input text.",params:[{id:"algo",label:"Algorithm (SHA-1/SHA-256/SHA-384/SHA-512)",default:"SHA-256"}],run:async(i,p)=>{const algo=/^SHA-(1|256|384|512)$/i.test(p.algo.trim())?p.algo.trim().toUpperCase():"SHA-256";const buf=await crypto.subtle.digest(algo,new TextEncoder().encode(i));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("")}},
- {id:"color-palette",cat:"Generate",name:"Color Palette Generator",desc:"Generates 5 tints and shades from a base hex color.",run:i=>{const base=tbHexToRgb(i);const steps=[-40,-20,0,20,40];return steps.map(s=>{const mix=c=>Math.max(0,Math.min(255,c+s*2.55));return tbRgbToHex({r:mix(base.r),g:mix(base.g),b:mix(base.b)})}).join("\n")}},
- {id:"gradient-gen",cat:"Generate",name:"CSS Gradient Generator",desc:"Builds a CSS linear-gradient from two colors (e.g. #6d5bd0,#0d9488,90).",run:i=>{const parts=tbSplitCommas(i);const[c1,c2,angle]=parts;if(!c1||!c2)throw new Error("Expected color1,color2[,angle]");return `linear-gradient(${angle||"90"}deg, ${c1}, ${c2})`}},
- {id:"boxshadow-gen",cat:"Generate",name:"Box Shadow Generator",desc:"Builds a CSS box-shadow (x,y,blur,spread,color).",run:i=>{const parts=tbSplitCommas(i);const[x,y,blur,spread,color]=parts;if(x===undefined||y===undefined)throw new Error("Expected x,y,blur,spread,color");return `box-shadow: ${x||0}px ${y||0}px ${blur||0}px ${spread||0}px ${color||"rgba(0,0,0,.2)"};`}},
- {id:"radius-gen",cat:"Generate",name:"Border Radius Generator",desc:"Builds a CSS border-radius from 1–4 comma-separated values.",run:i=>`border-radius: ${i.split(",").map(s=>s.trim()+"px").join(" ")};`},
  {id:"robots-gen",cat:"Generate",name:"robots.txt Generator",desc:"Generates a robots.txt — one disallowed path per input line (optional).",run:i=>{const paths=i.split("\n").map(l=>l.trim()).filter(Boolean);return "User-agent: *\n"+(paths.length?paths.map(p=>"Disallow: "+p).join("\n"):"Disallow:")+"\n"}},
  {id:"gitignore-gen",cat:"Generate",name:"Gitignore Generator",desc:"Generates a .gitignore — type node, python, java, or general.",run:i=>{const key=i.trim().toLowerCase();return GITIGNORE_TEMPLATES[key]||"Unknown template '"+i.trim()+"'. Try: node, python, java, general."}},
  {id:"readme-gen",cat:"Generate",name:"README Generator",desc:"Scaffolds a README — line 1: project name, line 2+: description.",run:i=>{const lines=i.split("\n");const name=(lines[0]||"Project Name").trim();const desc=lines.slice(1).join("\n").trim()||"A short description of what this project does.";return `# ${name}\n\n${desc}\n\n## Getting started\n\n\`\`\`bash\n# install dependencies\n# run the project\n\`\`\`\n\n## License\n\nMIT\n`}},
@@ -2015,17 +2052,21 @@ const TOOLBOX_CAT_META={
  "Generate":{icon:"✳",grad:"linear-gradient(135deg,#ec4899,#f59e0b)"},
  "Files & PDF":{icon:"📄",grad:"linear-gradient(135deg,#1f2937,#4f3fae)"},
 };
-let tbActiveCat="All",tbSearch="",tbActiveTool=null;
+let tbActiveCat="All",tbSearch="",tbActiveTool=null,tbViewAllCat=null,tbModalMode=false;
+const TB_PREVIEW_LIMIT=6;
 function renderTbCats(){
  const wrap=$("tbcats");if(!wrap)return;wrap.innerHTML="";
  TOOLBOX_CATS.forEach(c=>{
   const b=el("button",c,"chip"+(tbActiveCat===c?" on":""));
-  b.onclick=()=>{tbActiveCat=c;renderTbCats();renderTbList()};
+  b.onclick=()=>{tbActiveCat=c;tbViewAllCat=null;renderTbCats();renderTbList()};
   wrap.append(b);
  });
 }
 function renderTbList(){
- const wrap=$("tblist");if(!wrap)return;wrap.innerHTML="";
+ const wrap=$("tblist");if(!wrap)return;
+ if(tbViewAllCat){wrap.style.display="none";$("tbviewall").style.display="";renderTbViewAll();return}
+ wrap.style.display="";$("tbviewall").style.display="none";
+ wrap.innerHTML="";
  const q=tbSearch.toLowerCase();
  const cats=tbActiveCat==="All"?TOOLBOX_CATS.filter(c=>c!=="All"):[tbActiveCat];
  let any=false;
@@ -2039,22 +2080,58 @@ function renderTbList(){
   const ic=el("div",meta.icon,"toolgroup-icon");ic.style.background=meta.grad;
   head.append(ic,el("div",cat,"toolgroup-title"),el("div",String(tools.length),"toolgroup-count"));
   const chips=el("div","","toolgroup-chips");
-  tools.forEach(t=>{
+  tools.slice(0,TB_PREVIEW_LIMIT).forEach(t=>{
    const b=el("button",t.name,"chip"+(tbActiveTool&&tbActiveTool.id===t.id?" on":""));
    b.title=t.desc;
-   b.onclick=()=>selectTbTool(t.id);
+   b.onclick=()=>selectTbTool(t.id,{modal:false});
    chips.append(b);
   });
   card.append(head,chips);
+  if(tools.length>TB_PREVIEW_LIMIT||!q){
+   const va=el("button",`View all ${tools.length} →`,"toolgroup-viewall");
+   va.onclick=()=>{tbViewAllCat=cat;renderTbList()};
+   card.append(va);
+  }
   wrap.append(card);
  });
  if(!any)wrap.append(el("p","No tools match that search.","mut"));
 }
+function renderTbViewAll(){
+ const cat=tbViewAllCat;
+ $("tbviewalltitle").textContent=cat;
+ const list=$("tbviewalllist");list.innerHTML="";
+ TOOLBOX_TOOLS.filter(t=>t.cat===cat).forEach(t=>{
+  const b=el("button",t.name,"chip");
+  b.title=t.desc;
+  b.onclick=()=>selectTbTool(t.id,{modal:true});
+  list.append(b);
+ });
+}
+$("tbviewallback").onclick=()=>{tbViewAllCat=null;renderTbList()};
+function closeTbModal(){
+ tbModalMode=false;
+ $("tbmodalbackdrop").style.display="none";
+ const wrap=$("tbdetailwrap");
+ $("tbdetailanchor").insertAdjacentElement("afterend",wrap);
+ wrap.style.display="none";
+}
+$("tbmodalbackdrop").onclick=e=>{if(e.target.id==="tbmodalbackdrop")closeTbModal()};
 let tbFileResult=null;
-function selectTbTool(id){
+function selectTbTool(id,opts){
+ opts=opts||{};
  tbActiveTool=TOOLBOX_TOOLS.find(t=>t.id===id);
  if(!tbActiveTool)return;
- $("tbdetailwrap").style.display="";
+ const wrap=$("tbdetailwrap");
+ wrap.style.display="";
+ if(opts.modal){
+  tbModalMode=true;
+  $("tbmodalbox").appendChild(wrap);
+  $("tbmodalbackdrop").style.display="flex";
+ }else{
+  if(tbModalMode)closeTbModal();
+  wrap.style.display="";
+  setTimeout(()=>wrap.scrollIntoView({behavior:"smooth",block:"start"}),30);
+ }
  $("tbname").textContent=tbActiveTool.name;
  $("tbdesc").textContent=tbActiveTool.desc;
  $("tbin").value="";$("tbout").value="";$("tbstatus").textContent="";
@@ -3327,92 +3404,6 @@ $("caladdnote").onclick=async()=>{
  const [y,m,dd]=calSelectedDate.split("-").map(Number);
  openCalDay(calSelectedDate,new Date(y,m-1,dd));
 };
-
-/* ---------------- Knowledge Graph (lite) ---------------- */
-let graphNodes=[],graphEdges=[];
-const GRAPH_COLORS={JS:"#6d5bd0",HTML:"#d6453d",JSON:"#0d9488",BPMN:"#c9742a",DMN:"#9333ea",Query:"#4f3fae",Link:"#0891b2",File:"#be123c",Note:"#6b6d80",Task:"#0d9488",Board:"#6d5bd0",Checklist:"#c9742a",Whiteboard:"#0891b2"};
-function graphColor(t){return GRAPH_COLORS[t]||"#8a8da0"}
-async function gatherGraphNodes(){
- const nodes=[];
- data.items.filter(x=>x.type!=="Vault").forEach(x=>nodes.push({id:"item-"+x.id,label:(x.name||x.text||x.type||"").slice(0,36),type:x.type,text:(x.indexText||x.text||"")}));
- let tasksR={tasks:[]},boardR={issues:[]},checklistsR={checklists:[]},wbR={boards:[]};
- try{tasksR=await api("/api/tasks")}catch(e){}
- try{boardR=await api("/api/board")}catch(e){}
- try{checklistsR=await api("/api/checklists")}catch(e){}
- try{wbR=await api("/api/whiteboards")}catch(e){}
- (tasksR.tasks||[]).forEach(t=>nodes.push({id:"task-"+t.id,label:(t.title||"Task").slice(0,36),type:"Task",text:t.title||""}));
- (boardR.issues||[]).forEach(b=>nodes.push({id:"board-"+b.id,label:(b.title||b.key||"Issue").slice(0,36),type:"Board",text:(b.title||"")+" "+(b.description||"")}));
- (checklistsR.checklists||[]).forEach(c=>nodes.push({id:"cl-"+c.id,label:(c.title||"Checklist").slice(0,36),type:"Checklist",text:(c.title||"")+" "+(c.items||[]).map(i=>i.text).join(" ")}));
- for(const b of (wbR.boards||[])){
-  let full=null;try{full=await api("/api/whiteboards/"+b.id)}catch(e){}
-  const noteText=full?(full.elements||[]).map(n=>n.text||"").join(" "):"";
-  nodes.push({id:"wb-"+b.id,label:(b.title||"Whiteboard").slice(0,36),type:"Whiteboard",text:(b.title||"")+" "+noteText});
- }
- return nodes.filter(n=>n.text&&n.text.trim().length>2);
-}
-function computeGraphEdges(nodes){
- const edges=[];
- for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
-  const w=jaccard(nodes[i].text,nodes[j].text);
-  if(w>0.12)edges.push({a:i,b:j,w});
- }
- return edges;
-}
-function renderGraphSvg(nodes,edges,focusIdx){
- const wrap=$("graphsvgwrap");
- if(!nodes.length){wrap.replaceChildren(el("div","Nothing to map yet — save some items, tasks, board issues or whiteboards first.","empty"));return}
- const W=Math.max(420,Math.min(900,(window.innerWidth||800)-340)),H=440,cx=W/2,cy=H/2,R=Math.min(W,H)/2-56;
- const pos=nodes.map((n,i)=>{const a=(i/nodes.length)*2*Math.PI-Math.PI/2;return{x:cx+R*Math.cos(a),y:cy+R*Math.sin(a)}});
- const svgns="http://www.w3.org/2000/svg";
- const svg=document.createElementNS(svgns,"svg");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.width="100%";svg.style.maxWidth=W+"px";svg.style.height=H+"px";
- edges.forEach(e=>{
-  const line=document.createElementNS(svgns,"line");
-  line.setAttribute("x1",pos[e.a].x);line.setAttribute("y1",pos[e.a].y);
-  line.setAttribute("x2",pos[e.b].x);line.setAttribute("y2",pos[e.b].y);
-  line.setAttribute("class","graphedge");
-  line.setAttribute("stroke-opacity",Math.min(1,e.w*3).toFixed(2));
-  svg.append(line);
- });
- nodes.forEach((n,i)=>{
-  const g=document.createElementNS(svgns,"g");g.setAttribute("class","graphnode");g.setAttribute("transform",`translate(${pos[i].x},${pos[i].y})`);
-  const circ=document.createElementNS(svgns,"circle");circ.setAttribute("r",i===focusIdx?12:8);circ.setAttribute("fill",graphColor(n.type));
-  const text=document.createElementNS(svgns,"text");text.setAttribute("y",-12);text.setAttribute("text-anchor","middle");text.textContent=n.label;
-  g.append(circ,text);
-  g.onclick=()=>{$("graphfocus").value=n.id;onGraphFocusChange()};
-  svg.append(g);
- });
- wrap.replaceChildren(svg);
-}
-function renderGraphRelated(nodes,edges,focusIdx){
- const box=$("graphrelated");
- if(focusIdx<0){box.replaceChildren(el("div","Pick an item above, or click a node in the map.","empty"));return}
- const rel=edges.filter(e=>e.a===focusIdx||e.b===focusIdx).map(e=>({idx:e.a===focusIdx?e.b:e.a,w:e.w})).sort((a,b)=>b.w-a.w).slice(0,10);
- if(!rel.length){box.replaceChildren(el("div","No related items found yet — this one doesn't share much wording with anything else saved.","empty"));return}
- box.replaceChildren(...rel.map(r=>{
-  const n=nodes[r.idx];
-  const row=el("div",null,"card");
-  row.innerHTML=`<span class="badge">${n.type}</span>`;
-  row.append(el("div",n.label,"name"));
-  row.append(el("div","Match strength: "+Math.round(r.w*100)+"%","mut"));
-  return row;
- }));
-}
-function onGraphFocusChange(){
- const id=$("graphfocus").value;
- const idx=graphNodes.findIndex(n=>n.id===id);
- renderGraphSvg(graphNodes,graphEdges,idx);
- renderGraphRelated(graphNodes,graphEdges,idx);
-}
-async function loadKnowledgeGraph(){
- $("graphsvgwrap").replaceChildren(el("div","Mapping your saved knowledge…","empty"));
- graphNodes=await gatherGraphNodes();
- graphEdges=computeGraphEdges(graphNodes);
- const first=document.createElement("option");first.value="";first.textContent="Pick an item to see what it's related to…";
- $("graphfocus").replaceChildren(first,...graphNodes.map(n=>{const o=document.createElement("option");o.value=n.id;o.textContent=`[${n.type}] `+n.label;return o}));
- renderGraphSvg(graphNodes,graphEdges,-1);
- renderGraphRelated(graphNodes,graphEdges,-1);
-}
-$("graphfocus").onchange=onGraphFocusChange;
 
 /* ---------------- AI side panel (available from every page) ---------------- */
 async function askChatVaultShared(q,ansEl){
