@@ -346,6 +346,26 @@ header.top .iconbtn:hover{background:var(--line)}
 @media (max-width:920px){.jumpbento{grid-template-columns:repeat(2,1fr)}.jc-wb,.jc-studio,.jc-tasks,.jc-cal,.jc-tools,.jc-capture{grid-column:span 2}}
 @media (prefers-reduced-motion:reduce){.jumpcard{animation:none}}
 
+/* ---- Shortcut marquee: an auto-scrolling strip of quick Toolbox launches ---- */
+@keyframes jcMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.jcmarquee-wrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 0;margin-bottom:22px;overflow:hidden}
+.jcmarquee-label{display:flex;align-items:center;justify-content:space-between;padding:0 16px 10px;font-size:11.5px;color:var(--mut);font-weight:600}
+.jcmarquee-pause{border:1px solid var(--line);background:var(--panel2);color:var(--mut);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px;flex:none;transition:color .15s,border-color .15s}
+.jcmarquee-pause:hover{color:var(--ac);border-color:var(--ac-soft)}
+.jcmarquee-track{display:flex;width:max-content;animation:jcMarquee 34s linear infinite}
+.jcmarquee-wrap.paused .jcmarquee-track{animation-play-state:paused}
+.jcmarquee-chip{flex:none;display:flex;align-items:center;gap:7px;padding:7px 14px;margin:0 7px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s,transform .15s}
+.jcmarquee-chip:hover{border-color:var(--ac);color:var(--ac);transform:translateY(-2px)}
+.jcmarquee-chip svg{width:13px;height:13px;flex:none}
+.jcmarquee-wrap:hover .jcmarquee-track{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.jcmarquee-track{animation:none}}
+
+/* ---- Checklist item: a drawn strike-through + fade when checked off ---- */
+.clitem .strike-text{position:relative;display:inline-block;transition:color .3s ease .1s}
+.clitem .strike-text::after{content:"";position:absolute;left:0;top:50%;height:1.5px;width:0;background:currentColor;transition:width .32s cubic-bezier(.4,0,.2,1)}
+.clitem .strike-text.done{color:var(--mut)}
+.clitem .strike-text.done::after{width:100%}
+
 /* Whiteboard mini preview — rotated sticky notes + a scribble */
 .jc-wb-preview{position:relative;height:84px;background:var(--panel2);border-radius:10px;margin-bottom:4px;overflow:hidden}
 .jc-wb-sticky{position:absolute;width:30px;height:26px;border-radius:4px;box-shadow:0 3px 6px -2px rgba(0,0,0,.25)}
@@ -661,6 +681,10 @@ a{color:var(--ac2)}
    </div>
    <h3 style="margin:18px 0 10px">Jump in</h3>
    <div class="jumpbento" id="jumpbento"></div>
+   <div class="jcmarquee-wrap" id="jcmarquee">
+    <div class="jcmarquee-label"><span>Your next shortcut is in the Toolbox</span><span class="jcmarquee-pause" id="jcmarquee-pause" title="Pause animation">❚❚</span></div>
+    <div class="jcmarquee-track" id="jcmarquee-track"></div>
+   </div>
    <div class="pulse" id="stats"></div>
    <div class="analyticsgrid">
     <div class="panel" id="analyticspanel">
@@ -3026,9 +3050,11 @@ function checklistCard(c){
  c.items.forEach(item=>{
   const row=el("label",null,"row clitem");row.style.margin="6px 0";row.style.cursor="pointer";
   const cb=document.createElement("input");cb.type="checkbox";cb.checked=item.done;
-  cb.onchange=async()=>{try{await api("/api/checklists/"+c.id+"/items/"+item.id,{method:"PATCH",body:JSON.stringify({done:cb.checked})});loadChecklists()}catch(e){toast(e.message)}};
-  const span=el("span",item.text);
-  if(item.done){span.style.textDecoration="line-through";span.style.color="var(--mut)"}
+  const span=el("span",item.text,"strike-text"+(item.done?" done":""));
+  cb.onchange=async()=>{
+   span.classList.toggle("done",cb.checked); // animate the strike/fade immediately, don't wait for the reload
+   try{await api("/api/checklists/"+c.id+"/items/"+item.id,{method:"PATCH",body:JSON.stringify({done:cb.checked})});loadChecklists()}catch(e){toast(e.message)}
+  };
   row.append(cb,span);
   card.append(row);
  });
@@ -4304,6 +4330,34 @@ function renderJumpBento(){
  $("ovquickadd").onclick=()=>saveFromPaste("ovquickpaste");
 
  updateOvCalNoteCount();
+ renderJcMarquee();
+}
+function renderJcMarquee(){
+ const track=$("jcmarquee-track");if(!track)return;
+ const MARQUEE_TOOLS=[
+  ["json-format","JSON Formatter"],["uuid-gen","UUID Generator"],["currency-conv","Currency Converter"],
+  ["qr-gen","QR Code Generator"],["pdf-merge","Merge PDFs"],["hash-gen","Hash Generator"],
+  ["word-count","Word Counter"],["slug","Slug Generator"],["jwt-decode","JWT Decoder"],
+  ["password-gen","Random Password Generator"],["md-format","Markdown Formatter"],
+  ["extract-emails","Extract Emails from Text"],["readme-gen","README Generator"],["cron-explain","Cron Expression Explainer"],
+ ];
+ track.innerHTML="";
+ const makeChip=([id,name])=>{
+  const c=el("div",name,"jcmarquee-chip");
+  c.onclick=()=>{goNav("toolbox");setTimeout(()=>selectTbTool(id,{modal:false}),30)};
+  return c;
+ };
+ // duplicated once so the 50%-translate loop is seamless
+ [...MARQUEE_TOOLS,...MARQUEE_TOOLS].forEach(t=>track.append(makeChip(t)));
+ const pauseBtn=$("jcmarquee-pause"),wrap=$("jcmarquee");
+ if(pauseBtn&&!pauseBtn.dataset.wired){
+  pauseBtn.dataset.wired="1";
+  pauseBtn.onclick=()=>{
+   const paused=wrap.classList.toggle("paused");
+   pauseBtn.textContent=paused?"▶":"❚❚";
+   pauseBtn.title=paused?"Resume animation":"Pause animation";
+  };
+ }
 }
 function updateOvJumpCounts(){
  // Only called from loadTasks()/loadBoard(), both of which run after lastTasks/lastBoard
