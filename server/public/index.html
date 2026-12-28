@@ -212,12 +212,13 @@ header.top .iconbtn:hover{background:var(--line)}
 .wfstepbtns{display:flex;gap:2px}
 .wfstepbtns button{background:none;border:none;cursor:pointer;color:var(--mut);padding:3px 7px;border-radius:4px;font-size:13px}
 .wfstepbtns button:hover{color:var(--fg);background:var(--line)}
-.startgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:22px;perspective:800px}
-.starttile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 14px;cursor:pointer;box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s;transform-style:preserve-3d}
-.starttile:hover{transform:translateY(-6px) rotateX(4deg) rotateY(-3deg) scale(1.03);box-shadow:0 14px 30px -10px rgba(109,91,208,.35)}
-.starttile .sticon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:18px;color:#fff}
-.starttile .stlabel{font-weight:700;font-size:13.5px}
-.starttile .stsub{font-size:11.5px;color:var(--mut);margin-top:2px}
+.startgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:22px;perspective:800px;width:100%}
+.starttile{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 16px;cursor:pointer;box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s;transform-style:preserve-3d}
+.starttile::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--sttgrad,linear-gradient(90deg,#6d5bd0,#0d9488));opacity:.85}
+.starttile:hover{transform:translateY(-7px) rotateX(4deg) rotateY(-3deg) scale(1.035);box-shadow:0 16px 34px -10px rgba(109,91,208,.4)}
+.starttile .sticon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:21px;color:#fff;box-shadow:0 6px 14px -6px rgba(0,0,0,.35)}
+.starttile .stlabel{font-weight:700;font-size:14.5px}
+.starttile .stsub{font-size:11.5px;color:var(--mut);margin-top:3px}
 .panel h3{font-size:14.5px;margin-bottom:12px}
 textarea,.in{width:100%;border:1px solid var(--line);border-radius:5px;padding:10px 12px;background:var(--panel2)}
 .mut{color:var(--mut)}
@@ -355,6 +356,7 @@ a{color:var(--ac2)}
 .jtval{color:var(--mut)}
 .jtval.str{color:var(--ok)}
 .jtval.num{color:#b45309}
+.jtcaret{display:inline-block;width:10px;color:var(--mut);font-size:10px}
 /* ---------- Knowledge Graph ---------- */
 .graphnode circle{stroke:#fff;stroke-width:2}
 .graphnode text{font:600 10.5px "Inter",sans-serif;fill:var(--fg)}
@@ -488,7 +490,7 @@ a{color:var(--ac2)}
    <button class="iconbtn" id="exportbtn" title="Export this view"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 19h14"/></svg></button>
   </header>
 
-  <div class="searchbar"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" placeholder="Search everything — by word, person or chat"></div>
+  <div class="searchbar" style="display:none"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" placeholder="Search everything — by word, person or chat"></div>
 
   <section class="section on" id="sec-overview">
    <div class="ovhero" id="ovhero">
@@ -505,11 +507,10 @@ a{color:var(--ac2)}
      <div id="analytics"></div>
     </div>
     <div class="panel">
-     <h3>Tasks by status</h3>
+     <h3>Task Board by status</h3>
+     <p class="mut" style="margin-top:-6px;font-size:11.5px">Tasks</p>
      <div id="analytics-tasks"></div>
-    </div>
-    <div class="panel">
-     <h3>Board by status</h3>
+     <p class="mut" style="margin-top:10px;font-size:11.5px">Board issues</p>
      <div id="analytics-board"></div>
     </div>
    </div>
@@ -1418,6 +1419,7 @@ document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
  $("sec-"+b.dataset.v).classList.add("on");
  $("viewtitle").textContent=TITLES[b.dataset.v][0];$("viewsub").textContent=TITLES[b.dataset.v][1];
+ document.querySelector(".searchbar").style.display=b.dataset.v==="overview"?"none":"";
  if(b.dataset.v==="tasks"){loadTasks();loadBoard();}
  if(b.dataset.v==="polls")loadChecklists();
  if(b.dataset.v==="whiteboard"){$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards();}
@@ -3065,10 +3067,16 @@ function autoLayoutBpmnXml(xmlStr){
 
   const cols={};
   nodeEls.forEach(n=>{const id=n.getAttribute("id");(cols[rank[id]]=cols[rank[id]]||[]).push(id)});
-  const colSpacing=190,rowSpacing=130,marginX=60,marginY=60;
+  const colSpacing=220,rowSpacing=160,marginX=60,marginY=60;
   const pos={};
   Object.keys(cols).map(Number).sort((a,b)=>a-b).forEach(rk=>{
-   cols[rk].forEach((id,i)=>{pos[id]={x:marginX+rk*colSpacing,y:marginY+i*rowSpacing}});
+   // order each column by the average row position of its predecessors, to keep related flows aligned and cut down on crossings
+   const withKey=cols[rk].map(id=>{
+    const preds=edges.filter(e=>e.target===id).map(e=>pos[e.source]?pos[e.source].y:0);
+    const key=preds.length?preds.reduce((a,b)=>a+b,0)/preds.length:0;
+    return{id,key};
+   }).sort((a,b)=>a.key-b.key);
+   withKey.forEach((n,i)=>{pos[n.id]={x:marginX+rk*colSpacing,y:marginY+i*rowSpacing}});
   });
 
   const shapeEls=allEls.filter(e=>e.localName==="BPMNShape");
@@ -3097,9 +3105,19 @@ function autoLayoutBpmnXml(xmlStr){
    const sc=centerOf(flow.source),tc=centerOf(flow.target);
    if(!sc||!tc)return;
    [...edgeShape.children].filter(c=>c.localName==="waypoint").forEach(w=>edgeShape.removeChild(w));
-   const wp1=doc.createElementNS(DI_NS,"waypoint");wp1.setAttribute("x",sc.right.x);wp1.setAttribute("y",sc.right.y);
-   const wp2=doc.createElementNS(DI_NS,"waypoint");wp2.setAttribute("x",tc.left.x);wp2.setAttribute("y",tc.left.y);
-   edgeShape.appendChild(wp1);edgeShape.appendChild(wp2);
+   const pts=[];
+   const addWp=(x,y)=>{const w=doc.createElementNS(DI_NS,"waypoint");w.setAttribute("x",x);w.setAttribute("y",y);pts.push(w)};
+   addWp(sc.right.x,sc.right.y);
+   const sameRow=Math.abs(sc.right.y-tc.left.y)<4;
+   const adjacentCol=(tc.left.x-sc.right.x)<=(colSpacing+20);
+   if(!sameRow||!adjacentCol){
+    // orthogonal route: step out right from source, bend vertically, then into target — avoids cutting diagonally through intermediate boxes
+    const midX=sc.right.x+Math.max(30,(tc.left.x-sc.right.x)/2);
+    addWp(midX,sc.right.y);
+    addWp(midX,tc.left.y);
+   }
+   addWp(tc.left.x,tc.left.y);
+   pts.forEach(w=>edgeShape.appendChild(w));
   });
 
   return new XMLSerializer().serializeToString(doc);
@@ -3129,6 +3147,25 @@ function colorizeBpmn(){
   });
  }catch(e){}
 }
+const BPMN_SKIP_KEYS=new Set(["$type","$parent","$children","di","$descriptor","$model","extensionElements","documentation","flowElements","lanes","laneSets","bpmnElements","businessObject"]);
+function bpmnValToText(v){
+ if(v===null||v===undefined)return"—";
+ if(Array.isArray(v))return v.map(bpmnValToText).join(", ")||"(empty)";
+ if(typeof v==="object"){
+  if(v.$type){
+   // nested moddle element — show its own simple scalar props inline
+   const parts=Object.keys(v).filter(k=>!BPMN_SKIP_KEYS.has(k)&&!k.startsWith("$")).map(k=>{
+    const vv=v[k];
+    if(vv===null||vv===undefined)return null;
+    if(typeof vv==="object")return null;
+    return k+"="+vv;
+   }).filter(Boolean);
+   return parts.length?parts.join(", "):(v.id||v.name||v.$type.replace(/^camunda:|^bpmn:/,""));
+  }
+  return JSON.stringify(v);
+ }
+ return String(v);
+}
 function showBpmnElementDetails(elm){
  const panel=$("bpmndetails");if(!panel)return;
  const bo=elm.businessObject||{};
@@ -3138,20 +3175,65 @@ function showBpmnElementDetails(elm){
  if(bo.id)rows.push(["ID",bo.id]);
  const docs=bo.documentation;
  if(Array.isArray(docs)&&docs.length)rows.push(["Documentation",docs.map(d=>d.text).filter(Boolean).join(" ")]);
- const ext=bo.extensionElements&&bo.extensionElements.values;
- if(Array.isArray(ext))ext.forEach(v=>{
-  if(v&&v.$type&&/ExecutionListener/.test(v.$type))rows.push(["Execution listener",(v.event||"")+" → "+(v.delegateExpression||v.class||"(inline)")]);
-  if(v&&v.$type&&/FormData/.test(v.$type))rows.push(["Form fields",(v.fields||[]).map(f=>f.id).filter(Boolean).join(", ")||"(none)"]);
- });
+
+ // Every direct attribute on the element itself (camunda:type, camunda:expression, camunda:class,
+ // camunda:topic, camunda:asyncBefore, operation flags, etc.) — generic, not a hardcoded allow-list.
  Object.keys(bo).forEach(k=>{
-  if(/delegateExpression|class$/i.test(k)&&typeof bo[k]==="string")rows.push(["Delegate expression",bo[k]]);
+  if(BPMN_SKIP_KEYS.has(k)||k.startsWith("$")||k==="id"||k==="name")return;
+  const v=bo[k];
+  if(v===null||v===undefined||v==="")return;
+  if(typeof v==="object"&&!v.$type&&!Array.isArray(v))return; // skip opaque internals
+  rows.push([bpmnPropLabel(k),bpmnValToText(v)]);
  });
+
+ // Extension elements — dump every value's own key/value pairs generically, with its type name.
+ const ext=bo.extensionElements&&bo.extensionElements.values;
+ if(Array.isArray(ext)&&ext.length){
+  rows.push(["— Extension properties —",""]);
+  ext.forEach(v=>{
+   if(!v)return;
+   const typeName=(v.$type||"").replace(/^camunda:/,"");
+   // camunda:Properties wrapper → list of camunda:Property{name,value}
+   if(Array.isArray(v.values)&&v.values.length&&v.values[0]&&v.values[0].$type&&/Property$/.test(v.values[0].$type)){
+    v.values.forEach(p=>rows.push(["Property: "+(p.name||"?"),(p.value||"")+"  (type: "+typeof(p.value)+")"]));
+    return;
+   }
+   // camunda:Field (field injection)
+   if(/Field$/.test(typeName)){rows.push(["Field: "+(v.name||"?"),(v.stringValue||v.expression||"")+"  (type: "+(v.expression!==undefined?"expression":"string")+")"]);return}
+   // camunda:FormData / FormField
+   if(/FormData/.test(typeName)){rows.push(["Form fields",(v.fields||[]).map(f=>f.id+(f.type?" ("+f.type+")":"")).join(", ")||"(none)"]);return}
+   // camunda:ExecutionListener / TaskListener
+   if(/Listener$/.test(typeName)){rows.push([typeName+": "+(v.event||"?"),(v.delegateExpression||v.class||v.expression||"(inline script)")+"  (type: "+(v.delegateExpression?"delegateExpression":v.class?"class":v.expression?"expression":"script")+")"]);return}
+   // camunda:InputOutput (input/output parameter mapping)
+   if(/InputOutput/.test(typeName)){
+    (v.inputParameters||[]).forEach(p=>rows.push(["Input: "+(p.name||"?"),bpmnValToText(p.value!==undefined?p.value:p)]));
+    (v.outputParameters||[]).forEach(p=>rows.push(["Output: "+(p.name||"?"),bpmnValToText(p.value!==undefined?p.value:p)]));
+    return;
+   }
+   // Generic fallback — any other extension element: dump its own scalar attributes
+   const own=Object.keys(v).filter(k=>!BPMN_SKIP_KEYS.has(k)&&!k.startsWith("$"));
+   if(own.length){
+    rows.push([typeName||"Extension",""]);
+    own.forEach(k=>{
+     const vv=v[k];
+     if(vv===undefined||vv==="")return;
+     rows.push(["  "+bpmnPropLabel(k),bpmnValToText(vv)+"  (type: "+(typeof vv)+")"]);
+    });
+   }else{
+    rows.push([typeName||"Extension","(no readable properties)"]);
+   }
+  });
+ }
+
  rows.forEach(([k,v])=>{
   const row=document.createElement("div");row.className="bpmndrow";
   const kEl=document.createElement("span");kEl.className="bpmndk";kEl.textContent=k;
-  const vEl=document.createElement("span");vEl.className="bpmndv";vEl.textContent=v||"—";
+  const vEl=document.createElement("span");vEl.className="bpmndv";vEl.textContent=v===""?"":(v||"—");
   row.append(kEl,vEl);panel.append(row);
  });
+}
+function bpmnPropLabel(k){
+ return k.replace(/^camunda:/,"").replace(/([a-z0-9])([A-Z])/g,"$1 $2").replace(/^./,c=>c.toUpperCase());
 }
 $("bpmnfile").onchange=async()=>{
  const f=$("bpmnfile").files[0];if(!f)return;
@@ -3205,11 +3287,19 @@ function buildJsonTree(container,value){
   const t=jsonTypeOf(val);
   if(t==="object"||t==="array"){
    const count=t==="array"?val.length:Object.keys(val).length;
-   line.innerHTML=`<span class="jtkey">${key}</span> <span class="jtval">${t==="array"?"["+count+"]":"{"+count+"}"}</span>`;
-   parent.append(line);
-   const kids=el("div");kids.style.display="none";
-   line.onclick=ev=>{ev.stopPropagation();kids.style.display=kids.style.display==="none"?"":"none"};
-   parent.append(kids);
+   line.innerHTML=`<span class="jtcaret">▸</span> <span class="jtkey">${key}</span> <span class="jtval">${t==="array"?"["+count+"]":"{"+count+"}"}</span>`;
+   const kids=el("div");kids.style.display="none";kids.style.marginLeft="6px";
+   line.onclick=ev=>{
+    ev.stopPropagation();
+    const open=kids.style.display!=="none";
+    kids.style.display=open?"none":"";
+    line.querySelector(".jtcaret").textContent=open?"▸":"▾";
+    document.querySelectorAll(".jtline.on").forEach(x=>x.classList.remove("on"));
+    line.classList.add("on");
+    const keyList=t==="object"?Object.keys(val).join(", "):"";
+    $("jsonfield").innerHTML=`<div style="margin-bottom:6px"><b>${path}</b></div><div>Type: ${t} (${count} ${t==="array"?"items":"keys"})</div>`+(keyList?`<div style="margin-top:6px">Keys: <code>${keyList}</code></div>`:"");
+   };
+   parent.append(line,kids);
    const entries=t==="array"?val.map((v,i)=>[i,v]):Object.entries(val);
    entries.forEach(([k,v])=>renderNode(kids,k,v,path+"."+k,depth+1));
   }else{
@@ -3525,6 +3615,7 @@ function renderStartGrid(){
  ];
  wrap.replaceChildren(...START_TILES.map(t=>{
   const tile=el("div",null,"starttile");
+  tile.style.setProperty("--sttgrad",t.grad);
   const icon=el("div",t.icon,"sticon");icon.style.background=t.grad;
   tile.append(icon,el("div",t.label,"stlabel"),el("div",t.sub,"stsub"));
   tile.onclick=()=>document.querySelector('.navitem[data-v="'+t.v+'"]').click();
