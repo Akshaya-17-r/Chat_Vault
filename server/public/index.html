@@ -125,7 +125,7 @@ header.top .iconbtn:hover{background:var(--line)}
 .wbcard .name{font-weight:700;font-size:13.5px;word-break:break-word}
 .toolgroup{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .toolgroup-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.toolgroup-icon{width:30px;height:30px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.toolgroup-icon{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;background:none;color:var(--tg-c,var(--ac))}
 .toolgroup-title{font-size:12.5px;font-weight:700}
 .toolgroup-count{margin-left:auto;font-size:10.5px;color:var(--mut);background:var(--panel2);border-radius:20px;padding:2px 8px}
 .toolgroup-chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
@@ -320,6 +320,56 @@ header.top .iconbtn:hover{background:var(--line)}
 .starttile .sticon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:21px;color:#fff;box-shadow:0 6px 14px -6px rgba(0,0,0,.35)}
 .starttile .stlabel{font-weight:700;font-size:14.5px}
 .starttile .stsub{font-size:11.5px;color:var(--mut);margin-top:3px}
+
+/* ---- Overview "Jump in" bento: each destination gets its own distinct widget ---- */
+.jumpbento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:22px}
+.jumpcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s,box-shadow .2s;overflow:hidden;position:relative}
+.jumpcard:hover{transform:translateY(-3px);box-shadow:0 14px 28px -10px rgba(0,0,0,.22)}
+.jumpcard-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.jumpcard-head .jc-ic{font-size:19px}
+.jumpcard-head .jc-title{font-weight:700;font-size:14.5px;flex:1}
+.jumpcard-head .jc-arrow{color:var(--mut);font-size:15px}
+.jumpcard-sub{font-size:11px;color:var(--mut);margin-top:auto;padding-top:10px}
+.jc-wb{grid-column:span 3}
+.jc-studio{grid-column:span 3}
+.jc-tasks{grid-column:span 2}
+.jc-cal{grid-column:span 2}
+.jc-tools{grid-column:span 2}
+.jc-capture{grid-column:span 6;cursor:default}
+@media (max-width:920px){.jumpbento{grid-template-columns:repeat(2,1fr)}.jc-wb,.jc-studio,.jc-tasks,.jc-cal,.jc-tools,.jc-capture{grid-column:span 2}}
+
+/* Whiteboard mini preview — rotated sticky notes + a scribble */
+.jc-wb-preview{position:relative;height:84px;background:var(--panel2);border-radius:10px;margin-bottom:4px;overflow:hidden}
+.jc-wb-sticky{position:absolute;width:30px;height:26px;border-radius:4px;box-shadow:0 3px 6px -2px rgba(0,0,0,.25)}
+.jc-wb-scribble{position:absolute;inset:0}
+
+/* AI Studio tool pill row */
+.jc-studio-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.jc-studio-pill{display:flex;align-items:center;gap:5px;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:6px 11px;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .15s}
+.jc-studio-pill:hover{background:var(--ac-soft)}
+
+/* Task Board mini columns */
+.jc-tasks-cols{display:flex;gap:10px;margin-bottom:4px}
+.jc-tasks-col{flex:1;text-align:center;background:var(--panel2);border-radius:10px;padding:10px 4px}
+.jc-tasks-col .jtc-n{font-size:19px;font-weight:800}
+.jc-tasks-col .jtc-l{font-size:10px;color:var(--mut);margin-top:1px}
+
+/* Calendar mini week strip */
+.jc-cal-strip{display:flex;gap:4px;margin-bottom:6px}
+.jc-cal-day{flex:1;text-align:center;border-radius:8px;padding:6px 2px;background:var(--panel2)}
+.jc-cal-day.today{background:var(--ac);color:#fff}
+.jc-cal-day .jcd-dow{font-size:8.5px;opacity:.75;text-transform:uppercase}
+.jc-cal-day .jcd-num{font-size:13px;font-weight:700}
+
+/* Toolbox quick shortcuts */
+.jc-tools-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:4px}
+.jc-tools-chip{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .15s}
+.jc-tools-chip:hover{background:var(--ac-soft)}
+
+/* Quick capture — functional form, full width */
+.jc-capture-row{display:flex;gap:12px;align-items:flex-start}
+.jc-capture-row textarea{flex:1;min-height:64px;resize:vertical}
+.jc-capture-actions{display:flex;flex-direction:column;gap:8px;min-width:120px}
 .panel h3{font-size:14.5px;margin-bottom:12px}
 textarea,.in{width:100%;border:1px solid var(--line);border-radius:5px;padding:10px 12px;background:var(--panel2)}
 .mut{color:var(--mut)}
@@ -599,8 +649,8 @@ a{color:var(--ac2)}
     <div class="ovhero-date" id="ovdate"></div>
     <div class="ovhero-brief" id="briefingpanel" style="display:none"><span id="briefingtext"></span></div>
    </div>
-   <h3 style="margin:18px 0 10px">Start something</h3>
-   <div class="startgrid" id="startgrid"></div>
+   <h3 style="margin:18px 0 10px">Jump in</h3>
+   <div class="jumpbento" id="jumpbento"></div>
    <div class="pulse" id="stats"></div>
    <div class="analyticsgrid">
     <div class="panel" id="analyticspanel">
@@ -956,6 +1006,7 @@ a{color:var(--ac2)}
       <button class="btn" id="wbback">← Back to all boards</button>
       <div class="row">
        <span class="mut" id="wbmeta" style="font-size:12px"></span>
+       <button class="btn p" id="wbsavebtn">💾 Save</button>
        <button class="btn" id="wbdelete" style="color:var(--danger)">Delete board</button>
       </div>
      </div>
@@ -2332,11 +2383,11 @@ const TOOLBOX_TOOLS=[
 ];
 const TOOLBOX_CATS=["All",...new Set(TOOLBOX_TOOLS.map(t=>t.cat))];
 const TOOLBOX_CAT_META={
- "Format & validate":{icon:"✓",grad:"linear-gradient(135deg,#0d9488,#0891b2)"},
- "Convert":{icon:"⇄",grad:"linear-gradient(135deg,#6d5bd0,#4f3fae)"},
- "Text tools":{icon:"Ab",grad:"linear-gradient(135deg,#c9742a,#d6453d)"},
- "Generate":{icon:"✳",grad:"linear-gradient(135deg,#ec4899,#f59e0b)"},
- "Files & PDF":{icon:"📄",grad:"linear-gradient(135deg,#1f2937,#4f3fae)"},
+ "Format & validate":{icon:"✓",color:"#0d9488"},
+ "Convert":{icon:"⇄",color:"#6d5bd0"},
+ "Text tools":{icon:"🔤",color:"#c9742a"},
+ "Generate":{icon:"✳",color:"#db2777"},
+ "Files & PDF":{icon:"📄",color:"#1f2937"},
 };
 let tbActiveCat="All",tbSearch="",tbActiveTool=null,tbViewAllCat=null,tbModalMode=false;
 const TB_PREVIEW_LIMIT=6;
@@ -2360,10 +2411,10 @@ function renderTbList(){
   const tools=TOOLBOX_TOOLS.filter(t=>t.cat===cat&&(!q||t.name.toLowerCase().includes(q)||t.desc.toLowerCase().includes(q)));
   if(!tools.length)return;
   any=true;
-  const meta=TOOLBOX_CAT_META[cat]||{icon:"★",grad:"linear-gradient(135deg,#6d5bd0,#4f3fae)"};
+  const meta=TOOLBOX_CAT_META[cat]||{icon:"★",color:"#6d5bd0"};
   const card=el("div","","toolgroup");
   const head=el("div","","toolgroup-head");
-  const ic=el("div",meta.icon,"toolgroup-icon");ic.style.background=meta.grad;
+  const ic=el("div",meta.icon,"toolgroup-icon");ic.style.setProperty("--tg-c",meta.color);
   head.append(ic,el("div",cat,"toolgroup-title"),el("div",String(tools.length),"toolgroup-count"));
   const chips=el("div","","toolgroup-chips");
   tools.slice(0,TB_PREVIEW_LIMIT).forEach(t=>{
@@ -2533,6 +2584,7 @@ async function loadTasks(){
  updateTasksBoardCount();
  drawTaskChips();
  drawStatusAnalytics();
+ updateOvJumpCounts();
 }
 function barRow(label,count,max,color){
  const pct=max?Math.round(count/max*100):0;
@@ -2626,6 +2678,7 @@ async function loadBoard(){
  updateTasksBoardCount();
  drawBoard();
  drawStatusAnalytics();
+ updateOvJumpCounts();
 }
 function initials(name){
  name=(name||"").trim();if(!name)return"?";
@@ -3315,6 +3368,18 @@ $("wbcanvas").onpointerup=function(e){
 };
 
 function backToWbList(){currentWbId=null;$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards()}
+async function promptAndSaveDraft(){
+ let name=prompt("Name this whiteboard:",($("wbeditTitle").value||"").trim()||"Untitled board");
+ if(name===null)return false; // cancelled the name prompt — stay on the board, unsaved
+ name=name.trim()||"Untitled board";
+ try{
+  const r=await api("/api/whiteboards",{method:"POST",body:JSON.stringify({title:name,elements:wbElements})});
+  currentWbId=r.board.id;
+  await api("/api/whiteboards/"+currentWbId,{method:"PATCH",body:JSON.stringify({paperStyle:$("wbpaperstyle").value})});
+  $("wbeditTitle").value=name;
+  return true;
+ }catch(e){toast(e.message);return false}
+}
 $("wbback").onclick=async()=>{
  // An already-saved board autosaves on every edit, so leaving it needs no prompt.
  if(currentWbId){backToWbList();return}
@@ -3322,15 +3387,25 @@ $("wbback").onclick=async()=>{
  if(!wbElements.length){backToWbList();return}
  const wantsSave=confirm("Save this whiteboard before leaving?");
  if(!wantsSave){backToWbList();return}
- let name=prompt("Name this whiteboard:",($("wbeditTitle").value||"").trim()||"Untitled board");
- if(name===null){return} // cancelled the name prompt — stay on the board
- name=name.trim()||"Untitled board";
- try{
-  const r=await api("/api/whiteboards",{method:"POST",body:JSON.stringify({title:name,elements:wbElements})});
-  currentWbId=r.board.id;
-  await api("/api/whiteboards/"+currentWbId,{method:"PATCH",body:JSON.stringify({paperStyle:$("wbpaperstyle").value})});
- }catch(e){toast(e.message);return}
+ const ok=await promptAndSaveDraft();
+ if(!ok)return; // cancelled — stay on the board
  backToWbList();
+};
+$("wbsavebtn").onclick=async()=>{
+ const btn=$("wbsavebtn");
+ const flash=(label)=>{btn.textContent=label;setTimeout(()=>{btn.textContent="💾 Save"},1300)};
+ if(currentWbId){
+  await saveWbElements();
+  $("wbmeta").textContent=wbElements.length+" item"+(wbElements.length===1?"":"s")+" · updated "+new Date().toLocaleString();
+  flash("✓ Saved");
+  return;
+ }
+ if(!wbElements.length){toast("Nothing drawn yet — add something to the board first.");return}
+ const ok=await promptAndSaveDraft();
+ if(!ok)return;
+ $("wbmeta").textContent=wbElements.length+" item"+(wbElements.length===1?"":"s")+" · updated "+new Date().toLocaleString();
+ flash("✓ Saved");
+ loadWhiteboards();
 };
 $("wbeditTitle").onchange=async()=>{
  if(!currentWbId)return; // draft boards are only named on save, via the back-arrow prompt
@@ -4058,28 +4133,140 @@ function updateOvHero(){
  $("ovgreet").textContent=salute+(name?", "+name:"")+" 👋";
  $("ovdate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
 }
-function renderStartGrid(){
- const wrap=$("startgrid");if(!wrap)return;
- const START_TILES=[
-  {v:"code",icon:"{ }",grad:"linear-gradient(135deg,#6d5bd0,#4f3fae)",label:"Code & Syntax",sub:"Paste, beautify, save"},
-  {v:"docs",icon:"📄",grad:"linear-gradient(135deg,#0d9488,#0891b2)",label:"Create a guide",sub:"KT docs, PDF/PPTX"},
-  {v:"whiteboard",icon:"✏️",grad:"linear-gradient(135deg,#c9742a,#dc2626)",label:"Whiteboard",sub:"Shapes, arrows, notes"},
-  {v:"tasks",icon:"☑",grad:"linear-gradient(135deg,#2563eb,#6d5bd0)",label:"Task Board",sub:"Kanban + issues"},
-  {v:"calendar",icon:"📅",grad:"linear-gradient(135deg,#be123c,#c026d3)",label:"Calendar",sub:"Notes per day"},
-  {v:"studio",icon:"⚙",grad:"linear-gradient(135deg,#4f3fae,#0891b2)",label:"AI Studio",sub:"BPMN, JSON, DMN, SQL"},
+function goNav(v){document.querySelector('.navitem[data-v="'+v+'"]').click()}
+function renderJumpBento(){
+ const wrap=$("jumpbento");if(!wrap)return;
+ wrap.innerHTML="";
+ const JC_WB_STICKIES=[
+  {bg:"#fde68a",t:"12%",l:"10%",r:"-6deg"},
+  {bg:"#fca5a5",t:"34%",l:"42%",r:"5deg"},
+  {bg:"#93c5fd",t:"8%",l:"72%",r:"8deg"},
  ];
- wrap.replaceChildren(...START_TILES.map(t=>{
-  const tile=el("div",null,"starttile");
-  tile.style.setProperty("--sttgrad",t.grad);
-  const icon=el("div",t.icon,"sticon");icon.style.background=t.grad;
-  tile.append(icon,el("div",t.label,"stlabel"),el("div",t.sub,"stsub"));
-  tile.onclick=()=>document.querySelector('.navitem[data-v="'+t.v+'"]').click();
-  return tile;
- }));
+
+ /* 1. Whiteboard — mini sticky-note + scribble preview, a genuinely different "canvas" widget */
+ const wb=el("div",null,"jumpcard jc-wb");
+ const wbHead=el("div",null,"jumpcard-head");
+ wbHead.append(el("span","✏️","jc-ic"),el("span","Whiteboard","jc-title"),el("span","→","jc-arrow"));
+ const wbPrev=el("div",null,"jc-wb-preview");
+ JC_WB_STICKIES.forEach(s=>{
+  const n=el("div",null,"jc-wb-sticky");
+  n.style.cssText="background:"+s.bg+";top:"+s.t+";left:"+s.l+";transform:rotate("+s.r+")";
+  wbPrev.append(n);
+ });
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("class","jc-wb-scribble");svg.setAttribute("viewBox","0 0 260 84");svg.setAttribute("preserveAspectRatio","none");
+ svg.innerHTML='<path d="M10 60 Q 60 20, 100 55 T 190 45" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7" opacity="0.6"/>';
+ wbPrev.append(svg);
+ wb.append(wbHead,wbPrev,el("div","Shapes, sticky notes, arrows and templates — open and start drawing","jumpcard-sub"));
+ wb.onclick=()=>goNav("whiteboard");
+ wrap.append(wb);
+
+ /* 2. AI Studio — a row of deep-linking tool pills, not a flat icon tile */
+ const st=el("div",null,"jumpcard jc-studio");
+ const stHead=el("div",null,"jumpcard-head");
+ stHead.append(el("span","⚙","jc-ic"),el("span","AI Studio","jc-title"),el("span","→","jc-arrow"));
+ const pills=el("div",null,"jc-studio-pills");
+ [["🔀","BPMN","bpmn"],["{ }","JSON","json"],["🗄️","SQL","sql"],["📋","DMN","dmn"],["✒️","Lang","lang"]].forEach(([ic,lbl,key])=>{
+  const p=el("div",null,"jc-studio-pill");
+  p.append(el("span",ic,""),el("span",lbl,""));
+  p.onclick=(e)=>{e.stopPropagation();goNav("studio");setTimeout(()=>selectStudioTool(key),30)};
+  pills.append(p);
+ });
+ st.append(stHead,pills,el("div","Workflows, JSON, SQL, decision tables, handwriting & translation","jumpcard-sub"));
+ st.onclick=()=>goNav("studio");
+ wrap.append(st);
+
+ /* 3. Task Board — mini status columns, a stats widget instead of a tile */
+ const tb=el("div",null,"jumpcard jc-tasks");
+ const tbHead=el("div",null,"jumpcard-head");
+ tbHead.append(el("span","☑","jc-ic"),el("span","Task Board","jc-title"),el("span","→","jc-arrow"));
+ const cols=el("div",null,"jc-tasks-cols");
+ [["ovTaskTodo","To do"],["ovTaskDoing","Doing"],["ovTaskDone","Done"]].forEach(([id,lbl])=>{
+  const c=el("div",null,"jc-tasks-col");
+  const n=el("div","–","jtc-n");n.id=id;
+  c.append(n,el("div",lbl,"jtc-l"));
+  cols.append(c);
+ });
+ tb.append(tbHead,cols,el("div","Kanban tasks + a Jira-style issue tracker","jumpcard-sub"));
+ tb.onclick=()=>goNav("tasks");
+ wrap.append(tb);
+
+ /* 4. Calendar — mini week strip with today highlighted */
+ const cal=el("div",null,"jumpcard jc-cal");
+ const calHead=el("div",null,"jumpcard-head");
+ calHead.append(el("span","📅","jc-ic"),el("span","Calendar","jc-title"),el("span","→","jc-arrow"));
+ const strip=el("div",null,"jc-cal-strip");
+ const today=new Date();
+ const weekStart=new Date(today);weekStart.setDate(today.getDate()-today.getDay());
+ const dowShort=["S","M","T","W","T","F","S"];
+ for(let i=0;i<7;i++){
+  const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);
+  const isToday=d.toDateString()===today.toDateString();
+  const day=el("div",null,"jc-cal-day"+(isToday?" today":""));
+  day.append(el("div",dowShort[i],"jcd-dow"),el("div",String(d.getDate()),"jcd-num"));
+  strip.append(day);
+ }
+ const calNoteLine=el("div","Loading note count…","jumpcard-sub");calNoteLine.id="ovCalNoteLine";
+ cal.append(calHead,strip,calNoteLine);
+ cal.onclick=()=>goNav("calendar");
+ wrap.append(cal);
+
+ /* 5. Toolbox — direct shortcuts into specific tools, not a generic tile */
+ const tools=el("div",null,"jumpcard jc-tools");
+ const toolsHead=el("div",null,"jumpcard-head");
+ toolsHead.append(el("span","🧰","jc-ic"),el("span","Toolbox","jc-title"),el("span","→","jc-arrow"));
+ const chips=el("div",null,"jc-tools-chips");
+ [["JSON Formatter","json-format"],["UUID","uuid-gen"],["Currency","currency-conv"],["QR Code","qr-gen"]].forEach(([lbl,id])=>{
+  const c=el("div",lbl,"jc-tools-chip");
+  c.onclick=(e)=>{e.stopPropagation();goNav("toolbox");setTimeout(()=>selectTbTool(id,{modal:false}),30)};
+  chips.append(c);
+ });
+ tools.append(toolsHead,chips,el("div","Formatters, converters, generators, file/PDF tools — all client-side","jumpcard-sub"));
+ tools.onclick=()=>goNav("toolbox");
+ wrap.append(tools);
+
+ /* 6. Quick capture — the one genuinely functional form, full width */
+ const cap=el("div",null,"jumpcard jc-capture");
+ const capHead=el("div",null,"jumpcard-head");
+ capHead.append(el("span","📝","jc-ic"),el("span","Quick capture","jc-title"));
+ const capLink=el("button","or create a structured report →","btn");
+ capLink.style.cssText="margin-left:auto;padding:4px 10px;font-size:11.5px";
+ capLink.onclick=()=>goNav("docs");
+ capHead.append(capLink);
+ const capRow=el("div",null,"jc-capture-row");
+ const capTa=document.createElement("textarea");capTa.id="ovquickpaste";capTa.placeholder="Paste a query, code, config, link or notes — it's auto-sorted onto the right page…";
+ const capActions=el("div",null,"jc-capture-actions");
+ const capBtn=el("button","Save","btn p");capBtn.id="ovquickadd";
+ const capStatus=el("div","","mut statusline");capStatus.style.fontSize="11px";
+ capActions.append(capBtn,capStatus);
+ capRow.append(capTa,capActions);
+ cap.append(capHead,capRow);
+ wrap.append(cap);
+ $("ovquickadd").onclick=()=>saveFromPaste("ovquickpaste");
+
+ updateOvCalNoteCount();
+}
+function updateOvJumpCounts(){
+ // Only called from loadTasks()/loadBoard(), both of which run after lastTasks/lastBoard
+ // are safely past their `let` declarations — never from the initial synchronous boot() pass.
+ const todoEl=$("ovTaskTodo"),doingEl=$("ovTaskDoing"),doneEl=$("ovTaskDone");
+ if(!todoEl)return;
+ const c={todo:0,doing:0,done:0};
+ (lastTasks||[]).forEach(t=>{if(c[t.status]!=null)c[t.status]++});
+ todoEl.textContent=c.todo;doingEl.textContent=c.doing;doneEl.textContent=c.done;
+}
+async function updateOvCalNoteCount(){
+ const line=$("ovCalNoteLine");if(!line)return;
+ try{
+  const r=await api("/api/calendar");
+  const notes=r.notes||{};
+  const total=Object.values(notes).reduce((s,arr)=>s+(arr?arr.length:0),0);
+  line.textContent=total?total+" note"+(total===1?"":"s")+" saved across your calendar":"No notes yet — add one on any day";
+ }catch(e){line.textContent="Add notes to any day"}
 }
 async function boot(){
  updateOvHero();
- renderStartGrid();
+ renderJumpBento();
  const health=await api("/api/health").catch(()=>({grokConfigured:false}));
  $("grokstatus").textContent=health.grokConfigured?"An AI key ("+(health.aiProvider==="groq"?"Groq — free":"xAI/Grok")+") is configured on the server. AI features try it first for sharper answers, and fall back automatically to the free local version if it's ever unavailable.":"Running on the free, local version — no AI key is set, so Ask, Summarize and Quiz all use simple on-page text analysis instead. That costs nothing and needs no setup.";
  store("readonly",s=>s.get("data")).then(d=>{if(d)data=d;drawAll()});
