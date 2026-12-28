@@ -4,6 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Shadows+Into+Light&family=Indie+Flower&family=Homemade+Apple&family=Reenie+Beanie&display=swap" rel="stylesheet">
 <style>
 :root{
  --bg:#f7f7fb;--panel:#ffffff;--panel2:#f8f8fb;--fg:#1d1f2b;--mut:#6b6d80;--line:#e7e8f0;
@@ -100,6 +101,20 @@ header.top .iconbtn:hover{background:var(--line)}
 #list-checklists .card{margin-bottom:0;font-size:13px}
 #list-checklists .card .name{font-size:14px;margin-bottom:6px}
 #list-checklists .clitem{font-size:12.5px}
+.studiolauncher{background:linear-gradient(135deg,#f5f3ff,#ecfeff);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.studiocards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.studiocard{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.studiocard::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--sc-grad)}
+.studiocard:hover{transform:translateY(-4px);box-shadow:0 12px 26px -10px rgba(0,0,0,.25)}
+.studiocard .sc-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--sc-grad);color:#fff;font-size:17px;margin-bottom:10px}
+.studiocard .sc-name{font-weight:700;font-size:13.5px}
+.studiocard .sc-sub{font-size:11.5px;color:var(--mut);margin-top:3px}
+.handpreviewwrap{display:flex;justify-content:center}
+.handpaper{width:100%;max-width:560px;min-height:220px;padding:28px 24px;border-radius:4px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.handpaper.ruled{background-image:repeating-linear-gradient(to bottom,transparent,transparent 31px,#cbd5e1 32px);background-position:0 20px}
+.handpaper.grid{background-image:linear-gradient(to right,#e2e8f0 1px,transparent 1px),linear-gradient(to bottom,#e2e8f0 1px,transparent 1px);background-size:22px 22px}
+.handpaper.dotted{background-image:radial-gradient(#cbd5e1 1.3px,transparent 1.3px);background-size:22px 22px}
+.handtext{font-size:26px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .wbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .wbaddcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:140px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;color:var(--mut);transition:border-color .15s,color .15s,background .15s}
 .wbaddcard:hover{border-color:var(--ac);color:var(--ac);background:var(--ac-soft)}
@@ -911,11 +926,23 @@ a{color:var(--ac2)}
   </section>
 
   <section class="section" id="sec-studio">
+   <div class="studiolauncher" id="studiolauncher">
+    <h3 id="studiolaunchertitle" style="margin:0 0 4px">What do you want to get done?</h3>
+    <p class="mut" style="margin:0 0 14px">Pick a tool below — or use the tabs once you're in.</p>
+    <div class="studiocards" id="studiocards">
+     <div class="studiocard" data-st="bpmn" style="--sc-grad:linear-gradient(135deg,#6d5bd0,#4f3fae)"><div class="sc-icon">🔀</div><div class="sc-name">BPMN Viewer</div><div class="sc-sub">Upload a workflow, see it laid out, ask about any task</div></div>
+     <div class="studiocard" data-st="json" style="--sc-grad:linear-gradient(135deg,#0d9488,#0891b2)"><div class="sc-icon">{ }</div><div class="sc-name">JSON Explorer</div><div class="sc-sub">Browse any JSON as a tree, inspect every field</div></div>
+     <div class="studiocard" data-st="sql" style="--sc-grad:linear-gradient(135deg,#2563eb,#6d5bd0)"><div class="sc-icon">🗄️</div><div class="sc-name">SQL Explainer</div><div class="sc-sub">Paste a query, get a plain-language walkthrough</div></div>
+     <div class="studiocard" data-st="dmn" style="--sc-grad:linear-gradient(135deg,#be123c,#c026d3)"><div class="sc-icon">📋</div><div class="sc-name">DMN Builder</div><div class="sc-sub">Build a decision table — inputs, outputs, rules</div></div>
+     <div class="studiocard" data-st="lang" style="--sc-grad:linear-gradient(135deg,#c9742a,#dc2626)"><div class="sc-icon">✒️</div><div class="sc-name">Handwriting &amp; Language</div><div class="sc-sub">Handwriting ↔ text, and translate between languages</div></div>
+    </div>
+   </div>
    <div class="row subtabs" id="studiosubtabs" style="margin-bottom:14px">
     <button class="chip on" data-st="bpmn">BPMN Viewer</button>
     <button class="chip" data-st="json">JSON Explorer</button>
     <button class="chip" data-st="sql">SQL Explainer</button>
     <button class="chip" data-st="dmn">DMN Builder</button>
+    <button class="chip" data-st="lang">Handwriting &amp; Language</button>
    </div>
 
    <div id="st-bpmn">
@@ -992,6 +1019,68 @@ a{color:var(--ac2)}
       <button class="btn p" id="dmnsave">Save decision table</button>
      </div>
      <div class="dmntablewrap"><table class="dmntable" id="dmntable"></table></div>
+    </div>
+   </div>
+
+   <div id="st-lang" style="display:none">
+    <div class="row subtabs" id="langsubtabs" style="margin-bottom:14px">
+     <button class="chip on" data-lg="texttohand">Text → Handwriting</button>
+     <button class="chip" data-lg="handtotext">Handwriting → Text</button>
+     <button class="chip" data-lg="translate">Translate</button>
+    </div>
+
+    <div id="lg-texttohand">
+     <div class="panel">
+      <h3>Text → Handwriting</h3>
+      <p class="mut" style="margin-top:-6px">Type something and see it rendered in a handwritten style — pick a pen and a paper to match.</p>
+      <textarea id="handintext" rows="4" placeholder="Type or paste the text to turn into handwriting…">Dear team, here's a quick update on the project.</textarea>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap">
+       <select id="handpen">
+        <option value="'Caveat',cursive">Casual pen</option>
+        <option value="'Shadows Into Light',cursive">Light scrawl</option>
+        <option value="'Indie Flower',cursive">Marker</option>
+        <option value="'Homemade Apple',cursive">Fountain pen</option>
+        <option value="'Reenie Beanie',cursive">Quick notes</option>
+       </select>
+       <select id="handpaper">
+        <option value="ruled">Ruled paper</option>
+        <option value="grid">Grid paper</option>
+        <option value="dotted">Dotted paper</option>
+        <option value="blank">Blank paper</option>
+       </select>
+       <select id="handink"><option value="#1d4ed8">Blue ink</option><option value="#111827">Black ink</option><option value="#b91c1c">Red ink</option></select>
+      </div>
+      <div class="handpreviewwrap" style="margin-top:14px">
+       <div class="handpaper" id="handpaper-el"><div class="handtext" id="handtext-el"></div></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn p" id="handdownload">Download as image</button></div>
+     </div>
+    </div>
+
+    <div id="lg-handtotext" style="display:none">
+     <div class="panel">
+      <h3>Handwriting → Text</h3>
+      <p class="mut" style="margin-top:-6px">Upload a photo of handwritten (or printed) notes — this runs OCR right in your browser, free and local.</p>
+      <div class="row"><button class="btn p" id="handocrpick">Upload image</button><input id="handocrfile" type="file" accept="image/*" style="display:none"><span class="mut statusline" id="handocrstatus" style="font-size:12.5px"></span></div>
+      <div class="row" style="margin-top:10px"><img id="handocrpreview" style="display:none;max-width:260px;border-radius:8px;border:1px solid var(--line)"></div>
+      <textarea id="handocrout" rows="6" style="margin-top:10px" placeholder="Extracted text will appear here…" readonly></textarea>
+     </div>
+    </div>
+
+    <div id="lg-translate" style="display:none">
+     <div class="panel">
+      <h3>Translate</h3>
+      <p class="mut" style="margin-top:-6px">Free, keyless translation between languages (via MyMemory).</p>
+      <textarea id="transin" rows="4" placeholder="Text to translate…"></textarea>
+      <div class="row" style="margin-top:10px">
+       <select id="translangfrom"></select>
+       <button class="btn" id="transswap" title="Swap languages">⇄</button>
+       <select id="translangto"></select>
+       <button class="btn p" id="transgo">Translate</button>
+      </div>
+      <textarea id="transout" rows="4" style="margin-top:10px" placeholder="Translation will appear here…" readonly></textarea>
+      <div class="mut statusline" id="transstatus" style="margin-top:6px;font-size:11.5px"></div>
+     </div>
     </div>
    </div>
   </section>
@@ -3102,12 +3191,24 @@ $("wbclear").onclick=()=>{
 renderWbTemplatePicker();renderWbColors();setWbTool("select");
 
 /* ---------------- AI Studio: subtab toggle ---------------- */
-document.querySelectorAll('#studiosubtabs .chip').forEach(c=>c.onclick=()=>{
- document.querySelectorAll('#studiosubtabs .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');
- $("st-bpmn").style.display=c.dataset.st==="bpmn"?"":"none";
- $("st-json").style.display=c.dataset.st==="json"?"":"none";
- $("st-sql").style.display=c.dataset.st==="sql"?"":"none";
- $("st-dmn").style.display=c.dataset.st==="dmn"?"":"none";
+function selectStudioTool(key){
+ document.querySelectorAll('#studiosubtabs .chip').forEach(x=>x.classList.toggle('on',x.dataset.st===key));
+ $("st-bpmn").style.display=key==="bpmn"?"":"none";
+ $("st-json").style.display=key==="json"?"":"none";
+ $("st-sql").style.display=key==="sql"?"":"none";
+ $("st-dmn").style.display=key==="dmn"?"":"none";
+ $("st-lang").style.display=key==="lang"?"":"none";
+}
+document.querySelectorAll('#studiosubtabs .chip').forEach(c=>c.onclick=()=>selectStudioTool(c.dataset.st));
+document.querySelectorAll('.studiocard').forEach(c=>c.onclick=()=>{
+ selectStudioTool(c.dataset.st);
+ setTimeout(()=>$("studiosubtabs").scrollIntoView({behavior:"smooth",block:"start"}),30);
+});
+document.querySelectorAll('#langsubtabs .chip').forEach(c=>c.onclick=()=>{
+ document.querySelectorAll('#langsubtabs .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');
+ $("lg-texttohand").style.display=c.dataset.lg==="texttohand"?"":"none";
+ $("lg-handtotext").style.display=c.dataset.lg==="handtotext"?"":"none";
+ $("lg-translate").style.display=c.dataset.lg==="translate"?"":"none";
 });
 
 /* ---------------- AI Studio: BPMN viewer ---------------- */
@@ -3528,6 +3629,66 @@ $("opendmnfromdocs").onclick=()=>{
  document.querySelector('#studiosubtabs .chip[data-st="dmn"]').click();
 };
 dmnRenderTable();
+
+/* ---------------- AI Studio: Handwriting & Language ---------------- */
+function renderHandPreview(){
+ const paper=$("handpaper-el");
+ paper.className="handpaper "+$("handpaper").value;
+ const txt=$("handtext-el");
+ txt.style.fontFamily=$("handpen").value;
+ txt.style.color=$("handink").value;
+ txt.textContent=$("handintext").value;
+}
+["handintext","handpen","handpaper","handink"].forEach(id=>{
+ $(id).addEventListener("input",renderHandPreview);
+ $(id).addEventListener("change",renderHandPreview);
+});
+renderHandPreview();
+$("handdownload").onclick=async()=>{
+ await loadScript("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js");
+ const canvas=await html2canvas($("handpaper-el"),{backgroundColor:"#ffffff",scale:2});
+ const a=document.createElement("a");a.download="handwriting.png";a.href=canvas.toDataURL("image/png");a.click();
+};
+
+$("handocrpick").onclick=()=>$("handocrfile").click();
+$("handocrfile").onchange=async()=>{
+ const f=$("handocrfile").files[0];if(!f)return;
+ const setMsg=m=>$("handocrstatus").textContent=m;
+ $("handocrpreview").src=URL.createObjectURL(f);$("handocrpreview").style.display="";
+ $("handocrout").value="";
+ setMsg("Loading OCR engine (first time only)…");
+ try{
+  await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+  setMsg("Reading the image…");
+  const{data:{text}}=await Tesseract.recognize(f,"eng",{logger:m=>{if(m.status==="recognizing text")setMsg("Reading… "+Math.round((m.progress||0)*100)+"%")}});
+  $("handocrout").value=text.trim()||"(No readable text found — try a clearer or higher-contrast photo.)";
+  setMsg("Done. OCR works best on clear, well-lit, fairly neat writing or print.");
+ }catch(e){setMsg("Couldn't run OCR: "+e.message)}
+};
+
+const LANG_OPTIONS=[["en","English"],["hi","Hindi"],["mr","Marathi"],["ta","Tamil"],["te","Telugu"],["kn","Kannada"],["bn","Bengali"],["gu","Gujarati"],["pa","Punjabi"],["ml","Malayalam"],["es","Spanish"],["fr","French"],["de","German"],["pt","Portuguese"],["ar","Arabic"],["zh","Chinese"],["ja","Japanese"],["ko","Korean"],["ru","Russian"]];
+function fillLangSelect(sel,def){sel.innerHTML="";LANG_OPTIONS.forEach(([code,name])=>{const o=document.createElement("option");o.value=code;o.textContent=name;if(code===def)o.selected=true;sel.append(o)})}
+fillLangSelect($("translangfrom"),"en");
+fillLangSelect($("translangto"),"hi");
+$("transswap").onclick=()=>{
+ const a=$("translangfrom").value,b=$("translangto").value;
+ $("translangfrom").value=b;$("translangto").value=a;
+ const t=$("transin").value;$("transin").value=$("transout").value;$("transout").value=t;
+};
+$("transgo").onclick=async()=>{
+ const text=$("transin").value.trim();
+ if(!text){toast("Type something to translate.");return}
+ const from=$("translangfrom").value,to=$("translangto").value;
+ $("transstatus").textContent="Translating…";$("transout").value="";
+ try{
+  const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+from+"|"+to;
+  const r=await fetch(url);const j=await r.json();
+  const out=j&&j.responseData&&j.responseData.translatedText;
+  if(!out)throw new Error("No translation returned");
+  $("transout").value=out;
+  $("transstatus").textContent="Translated via MyMemory.";
+ }catch(e){$("transstatus").textContent="Couldn't translate: "+e.message}
+};
 
 /* ---------------- Calendar (shared, per-day notes, no reminders) ---------------- */
 let calViewDate=new Date();calViewDate.setDate(1);
