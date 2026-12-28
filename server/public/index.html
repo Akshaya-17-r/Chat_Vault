@@ -53,15 +53,23 @@ header.top .iconbtn:hover{background:var(--line)}
 .searchbar .icon{color:var(--ac)}
 /* Overview-only: a quick-jump hub so this page reads differently from the
    plain list pages, rather than another stats-row-then-list layout. */
-.ovhero{background:linear-gradient(120deg,var(--ac),var(--ac2));border-radius:var(--radius);padding:22px 24px;margin-bottom:18px;color:#fff;box-shadow:var(--shadow)}
+@keyframes ovHeroSheen{from{transform:translateX(-120%) rotate(8deg)}to{transform:translateX(220%) rotate(8deg)}}
+@keyframes ovFadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ovhero{background:linear-gradient(120deg,var(--ac),var(--ac2));border-radius:var(--radius);padding:22px 24px;margin-bottom:18px;color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.ovhero::after{content:"";position:absolute;top:-60%;left:0;width:26%;height:220%;background:linear-gradient(100deg,transparent,#ffffff2e,transparent);animation:ovHeroSheen 2.6s ease-out .3s 1 both;pointer-events:none}
 .ovhero-greet{font-size:20px;font-weight:700}
 .ovhero-date{font-size:12.5px;opacity:.85;margin-top:2px}
 .ovhero-brief{margin-top:12px;font-size:13px;background:#ffffff26;border-radius:6px;padding:8px 12px;display:inline-block}
 .pulse{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:6px}
-.pulse .stat{cursor:pointer}
+.pulse .stat{cursor:pointer;animation:ovFadeUp .4s cubic-bezier(.2,.8,.3,1) both}
+.pulse .stat:nth-child(1){animation-delay:.03s}
+.pulse .stat:nth-child(2){animation-delay:.09s}
+.pulse .stat:nth-child(3){animation-delay:.15s}
+.pulse .stat:nth-child(4){animation-delay:.21s}
 .timeline{position:relative}
-.timeline .card{margin-left:16px;position:relative}
+.timeline .card{margin-left:16px;position:relative;animation:ovFadeUp .4s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--tl-i,0) * 60ms)}
 .timeline .card::before{content:"";position:absolute;left:-16px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--ac)}
+@media (prefers-reduced-motion:reduce){.ovhero::after{animation:none}.pulse .stat,.timeline .card{animation:none}}
 .quickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:22px}
 .quicktile{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:var(--fg)}
 .quicktile:hover{border-color:var(--ac);box-shadow:var(--shadow)}
@@ -467,7 +475,8 @@ textarea,.in{width:100%;border:1px solid var(--line);border-radius:5px;padding:1
 .pbar-wrap{margin:8px 0}
 .pbar-label{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px}
 .pbar-track{background:var(--panel2);border-radius:20px;height:10px;overflow:hidden}
-.pbar-fill{background:var(--ac);height:100%;border-radius:20px;transition:width .3s}
+.pbar-fill{background:var(--ac);height:100%;border-radius:20px;transition:width .6s cubic-bezier(.2,.8,.3,1)}
+@media (prefers-reduced-motion:reduce){.pbar-fill{transition:none}}
 .polloption-btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:5px;padding:8px 10px;margin-bottom:6px;cursor:pointer}
 .polloption-btn:hover{background:var(--line)}
 a{color:var(--ac2)}
@@ -1633,6 +1642,7 @@ function drawAll(){
  );
  const hit=search(all).sort((a,b)=>(b.when||"").localeCompare(a.when||""));
  $("list-overview").replaceChildren(...renderList(hit.slice(0,40)));
+ [...$("list-overview").children].forEach((c,i)=>c.style.setProperty("--tl-i",i));
  const docsq=($("docsq")?.value||"").trim().toLowerCase();
  let docHits=hit.filter(x=>x.type==="File");
  if(docsq)docHits=docHits.filter(x=>((x.name||"")+" "+(x.text||"")).toLowerCase().includes(docsq));
@@ -1666,12 +1676,27 @@ function drawAnalytics(all){
  const max=Math.max(...Object.values(counts));
  box.replaceChildren(...Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).map(type=>{
   const pct=max?Math.round(counts[type]/max*100):0;
-  const wrap=el("div",null,"pbar-wrap");
-  wrap.innerHTML=`<div class="pbar-label"><span>${type}</span><span>${counts[type]}</span></div><div class="pbar-track"><div class="pbar-fill" style="width:${pct}%"></div></div>`;
-  return wrap;
+  return animatedPbar(type,counts[type],pct);
  }));
 }
-function statCard(n,l,onclick){const d=el("div",null,"stat");d.append(el("div",n,"n"),el("div",l,"l"));if(onclick)d.onclick=onclick;return d}
+function statCard(n,l,onclick){
+ const d=el("div",null,"stat");
+ const numEl=el("div","0","n");
+ d.append(numEl,el("div",l,"l"));
+ if(onclick)d.onclick=onclick;
+ animateCount(numEl,Number(n)||0);
+ return d;
+}
+function animateCount(node,target){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches||!target){node.textContent=String(target);return}
+ const start=performance.now(),dur=600;
+ function step(now){
+  const t=Math.min(1,(now-start)/dur),eased=1-Math.pow(1-t,3);
+  node.textContent=String(Math.round(target*eased));
+  if(t<1)requestAnimationFrame(step);
+ }
+ requestAnimationFrame(step);
+}
 function renderList(items){
  if(!items.length)return[el("div","Nothing here yet.","empty")];
  return items.map(cardFor);
@@ -2643,11 +2668,16 @@ async function loadTasks(){
  drawStatusAnalytics();
  updateOvJumpCounts();
 }
+function animatedPbar(label,count,pct,color){
+ const wrap=el("div",null,"pbar-wrap");
+ wrap.innerHTML=`<div class="pbar-label"><span>${label}</span><span>${count}</span></div><div class="pbar-track"><div class="pbar-fill" style="width:0%${color?";background:"+color:""}"></div></div>`;
+ const fill=wrap.querySelector(".pbar-fill");
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.width=pct+"%"}));
+ return wrap;
+}
 function barRow(label,count,max,color){
  const pct=max?Math.round(count/max*100):0;
- const wrap=el("div",null,"pbar-wrap");
- wrap.innerHTML=`<div class="pbar-label"><span>${label}</span><span>${count}</span></div><div class="pbar-track"><div class="pbar-fill" style="width:${pct}%${color?";background:"+color:""}"></div></div>`;
- return wrap;
+ return animatedPbar(label,count,pct,color);
 }
 function drawStatusAnalytics(){
  const box1=$("analytics-tasks");
