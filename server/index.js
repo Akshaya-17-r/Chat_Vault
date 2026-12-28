@@ -376,6 +376,17 @@ app.post("/api/calendar/:date", (req, res) => {
   saveData("calendar_notes", calendarNotes);
   res.json({ note });
 });
+app.patch("/api/calendar/:date/:id", (req, res) => {
+  const { date, id } = req.params;
+  const text = (req.body && req.body.text || "").trim();
+  if (!text) return res.status(400).json({ error: "Note text is required." });
+  const note = (calendarNotes[date] || []).find((n) => n.id === id);
+  if (!note) return res.status(404).json({ error: "Note not found." });
+  note.text = text;
+  note.updatedAt = new Date().toISOString();
+  saveData("calendar_notes", calendarNotes);
+  res.json({ note });
+});
 app.delete("/api/calendar/:date/:id", (req, res) => {
   const { date, id } = req.params;
   if (calendarNotes[date]) {

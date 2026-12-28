@@ -96,6 +96,10 @@ header.top .iconbtn:hover{background:var(--line)}
 @media(max-width:480px){.tbgroups{grid-template-columns:1fr}}
 #list-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 #list-links .card{margin-bottom:0}
+#list-checklists{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-items:start}
+#list-checklists .card{margin-bottom:0;font-size:13px}
+#list-checklists .card .name{font-size:14px;margin-bottom:6px}
+#list-checklists .clitem{font-size:12.5px}
 .toolgroup{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .toolgroup-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .toolgroup-icon{width:30px;height:30px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
@@ -204,7 +208,16 @@ header.top .iconbtn:hover{background:var(--line)}
 .calcell.selected{background:var(--ac-soft);border-color:var(--ac)}
 .caldatenum{font-size:12.5px;font-weight:700}
 .calnotedot{font-size:10.5px;background:var(--ac);color:#fff;border-radius:10px;padding:0 6px;align-self:flex-start}
-.calnoterow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--panel2)}
+.calnoterow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--panel2);cursor:text}
+.calnoterow:hover{border-color:var(--ac)}
+.calnoterow .calnotetxt{flex:1;white-space:pre-wrap;word-break:break-word;font-size:13px}
+.calnoterow textarea{flex:1;width:100%;font-size:13px;border:none;background:none;resize:vertical;font-family:inherit}
+.callayout{display:flex;gap:16px;align-items:flex-start;margin-top:14px}
+@media(max-width:860px){.callayout{flex-direction:column}}
+.caldaypanel{width:320px;flex:none;position:sticky;top:12px}
+@media(max-width:860px){.caldaypanel{width:auto;position:static}}
+.calbigwrite{width:100%;font-size:14px;border:2px solid var(--ac-soft);border-radius:8px;padding:10px}
+.calbigwrite:focus{outline:none;border-color:var(--ac)}
 .wfstep{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin-bottom:6px}
 .wfstepnum{width:22px;height:22px;border-radius:50%;background:var(--ac-soft);color:var(--ac2);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex:none}
 .wfstepname{flex:1;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
@@ -676,6 +689,12 @@ a{color:var(--ac2)}
       <input id="taskdue" class="in" type="date" style="max-width:150px" title="Due date (optional)">
       <button class="btn p" id="taskadd">Add</button>
      </div>
+     <div class="row" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)">
+      <button class="btn" id="taskimportbtn">📂 Import tasks from Excel/CSV</button>
+      <input id="taskimportfile" type="file" accept=".xlsx,.xls,.csv" style="display:none">
+      <span class="mut statusline" id="taskimportstatus" style="font-size:12.5px"></span>
+     </div>
+     <p class="mut" style="font-size:11.5px;margin:6px 0 0">Columns recognised (any order, case-insensitive): <b>title</b> (required, or task/name/summary), kind (Task/Knowledge request), status (To do/Doing/Done), due date.</p>
     </div>
     <div class="row" style="margin-bottom:14px" id="taskchips"></div>
     <div class="kanban">
@@ -735,15 +754,20 @@ a{color:var(--ac2)}
      <button class="btn p" id="caltoday">Today</button>
     </div>
    </div>
-   <div class="panel">
-    <div class="calgrid" id="caldow"></div>
-    <div class="calgrid" id="calgrid"></div>
-   </div>
-   <div class="panel" id="caldaypanel" style="display:none">
-    <h3 id="caldaytitle">Notes</h3>
-    <textarea id="calnoteinput" rows="2" placeholder="Add a note for this day…"></textarea>
-    <div class="row" style="margin-top:8px"><button class="btn p" id="caladdnote">Add note</button></div>
-    <div id="caldaynotes" style="margin-top:12px"></div>
+   <div class="callayout">
+    <div class="panel" style="flex:1;min-width:0">
+     <div class="calgrid" id="caldow"></div>
+     <div class="calgrid" id="calgrid"></div>
+    </div>
+    <div class="panel caldaypanel" id="caldaypanel">
+     <div id="caldayempty" class="mut">Click a day to write a note here.</div>
+     <div id="caldaybody" style="display:none">
+      <h3 id="caldaytitle" style="margin:0 0 10px">Notes</h3>
+      <textarea id="calnoteinput" class="calbigwrite" rows="4" placeholder="Write a note for this day…"></textarea>
+      <div class="mut statusline" id="calstatus" style="margin-top:6px;font-size:11.5px"></div>
+      <div id="caldaynotes" style="margin-top:14px"></div>
+     </div>
+    </div>
    </div>
   </section>
 
@@ -1419,7 +1443,7 @@ document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
  $("sec-"+b.dataset.v).classList.add("on");
  $("viewtitle").textContent=TITLES[b.dataset.v][0];$("viewsub").textContent=TITLES[b.dataset.v][1];
- document.querySelector(".searchbar").style.display=b.dataset.v==="overview"?"none":"";
+ document.querySelector(".searchbar").style.display=(b.dataset.v==="overview"||b.dataset.v==="polls")?"none":"";
  if(b.dataset.v==="tasks"){loadTasks();loadBoard();}
  if(b.dataset.v==="polls")loadChecklists();
  if(b.dataset.v==="whiteboard"){$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards();}
@@ -2463,6 +2487,47 @@ $("boardimportfile").onchange=async()=>{
   loadBoard();
  }catch(e){setMsg("Couldn't read that file: "+e.message)}
 };
+function taskStatusCellToKey(s){
+ s=String(s||"").trim().toLowerCase();
+ if(!s)return"todo";
+ if(/progress|doing|wip/.test(s))return"doing";
+ if(/done|closed|complete/.test(s))return"done";
+ return"todo";
+}
+$("taskimportbtn").onclick=()=>$("taskimportfile").click();
+$("taskimportfile").onchange=async()=>{
+ const f=$("taskimportfile").files[0];if(!f)return;
+ const setMsg=m=>$("taskimportstatus").textContent=m;
+ setMsg("Reading file…");
+ try{
+  await loadScript("https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js");
+  const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:false});
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const rows=XLSX.utils.sheet_to_json(ws,{defval:""});
+  if(!rows.length){setMsg("That sheet has no rows.");return}
+  let ok=0,skipped=0;
+  for(const row of rows){
+   const title=String(pick(row,"title","task","name","summary")).trim();
+   if(!title){skipped++;continue}
+   const kind=String(pick(row,"kind","type")).trim().toLowerCase();
+   const body={
+    title,
+    kind:/request|knowledge/.test(kind)?"request":"task",
+    dueDate:excelDateToISO(pick(row,"due date","duedate","due")),
+   };
+   try{
+    const r=await api("/api/tasks",{method:"POST",body:JSON.stringify(body)});
+    const status=taskStatusCellToKey(pick(row,"status"));
+    if(status!=="todo")await api("/api/tasks/"+r.task.id,{method:"PATCH",body:JSON.stringify({status})});
+    ok++;
+   }catch(e){skipped++}
+   setMsg(`Imported ${ok} of ${rows.length}…`);
+  }
+  setMsg(`Done — imported ${ok} task${ok===1?"":"s"}${skipped?`, skipped ${skipped} (no title or failed)`:""}.`);
+  $("taskimportfile").value="";
+  loadTasks();
+ }catch(e){setMsg("Couldn't read that file: "+e.message)}
+};
 
 /* ---------------- due dates + comments (Tasks + Board) ---------------- */
 function dueBadge(dueDate,done){
@@ -3468,32 +3533,72 @@ async function renderCalendar(){
   grid.append(cell);
  }
 }
-function openCalDay(key,d){
- $("caldaypanel").style.display="";
- const opts={weekday:"long",year:"numeric",month:"long",day:"numeric"};
- $("caldaytitle").textContent=d.toLocaleDateString(undefined,opts);
+function renderCalDayNotes(key,d){
  const notes=calNotesCache[key]||[];
  $("caldaynotes").replaceChildren(...(notes.length?notes.map(n=>{
   const row=el("div",null,"calnoterow");
-  const txt=el("div",n.text);
-  const rm=el("button","Remove","btn");
-  rm.onclick=async()=>{await api("/api/calendar/"+key+"/"+n.id,{method:"DELETE"});await renderCalendar();openCalDay(key,d)};
+  const txt=el("div",n.text,"calnotetxt");
+  const rm=el("button","✕","btn");rm.title="Remove";rm.style.padding="2px 8px";
+  rm.onclick=async(ev)=>{ev.stopPropagation();await api("/api/calendar/"+key+"/"+n.id,{method:"DELETE"});await renderCalendar();openCalDay(key,d,{keepFocus:false})};
   row.append(txt,rm);
+  // Click to edit in place — auto-saves on blur, no separate Edit button needed.
+  txt.onclick=()=>{
+   if(row.querySelector("textarea"))return;
+   const ta=document.createElement("textarea");ta.value=n.text;ta.rows=Math.max(2,Math.ceil(n.text.length/40));
+   txt.replaceWith(ta);ta.focus();
+   const commit=async()=>{
+    const val=ta.value.trim();
+    if(!val){await api("/api/calendar/"+key+"/"+n.id,{method:"DELETE"})}
+    else if(val!==n.text){await api("/api/calendar/"+key+"/"+n.id,{method:"PATCH",body:JSON.stringify({text:val})})}
+    await renderCalendar();openCalDay(key,d,{keepFocus:false});
+   };
+   ta.onblur=commit;
+   ta.onkeydown=ev=>{if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();ta.blur()}};
+  };
   return row;
-}):[el("div","No notes for this day yet.","mut")]));
+ }):[el("div","No notes for this day yet — write one above.","mut")]));
+}
+let calSaveTimer=null;
+function openCalDay(key,d,opts){
+ opts=opts||{};
+ calSelectedDate=key;
+ $("caldayempty").style.display="none";
+ $("caldaybody").style.display="";
+ const dayOpts={weekday:"long",year:"numeric",month:"long",day:"numeric"};
+ $("caldaytitle").textContent=d.toLocaleDateString(undefined,dayOpts);
+ $("calnoteinput").value="";
+ $("calstatus").textContent="";
+ renderCalDayNotes(key,d);
+ if(opts.keepFocus!==false)setTimeout(()=>$("calnoteinput").focus(),30);
 }
 $("calprev").onclick=()=>{calViewDate.setMonth(calViewDate.getMonth()-1);renderCalendar()};
 $("calnext").onclick=()=>{calViewDate.setMonth(calViewDate.getMonth()+1);renderCalendar()};
-$("caltoday").onclick=()=>{calViewDate=new Date();calViewDate.setDate(1);const today=new Date();calSelectedDate=calKey(today);openCalDay(calSelectedDate,today);renderCalendar()};
-$("caladdnote").onclick=async()=>{
- if(!calSelectedDate){toast("Pick a day first.");return}
- const text=$("calnoteinput").value.trim();if(!text)return;
+$("caltoday").onclick=()=>{calViewDate=new Date();calViewDate.setDate(1);const today=new Date();openCalDay(calKey(today),today);renderCalendar()};
+// Auto-save: typing in the big write-in-place box saves itself (debounced) as a new note for the selected day.
+async function commitCalNote(){
+ if(!calSelectedDate)return;
+ const text=$("calnoteinput").value.trim();
+ if(!text){$("calstatus").textContent="";return}
  await api("/api/calendar/"+calSelectedDate,{method:"POST",body:JSON.stringify({text})});
  $("calnoteinput").value="";
+ $("calstatus").textContent="Saved.";
  await renderCalendar();
  const [y,m,dd]=calSelectedDate.split("-").map(Number);
- openCalDay(calSelectedDate,new Date(y,m-1,dd));
-};
+ renderCalDayNotes(calSelectedDate,new Date(y,m-1,dd));
+}
+$("calnoteinput").addEventListener("input",()=>{
+ if(!calSelectedDate)return;
+ clearTimeout(calSaveTimer);
+ $("calstatus").textContent="Typing…";
+ calSaveTimer=setTimeout(commitCalNote,900);
+});
+$("calnoteinput").addEventListener("keydown",ev=>{
+ if(ev.key==="Enter"&&!ev.shiftKey){
+  ev.preventDefault();
+  clearTimeout(calSaveTimer);
+  commitCalNote();
+ }
+});
 
 /* ---------------- AI side panel (available from every page) ---------------- */
 async function askChatVaultShared(q,ansEl){
