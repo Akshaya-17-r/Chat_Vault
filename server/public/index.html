@@ -250,10 +250,11 @@ header.top .iconbtn:hover{background:var(--line)}
 .tplmock.m-glossary .tplmock-h2{background:none;border-bottom:1px dotted #9ca3af;border-radius:0;width:60%;height:1px;margin-bottom:8px}
 .tplmock.m-glossary .tplmock-ln{background:#e5e7eb}
 
-.tplviewall{border:2px dashed var(--line);border-radius:10px;padding:10px;cursor:pointer;background:transparent;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:border-color .12s,transform .12s;min-height:170px}
-.tplviewall:hover{border-color:var(--ac);transform:translateY(-2px)}
-.tplviewall .tva-icon{font-size:22px;margin-bottom:6px}
-.tplviewall .tva-label{font-size:12px;font-weight:700}
+.tplviewall{border:1.5px dashed var(--line);border-radius:10px;padding:10px;cursor:pointer;background:transparent;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:border-color .12s,transform .12s,background .12s;min-height:170px;color:var(--mut)}
+.tplviewall:hover{border-color:var(--ac);transform:translateY(-2px);background:var(--ac-soft);color:var(--ac)}
+.tplviewall .tva-icon{width:28px;height:28px;margin-bottom:6px}
+.tplviewall .tva-icon svg{width:100%;height:100%}
+.tplviewall .tva-label{font-size:12px;font-weight:700;color:var(--fg)}
 .tplviewall .tva-sub{font-size:10.5px;color:var(--mut);margin-top:2px}
 .tplmodalwrap{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:400;display:flex;align-items:center;justify-content:center;padding:24px}
 .tplmodal{background:var(--panel);border-radius:16px;max-width:980px;width:100%;max-height:86vh;overflow:auto;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
@@ -267,13 +268,14 @@ header.top .iconbtn:hover{background:var(--line)}
 .docwizstep:first-child{margin-top:4px}
 .docwizstep .docwizno{width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;flex:none}
 .docwizstep h4{margin:0;font-size:14.5px}
-.doctypegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.doctypecard{position:relative;overflow:hidden;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
-.doctypecard::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--dt-grad)}
-.doctypecard:hover{transform:translateY(-3px);box-shadow:0 10px 22px -8px rgba(0,0,0,.22)}
-.doctypecard.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac-soft)}
-.doctypecard .dt-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--dt-grad);color:#fff;font-size:16px;margin-bottom:9px}
-.doctypecard .dt-name{font-weight:700;font-size:12.5px}
+.doctypegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.doctypecard{position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:13px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s,background .15s}
+.doctypecard:hover{transform:translateY(-2px);border-color:var(--dt-accent,var(--ac));box-shadow:0 8px 18px -10px rgba(0,0,0,.18)}
+.doctypecard.on{border-color:var(--dt-accent,var(--ac));background:var(--ac-soft);box-shadow:0 0 0 1px var(--dt-accent,var(--ac)) inset}
+.doctypecard .dt-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--panel2);color:var(--dt-accent,var(--ac));margin-bottom:9px;transition:background .15s}
+.doctypecard .dt-icon svg{width:17px;height:17px}
+.doctypecard.on .dt-icon{background:#fff}
+.doctypecard .dt-name{font-weight:650;font-size:12.5px}
 .doctypecard .dt-sub{font-size:10.5px;color:var(--mut);margin-top:2px}
 .beautgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .beautcol textarea{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;resize:vertical}
@@ -322,13 +324,17 @@ header.top .iconbtn:hover{background:var(--line)}
 .starttile .stsub{font-size:11.5px;color:var(--mut);margin-top:3px}
 
 /* ---- Overview "Jump in" bento: each destination gets its own distinct widget ---- */
+@keyframes jcIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 .jumpbento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:22px}
-.jumpcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s,box-shadow .2s;overflow:hidden;position:relative}
-.jumpcard:hover{transform:translateY(-3px);box-shadow:0 14px 28px -10px rgba(0,0,0,.22)}
-.jumpcard-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
-.jumpcard-head .jc-ic{font-size:19px}
+.jumpcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s,border-color .2s;overflow:hidden;position:relative;animation:jcIn .45s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--jc-i,0) * 70ms)}
+.jumpcard:hover{transform:translateY(-4px);box-shadow:0 16px 32px -12px rgba(0,0,0,.24);border-color:var(--jc-accent,var(--ac-soft))}
+.jumpcard-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.jumpcard-head .jc-ic{width:30px;height:30px;flex:none;border-radius:9px;background:var(--panel2);color:var(--jc-accent,var(--ac));display:flex;align-items:center;justify-content:center;transition:background .2s,transform .2s}
+.jumpcard-head .jc-ic svg{width:16px;height:16px}
+.jumpcard:hover .jumpcard-head .jc-ic{background:var(--ac-soft);transform:scale(1.06)}
 .jumpcard-head .jc-title{font-weight:700;font-size:14.5px;flex:1}
-.jumpcard-head .jc-arrow{color:var(--mut);font-size:15px}
+.jumpcard-head .jc-arrow{color:var(--mut);font-size:15px;transition:transform .2s,color .2s}
+.jumpcard:hover .jumpcard-head .jc-arrow{transform:translateX(3px);color:var(--jc-accent,var(--ac))}
 .jumpcard-sub{font-size:11px;color:var(--mut);margin-top:auto;padding-top:10px}
 .jc-wb{grid-column:span 3}
 .jc-studio{grid-column:span 3}
@@ -336,7 +342,9 @@ header.top .iconbtn:hover{background:var(--line)}
 .jc-cal{grid-column:span 2}
 .jc-tools{grid-column:span 2}
 .jc-capture{grid-column:span 6;cursor:default}
+.jc-capture:hover{transform:none;box-shadow:var(--shadow);border-color:var(--line)}
 @media (max-width:920px){.jumpbento{grid-template-columns:repeat(2,1fr)}.jc-wb,.jc-studio,.jc-tasks,.jc-cal,.jc-tools,.jc-capture{grid-column:span 2}}
+@media (prefers-reduced-motion:reduce){.jumpcard{animation:none}}
 
 /* Whiteboard mini preview — rotated sticky notes + a scribble */
 .jc-wb-preview{position:relative;height:84px;background:var(--panel2);border-radius:10px;margin-bottom:4px;overflow:hidden}
@@ -345,8 +353,9 @@ header.top .iconbtn:hover{background:var(--line)}
 
 /* AI Studio tool pill row */
 .jc-studio-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
-.jc-studio-pill{display:flex;align-items:center;gap:5px;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:6px 11px;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .15s}
-.jc-studio-pill:hover{background:var(--ac-soft)}
+.jc-studio-pill{display:flex;align-items:center;gap:5px;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:6px 11px;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .15s,transform .15s,border-color .15s;color:var(--mut)}
+.jc-studio-pill svg{width:12px;height:12px;flex:none}
+.jc-studio-pill:hover{background:var(--ac-soft);border-color:var(--ac-soft);color:var(--ac);transform:translateY(-1px)}
 
 /* Task Board mini columns */
 .jc-tasks-cols{display:flex;gap:10px;margin-bottom:4px}
@@ -363,8 +372,9 @@ header.top .iconbtn:hover{background:var(--line)}
 
 /* Toolbox quick shortcuts */
 .jc-tools-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:4px}
-.jc-tools-chip{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .15s}
-.jc-tools-chip:hover{background:var(--ac-soft)}
+.jc-tools-chip{display:flex;align-items:center;gap:5px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .15s,transform .15s,border-color .15s;color:var(--mut)}
+.jc-tools-chip svg{width:12px;height:12px;flex:none}
+.jc-tools-chip:hover{background:var(--ac-soft);border-color:var(--ac-soft);color:var(--ac);transform:translateY(-1px)}
 
 /* Quick capture — functional form, full width */
 .jc-capture-row{display:flex;gap:12px;align-items:flex-start}
@@ -1716,15 +1726,27 @@ const DOC_GUIDE_TEMPLATES=[
  ["glossary","Glossary","Structure this as a glossary/reference: alphabetised terms, each with a short plain-language definition.","Minimal, dotted term list"],
 ];
 let docGuideTemplate="aurora",docGuideMarkdown="";
+const DT_ICONS={
+ rocket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c2.8 1.6 4.5 4.6 4.5 8 0 2-1 4.3-2 5.8l-2.5 2.7-2.5-2.7c-1-1.5-2-3.8-2-5.8 0-3.4 1.7-6.4 4.5-8z"/><circle cx="12" cy="9.5" r="1.6"/><path d="M8 15.5l-2.5 1.5.8-3M16 15.5l2.5 1.5-.8-3"/></svg>',
+ flask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10 3v6.2L5.5 18a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L14 9.2V3"/><path d="M8 14h8"/></svg>',
+ trend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 7-8"/><path d="M15 8h4v4"/></svg>',
+ alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 21.5 20h-19L12 3.5z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></svg>',
+ compass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2 13 13l-3.8 1.8L11 11l3.8-1.8z"/></svg>',
+ clipboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 3.5h5a1 1 0 0 1 1 1v1.5h-7V4.5a1 1 0 0 1 1-1z"/><path d="M9 11h6M9 14.5h6M9 8.2h3"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5c-1.6-1.3-3.6-2-6-2v12.5c2.4 0 4.4.7 6 2 1.6-1.3 3.6-2 6-2V4.5c-2.4 0-4.4.7-6 2z"/><path d="M12 6.5v12.5"/></svg>',
+ pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5 19 9l-9.5 9.5H5v-4.5z"/><path d="M4 20h16"/></svg>',
+ grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="7" height="7" rx="1.2"/><rect x="13" y="5" width="7" height="7" rx="1.2"/><rect x="4" y="14" width="7" height="7" rx="1.2"/><rect x="13" y="14" width="7" height="7" rx="1.2"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15.5 15.5 20 20"/></svg>',
+};
 const DOC_TYPE_CARDS=[
- ["project","🚀","Project Report","aurora","grad:#6d5bd0,#0d9488","Status, scope, next steps"],
- ["research","🔬","Lab / Research Report","slate","grad:#0f172a,#334155","Method, data, findings"],
- ["business","📈","Business Report","ocean","grad:#2563eb,#0ea5e9","Summary, metrics, outlook"],
- ["incident","🚨","Incident Report","postmortem","grad:#d97706,#dc2626","What happened, root cause"],
- ["onboarding","🧭","Onboarding / Handover","onboarding","grad:#4f46e5,#818cf8","First week, people, access"],
- ["meeting","📝","Meeting Minutes","meeting","grad:#a21caf,#ec4899","Attendees, decisions, actions"],
- ["study","📚","Study / Exam Notes","faq","grad:#0ea5e9,#38bdf8","Q&A, key concepts"],
- ["custom","✍️","Custom / Other","paper","grad:#1d1f2b,#475569","Plain structured write-up"],
+ ["project","rocket","Project Report","aurora","#6d5bd0","Status, scope, next steps"],
+ ["research","flask","Lab / Research Report","slate","#334155","Method, data, findings"],
+ ["business","trend","Business Report","ocean","#2563eb","Summary, metrics, outlook"],
+ ["incident","alert","Incident Report","postmortem","#dc2626","What happened, root cause"],
+ ["onboarding","compass","Onboarding / Handover","onboarding","#4f46e5","First week, people, access"],
+ ["meeting","clipboard","Meeting Minutes","meeting","#a21caf","Attendees, decisions, actions"],
+ ["study","book","Study / Exam Notes","faq","#0ea5e9","Q&A, key concepts"],
+ ["custom","pencil","Custom / Other","paper","#475569","Plain structured write-up"],
 ];
 let docTypePicked=null;
 function pickDocTemplate(key,typeKey){
@@ -1735,10 +1757,11 @@ function pickDocTemplate(key,typeKey){
 }
 function renderDocTypeGrid(){
  const wrap=$("doctypegrid");if(!wrap)return;wrap.innerHTML="";
- DOC_TYPE_CARDS.forEach(([typeKey,icon,name,tplKey,grad,sub])=>{
+ DOC_TYPE_CARDS.forEach(([typeKey,iconKey,name,tplKey,accent,sub])=>{
   const card=el("div","","doctypecard"+(docTypePicked===typeKey?" on":""));
-  card.style.setProperty("--dt-grad","linear-gradient(135deg,"+grad.replace("grad:","")+")");
-  const iconBox=el("div",icon,"dt-icon");
+  card.style.setProperty("--dt-accent",accent);
+  const iconBox=el("div",null,"dt-icon");
+  iconBox.innerHTML=DT_ICONS[iconKey]||"";
   card.append(iconBox,el("div",name,"dt-name"),el("div",sub,"dt-sub"));
   card.onclick=()=>{
    pickDocTemplate(tplKey,typeKey);
@@ -1764,8 +1787,10 @@ function tplCard([key,label,hint,caption],opts){
   if(opts.onPick)opts.onPick(key);else pickDocTemplate(key);
  };
  if(opts.previewable){
-  const eye=el("button","🔍","btn");
-  eye.style.cssText="position:absolute;top:8px;right:8px;padding:2px 7px;font-size:11px";
+  const eye=el("button",null,"btn");
+  eye.innerHTML=DT_ICONS.search;
+  eye.style.cssText="position:absolute;top:8px;right:8px;padding:3px 6px;line-height:0";
+  eye.querySelector("svg").style.cssText="width:12px;height:12px;display:block";
   eye.title="Preview this template";
   eye.onclick=(e)=>{e.stopPropagation();openTplPreview([key,label,hint,caption])};
   card.style.position="relative";
@@ -1775,9 +1800,17 @@ function tplCard([key,label,hint,caption],opts){
 }
 function renderDocTemplates(){
  const wrap=$("doctemplates");if(!wrap)return;wrap.innerHTML="";
- DOC_GUIDE_TEMPLATES.slice(0,7).forEach(t=>wrap.append(tplCard(t)));
+ // Always keep the current selection visible & highlighted here, even when it
+ // was picked from the "view all templates" modal and isn't in the first 7.
+ let shown=DOC_GUIDE_TEMPLATES.slice(0,7);
+ if(!shown.some(t=>t[0]===docGuideTemplate)){
+  const sel=DOC_GUIDE_TEMPLATES.find(t=>t[0]===docGuideTemplate);
+  if(sel)shown=[sel,...shown.slice(0,6)];
+ }
+ shown.forEach(t=>wrap.append(tplCard(t)));
  const viewAll=el("div","","tplviewall");
- viewAll.append(el("div","🗂️","tva-icon"),el("div","View all templates","tva-label"),el("div",DOC_GUIDE_TEMPLATES.length+" templates","tva-sub"));
+ const vaIcon=el("div",null,"tva-icon");vaIcon.innerHTML=DT_ICONS.grid;
+ viewAll.append(vaIcon,el("div","View all templates","tva-label"),el("div",DOC_GUIDE_TEMPLATES.length+" templates","tva-sub"));
  viewAll.onclick=openTplGallery;
  wrap.append(viewAll);
 }
@@ -3048,7 +3081,7 @@ function renderWbTemplatePicker(){
  });
 }
 async function loadWhiteboards(){
- let j={boards:[]};try{j=await api("/api/whiteboards")}catch(e){toast(e.message);return}
+ let j={boards:[]};try{j=await api("/api/whiteboards")}catch(e){toast(e.message)}
  const addCard=el("div",null,"wbaddcard");
  addCard.append(el("div","+","wbaddplus"),el("div","New board"));
  addCard.onclick=startNewWhiteboard;
@@ -4134,19 +4167,42 @@ function updateOvHero(){
  $("ovdate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
 }
 function goNav(v){document.querySelector('.navitem[data-v="'+v+'"]').click()}
+// Same stroke-based icon language as the sidebar nav, reused here so the bento
+// reads as one consistent system rather than a mix of emoji and glyphs.
+function JC_ICONS_MAP(){return {
+ whiteboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><rect x="6" y="7.3" width="4.6" height="4.2" rx=".6"/><rect x="13.4" y="7.3" width="4.6" height="4.2" rx=".6"/><path d="M3 18l5-9"/></svg>',
+ studio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><path d="M14 17.5h7M17.5 14v7"/></svg>',
+ tasks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="9.5" y="4" width="6" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/></svg>',
+ calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v4M16 3v4"/></svg>',
+ toolbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 1 5.4-5.4l-2.6 2.6-2-2z"/></svg>',
+ capture:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5 19 9l-9.5 9.5H5v-4.5z"/><path d="M4 20h16"/></svg>',
+ bpmn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="2.3"/><rect x="10.5" y="9" width="6" height="6" rx="1.2"/><path d="M7.3 12h2.9M16.5 12h2.2"/><circle cx="20.5" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>',
+ json:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4c-2 0-2.5 1-2.5 2.5V9c0 1-.5 1.5-1.5 1.5v3c1 0 1.5.5 1.5 1.5v2.5c0 1.5.5 2.5 2.5 2.5"/><path d="M15 4c2 0 2.5 1 2.5 2.5V9c0 1 .5 1.5 1.5 1.5v3c-1 0-1.5.5-1.5 1.5v2.5c0 1.5-.5 2.5-2.5 2.5"/></svg>',
+ sql:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6"/><path d="M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/></svg>',
+ dmn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M9.5 9.5v10"/></svg>',
+ lang:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 4 6 4 9s-1.5 6.4-4 9c-2.5-2.6-4-6-4-9s1.5-6.4 4-9z"/></svg>',
+ tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 11v8a1 1 0 0 1-1 1h-6l-9-9 4-8z"/><circle cx="15.5" cy="8.5" r="1.3"/></svg>',
+ currency:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.2c0-1 1-1.7 2.5-1.7s2.5.8 2.5 1.8c0 2.4-5 1-5 3.4 0 1 1 1.8 2.5 1.8s2.5-.7 2.5-1.7"/></svg>',
+ qr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="7" height="7" rx="1.2"/><rect x="13" y="5" width="7" height="7" rx="1.2"/><rect x="4" y="14" width="7" height="7" rx="1.2"/><rect x="13" y="14" width="7" height="7" rx="1.2"/></svg>',
+}}
+function jcIcon(key){const d=el("span",null,"jc-ic");d.innerHTML=JC_ICONS_MAP()[key]||"";return d}
+function jcArrow(){return el("span","→","jc-arrow")}
 function renderJumpBento(){
  const wrap=$("jumpbento");if(!wrap)return;
  wrap.innerHTML="";
+ const icons=JC_ICONS_MAP();
  const JC_WB_STICKIES=[
   {bg:"#fde68a",t:"12%",l:"10%",r:"-6deg"},
   {bg:"#fca5a5",t:"34%",l:"42%",r:"5deg"},
   {bg:"#93c5fd",t:"8%",l:"72%",r:"8deg"},
  ];
+ let ci=0;
+ const stagger=(card,accent)=>{card.style.setProperty("--jc-i",ci++);if(accent)card.style.setProperty("--jc-accent",accent);return card};
 
  /* 1. Whiteboard — mini sticky-note + scribble preview, a genuinely different "canvas" widget */
- const wb=el("div",null,"jumpcard jc-wb");
+ const wb=stagger(el("div",null,"jumpcard jc-wb"),"#c9742a");
  const wbHead=el("div",null,"jumpcard-head");
- wbHead.append(el("span","✏️","jc-ic"),el("span","Whiteboard","jc-title"),el("span","→","jc-arrow"));
+ wbHead.append(jcIcon("whiteboard"),el("span","Whiteboard","jc-title"),jcArrow());
  const wbPrev=el("div",null,"jc-wb-preview");
  JC_WB_STICKIES.forEach(s=>{
   const n=el("div",null,"jc-wb-sticky");
@@ -4162,13 +4218,14 @@ function renderJumpBento(){
  wrap.append(wb);
 
  /* 2. AI Studio — a row of deep-linking tool pills, not a flat icon tile */
- const st=el("div",null,"jumpcard jc-studio");
+ const st=stagger(el("div",null,"jumpcard jc-studio"),"#4f3fae");
  const stHead=el("div",null,"jumpcard-head");
- stHead.append(el("span","⚙","jc-ic"),el("span","AI Studio","jc-title"),el("span","→","jc-arrow"));
+ stHead.append(jcIcon("studio"),el("span","AI Studio","jc-title"),jcArrow());
  const pills=el("div",null,"jc-studio-pills");
- [["🔀","BPMN","bpmn"],["{ }","JSON","json"],["🗄️","SQL","sql"],["📋","DMN","dmn"],["✒️","Lang","lang"]].forEach(([ic,lbl,key])=>{
+ [["bpmn","BPMN","bpmn"],["json","JSON","json"],["sql","SQL","sql"],["dmn","DMN","dmn"],["lang","Lang","lang"]].forEach(([ic,lbl,key])=>{
   const p=el("div",null,"jc-studio-pill");
-  p.append(el("span",ic,""),el("span",lbl,""));
+  const icSpan=el("span",null,"");icSpan.innerHTML=icons[ic]||"";
+  p.append(icSpan,el("span",lbl,""));
   p.onclick=(e)=>{e.stopPropagation();goNav("studio");setTimeout(()=>selectStudioTool(key),30)};
   pills.append(p);
  });
@@ -4177,9 +4234,9 @@ function renderJumpBento(){
  wrap.append(st);
 
  /* 3. Task Board — mini status columns, a stats widget instead of a tile */
- const tb=el("div",null,"jumpcard jc-tasks");
+ const tb=stagger(el("div",null,"jumpcard jc-tasks"),"#2563eb");
  const tbHead=el("div",null,"jumpcard-head");
- tbHead.append(el("span","☑","jc-ic"),el("span","Task Board","jc-title"),el("span","→","jc-arrow"));
+ tbHead.append(jcIcon("tasks"),el("span","Task Board","jc-title"),jcArrow());
  const cols=el("div",null,"jc-tasks-cols");
  [["ovTaskTodo","To do"],["ovTaskDoing","Doing"],["ovTaskDone","Done"]].forEach(([id,lbl])=>{
   const c=el("div",null,"jc-tasks-col");
@@ -4192,9 +4249,9 @@ function renderJumpBento(){
  wrap.append(tb);
 
  /* 4. Calendar — mini week strip with today highlighted */
- const cal=el("div",null,"jumpcard jc-cal");
+ const cal=stagger(el("div",null,"jumpcard jc-cal"),"#be123c");
  const calHead=el("div",null,"jumpcard-head");
- calHead.append(el("span","📅","jc-ic"),el("span","Calendar","jc-title"),el("span","→","jc-arrow"));
+ calHead.append(jcIcon("calendar"),el("span","Calendar","jc-title"),jcArrow());
  const strip=el("div",null,"jc-cal-strip");
  const today=new Date();
  const weekStart=new Date(today);weekStart.setDate(today.getDate()-today.getDay());
@@ -4212,12 +4269,14 @@ function renderJumpBento(){
  wrap.append(cal);
 
  /* 5. Toolbox — direct shortcuts into specific tools, not a generic tile */
- const tools=el("div",null,"jumpcard jc-tools");
+ const tools=stagger(el("div",null,"jumpcard jc-tools"),"#0d9488");
  const toolsHead=el("div",null,"jumpcard-head");
- toolsHead.append(el("span","🧰","jc-ic"),el("span","Toolbox","jc-title"),el("span","→","jc-arrow"));
+ toolsHead.append(jcIcon("toolbox"),el("span","Toolbox","jc-title"),jcArrow());
  const chips=el("div",null,"jc-tools-chips");
- [["JSON Formatter","json-format"],["UUID","uuid-gen"],["Currency","currency-conv"],["QR Code","qr-gen"]].forEach(([lbl,id])=>{
-  const c=el("div",lbl,"jc-tools-chip");
+ [["json","JSON Formatter","json-format"],["tag","UUID","uuid-gen"],["currency","Currency","currency-conv"],["qr","QR Code","qr-gen"]].forEach(([ic,lbl,id])=>{
+  const c=el("div",null,"jc-tools-chip");
+  const icSpan=el("span",null,"");icSpan.innerHTML=icons[ic]||"";
+  c.append(icSpan,el("span",lbl,""));
   c.onclick=(e)=>{e.stopPropagation();goNav("toolbox");setTimeout(()=>selectTbTool(id,{modal:false}),30)};
   chips.append(c);
  });
@@ -4226,9 +4285,9 @@ function renderJumpBento(){
  wrap.append(tools);
 
  /* 6. Quick capture — the one genuinely functional form, full width */
- const cap=el("div",null,"jumpcard jc-capture");
+ const cap=stagger(el("div",null,"jumpcard jc-capture"),"#1f2937");
  const capHead=el("div",null,"jumpcard-head");
- capHead.append(el("span","📝","jc-ic"),el("span","Quick capture","jc-title"));
+ capHead.append(jcIcon("capture"),el("span","Quick capture","jc-title"));
  const capLink=el("button","or create a structured report →","btn");
  capLink.style.cssText="margin-left:auto;padding:4px 10px;font-size:11.5px";
  capLink.onclick=()=>goNav("docs");
