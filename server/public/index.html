@@ -100,6 +100,14 @@ header.top .iconbtn:hover{background:var(--line)}
 #list-checklists .card{margin-bottom:0;font-size:13px}
 #list-checklists .card .name{font-size:14px;margin-bottom:6px}
 #list-checklists .clitem{font-size:12.5px}
+.wbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.wbaddcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:140px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;color:var(--mut);transition:border-color .15s,color .15s,background .15s}
+.wbaddcard:hover{border-color:var(--ac);color:var(--ac);background:var(--ac-soft)}
+.wbaddcard .wbaddplus{font-size:30px;line-height:1}
+.wbcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;box-shadow:var(--shadow);min-height:140px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s,box-shadow .15s}
+.wbcard:hover{transform:translateY(-3px);box-shadow:0 10px 24px -10px rgba(0,0,0,.2)}
+.wbcard .wbcardthumb{font-size:26px;margin-bottom:8px}
+.wbcard .name{font-weight:700;font-size:13.5px;word-break:break-word}
 .toolgroup{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .toolgroup-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .toolgroup-icon{width:30px;height:30px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
@@ -847,14 +855,11 @@ a{color:var(--ac2)}
 
   <section class="section" id="sec-whiteboard">
    <div id="wb-listview">
-    <div class="panel">
-     <h3>New whiteboard</h3>
-     <p class="mut" style="margin-top:-6px">A freeform canvas of sticky notes — like Teams Whiteboard. Start from a template or a blank board.</p>
-     <div class="in" style="margin-bottom:10px"><input id="wbtitle" style="width:100%;border:none;background:none" placeholder="Board title, e.g. Sprint retro"></div>
-     <div class="row" id="wbtemplates" style="flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
-     <div class="row"><button class="btn p" id="wbcreate">Create board</button></div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:14px">
+     <p class="mut" style="margin:0">A freeform canvas of sticky notes — like Teams Whiteboard. Click the + card to start a new one.</p>
+     <select id="wbjump" class="in" style="max-width:220px"><option value="">Jump to a board…</option></select>
     </div>
-    <div id="list-whiteboard"></div>
+    <div class="wbgrid" id="list-whiteboard"></div>
    </div>
    <div id="wb-editview" style="display:none">
     <div class="panel" style="padding-bottom:10px">
@@ -1443,7 +1448,7 @@ document.querySelectorAll(".navitem[data-v]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("on"));
  $("sec-"+b.dataset.v).classList.add("on");
  $("viewtitle").textContent=TITLES[b.dataset.v][0];$("viewsub").textContent=TITLES[b.dataset.v][1];
- document.querySelector(".searchbar").style.display=(b.dataset.v==="overview"||b.dataset.v==="polls")?"none":"";
+ document.querySelector(".searchbar").style.display=(b.dataset.v==="overview"||b.dataset.v==="polls"||b.dataset.v==="whiteboard")?"none":"";
  if(b.dataset.v==="tasks"){loadTasks();loadBoard();}
  if(b.dataset.v==="polls")loadChecklists();
  if(b.dataset.v==="whiteboard"){$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards();}
@@ -2720,21 +2725,12 @@ const WB_TEMPLATES=[
 ];
 const WB_PALETTE=["#1f2937","#dc2626","#2563eb","#16a34a","#f59e0b","#fde68a","#86efac","#a5b4fc","#fca5a5","#f0abfc"];
 const WB_NOTE_COLORS=["#fde68a","#86efac","#a5b4fc","#fca5a5","#fdba74","#f0abfc"];
-let currentWbId=null,wbPendingTemplate=null,wbElements=[],wbTool="select",wbColor=WB_PALETTE[0],wbSaveTimer=null,wbDrawing=null,wbLiveEl=null;
+let currentWbId=null,wbElements=[],wbTool="select",wbColor=WB_PALETTE[0],wbSaveTimer=null,wbDrawing=null,wbLiveEl=null;
 
 function wbUid(){return "n"+Date.now()+Math.random().toString(36).slice(2,8)}
 function templateNotes(key,offsetX,offsetY){
  const tpl=WB_TEMPLATES.find(t=>t[0]===key);if(!tpl)return[];
  return tpl[2].map(([text,color],i)=>({id:wbUid()+i,type:"note",text,color,x:(offsetX||40)+i*190,y:offsetY||40,w:170,h:140}));
-}
-function renderWbTemplates(){
- const wrap=$("wbtemplates");if(!wrap)return;
- wrap.innerHTML="";
- WB_TEMPLATES.forEach(([key,label])=>{
-  const chip=el("button",label,"chip"+(wbPendingTemplate===key||(wbPendingTemplate===null&&key==="blank")?" on":""));
-  chip.onclick=()=>{wbPendingTemplate=key;renderWbTemplates()};
-  wrap.append(chip);
- });
 }
 function renderWbTemplatePicker(){
  const sel=$("wbtemplatepicker");if(!sel)return;
@@ -2745,13 +2741,20 @@ function renderWbTemplatePicker(){
 }
 async function loadWhiteboards(){
  let j={boards:[]};try{j=await api("/api/whiteboards")}catch(e){toast(e.message);return}
- $("list-whiteboard").replaceChildren(...(j.boards.length?j.boards.map(wbCard):[el("div","No whiteboards yet — pick a template above and create one.","empty")]));
+ const addCard=el("div",null,"wbaddcard");
+ addCard.append(el("div","+","wbaddplus"),el("div","New board"));
+ addCard.onclick=startNewWhiteboard;
+ $("list-whiteboard").replaceChildren(addCard,...j.boards.map(wbCard));
+ const jump=$("wbjump");
+ jump.innerHTML='<option value="">Jump to a board…</option>';
+ j.boards.forEach(b=>{const o=document.createElement("option");o.value=b.id;o.textContent=b.title;jump.append(o)});
 }
+$("wbjump").onchange=()=>{const id=$("wbjump").value;if(id)openWhiteboard(id)};
 function wbCard(b){
- const card=el("div",null,"card");card.style.cursor="pointer";
+ const card=el("div",null,"wbcard");
+ card.append(el("div","🗒️","wbcardthumb"));
  card.append(el("div",b.title,"name"));
- card.append(el("div",b.elementCount+" item"+(b.elementCount===1?"":"s"),"mut"));
- card.append(el("div","Updated "+new Date(b.updatedAt).toLocaleString(),"mut"));
+ card.append(el("div",b.elementCount+" item"+(b.elementCount===1?"":"s")+" · "+new Date(b.updatedAt).toLocaleDateString(),"mut"));
  card.onclick=()=>openWhiteboard(b.id);
  return card;
 }
@@ -2765,6 +2768,21 @@ async function openWhiteboard(id){
  const paper=b.paperStyle||"dotted";
  $("wbpaperstyle").value=paper;
  setWbPaperStyle(paper,false);
+ renderWbCanvas();
+ $("wb-listview").style.display="none";
+ $("wb-editview").style.display="";
+}
+// Launched from the "+" card: opens a blank, unsaved draft straight into the
+// canvas. It only becomes a real board (and a preview card) once the user
+// saves it on the way out — nothing is POSTed until then.
+function startNewWhiteboard(){
+ currentWbId=null;
+ wbElements=[];
+ $("wbeditTitle").value="Untitled board";
+ $("wbmeta").textContent="Not saved yet";
+ setWbTool("select");
+ $("wbpaperstyle").value="dotted";
+ setWbPaperStyle("dotted",false);
  renderWbCanvas();
  $("wb-listview").style.display="none";
  $("wb-editview").style.display="";
@@ -3041,26 +3059,32 @@ $("wbcanvas").onpointerup=function(e){
  if(n){wbElements.push(n);renderWbElement(n);saveWbDebounced()}
 };
 
-$("wbback").onclick=()=>{currentWbId=null;$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards()};
+function backToWbList(){currentWbId=null;$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards()}
+$("wbback").onclick=async()=>{
+ // An already-saved board autosaves on every edit, so leaving it needs no prompt.
+ if(currentWbId){backToWbList();return}
+ // An unsaved draft (opened fresh from the "+" card): nothing to ask if it's still empty.
+ if(!wbElements.length){backToWbList();return}
+ const wantsSave=confirm("Save this whiteboard before leaving?");
+ if(!wantsSave){backToWbList();return}
+ let name=prompt("Name this whiteboard:",($("wbeditTitle").value||"").trim()||"Untitled board");
+ if(name===null){return} // cancelled the name prompt — stay on the board
+ name=name.trim()||"Untitled board";
+ try{
+  const r=await api("/api/whiteboards",{method:"POST",body:JSON.stringify({title:name,elements:wbElements})});
+  currentWbId=r.board.id;
+  await api("/api/whiteboards/"+currentWbId,{method:"PATCH",body:JSON.stringify({paperStyle:$("wbpaperstyle").value})});
+ }catch(e){toast(e.message);return}
+ backToWbList();
+};
 $("wbeditTitle").onchange=async()=>{
- if(!currentWbId)return;
+ if(!currentWbId)return; // draft boards are only named on save, via the back-arrow prompt
  try{await api("/api/whiteboards/"+currentWbId,{method:"PATCH",body:JSON.stringify({title:$("wbeditTitle").value.trim()})});loadWhiteboards();}catch(e){toast(e.message)}
 };
 $("wbdelete").onclick=async()=>{
- if(!currentWbId)return;
- try{await api("/api/whiteboards/"+currentWbId,{method:"DELETE"});currentWbId=null;$("wb-editview").style.display="none";$("wb-listview").style.display="";loadWhiteboards()}catch(e){toast(e.message)}
+ if(!currentWbId){backToWbList();return}
+ try{await api("/api/whiteboards/"+currentWbId,{method:"DELETE"});backToWbList()}catch(e){toast(e.message)}
 };
-$("wbtitle").onkeydown=(e)=>{if(e.key==="Enter")createWhiteboard()};
-async function createWhiteboard(){
- const title=$("wbtitle").value.trim();
- if(!title){toast("Give the board a title.");return}
- const elements=templateNotes(wbPendingTemplate||"blank",40,40);
- try{
-  await api("/api/whiteboards",{method:"POST",body:JSON.stringify({title,elements})});
-  $("wbtitle").value="";wbPendingTemplate=null;renderWbTemplates();
-  loadWhiteboards();
- }catch(e){toast(e.message)}
-}
 $("wbtemplatepicker").onchange=()=>{
  const key=$("wbtemplatepicker").value;if(!key)return;
  const maxY=wbElements.reduce((m,e2)=>Math.max(m,(e2.y||0)+(e2.h||150)),20);
@@ -3075,8 +3099,7 @@ $("wbclear").onclick=()=>{
  if(!wbClearArmed){wbClearArmed=true;$("wbclear").textContent="Click again to confirm";setTimeout(()=>{wbClearArmed=false;$("wbclear").textContent="Clear board"},3000);return}
  wbElements=[];renderWbCanvas();saveWbDebounced();wbClearArmed=false;$("wbclear").textContent="Clear board";
 };
-renderWbTemplates();renderWbTemplatePicker();renderWbColors();setWbTool("select");
-$("wbcreate").onclick=createWhiteboard;
+renderWbTemplatePicker();renderWbColors();setWbTool("select");
 
 /* ---------------- AI Studio: subtab toggle ---------------- */
 document.querySelectorAll('#studiosubtabs .chip').forEach(c=>c.onclick=()=>{
