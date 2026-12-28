@@ -262,6 +262,19 @@ header.top .iconbtn:hover{background:var(--line)}
 .tplpreviewwrap{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:410;display:flex;align-items:center;justify-content:center;padding:24px}
 .tplpreviewbox{background:var(--panel);border-radius:16px;max-width:420px;width:100%;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);text-align:center}
 .tplpreviewbox .tplmock{height:200px;margin-bottom:14px}
+
+.docwizstep{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
+.docwizstep:first-child{margin-top:4px}
+.docwizstep .docwizno{width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;flex:none}
+.docwizstep h4{margin:0;font-size:14.5px}
+.doctypegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.doctypecard{position:relative;overflow:hidden;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.doctypecard::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--dt-grad)}
+.doctypecard:hover{transform:translateY(-3px);box-shadow:0 10px 22px -8px rgba(0,0,0,.22)}
+.doctypecard.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac-soft)}
+.doctypecard .dt-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--dt-grad);color:#fff;font-size:16px;margin-bottom:9px}
+.doctypecard .dt-name{font-weight:700;font-size:12.5px}
+.doctypecard .dt-sub{font-size:10.5px;color:var(--mut);margin-top:2px}
 .beautgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .beautcol textarea{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;resize:vertical}
 .beautlbl{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
@@ -698,14 +711,22 @@ a{color:var(--ac2)}
    <button id="pickfiledocs" style="display:none"></button>
    <div class="mut statusline" id="docstatus" style="display:none"></div>
    <div class="panel">
-    <h3>Create a guide from a template</h3>
-    <p class="mut" style="margin-top:-6px">Paste raw notes, a transcript, or a spec — pick a template and it's turned into a structured guide you can save here, or download as PDF, PPTX or an image. Need a decision table instead? <button class="btn" id="opendmnfromdocs" style="padding:2px 10px">Open DMN Builder →</button></p>
-    <div class="tplgrid" id="doctemplates"></div>
-    <div id="tplmodalroot"></div>
+    <h3>Create a report or guide</h3>
+    <p class="mut" style="margin-top:-6px">Describe what kind of report this is, drop in your raw notes, and get back a structured document you can save here, or download as PDF, PPTX or an image. Need a decision table instead? <button class="btn" id="opendmnfromdocs" style="padding:2px 10px">Open DMN Builder →</button></p>
+
+    <div class="docwizstep"><div class="docwizno">1</div><h4>What kind of report is this?</h4></div>
+    <div class="doctypegrid" id="doctypegrid"></div>
+
+    <div class="docwizstep"><div class="docwizno">2</div><h4>Add your content</h4></div>
     <input id="docguidetitle" class="in" style="width:100%;margin-bottom:8px" placeholder="Guide title, e.g. Teams Bot Setup Guide">
     <textarea id="docguidesrc" rows="6" placeholder="Paste the raw text to turn into a guide…"></textarea>
-    <div class="row" style="margin-top:10px">
-     <button class="btn p" id="docguidegen">Generate guide</button>
+
+    <div class="docwizstep"><div class="docwizno">3</div><h4>Pick a visual style</h4></div>
+    <div class="tplgrid" id="doctemplates"></div>
+    <div id="tplmodalroot"></div>
+
+    <div class="row" style="margin-top:14px">
+     <button class="btn p" id="docguidegen">✨ Generate report</button>
      <span class="mut statusline" id="docguidestatus" style="font-size:12.5px"></span>
     </div>
     <div class="panel" id="docguidepreviewwrap" style="display:none;margin-top:14px;background:var(--panel2)">
@@ -1644,6 +1665,40 @@ const DOC_GUIDE_TEMPLATES=[
  ["glossary","Glossary","Structure this as a glossary/reference: alphabetised terms, each with a short plain-language definition.","Minimal, dotted term list"],
 ];
 let docGuideTemplate="aurora",docGuideMarkdown="";
+const DOC_TYPE_CARDS=[
+ ["project","🚀","Project Report","aurora","grad:#6d5bd0,#0d9488","Status, scope, next steps"],
+ ["research","🔬","Lab / Research Report","slate","grad:#0f172a,#334155","Method, data, findings"],
+ ["business","📈","Business Report","ocean","grad:#2563eb,#0ea5e9","Summary, metrics, outlook"],
+ ["incident","🚨","Incident Report","postmortem","grad:#d97706,#dc2626","What happened, root cause"],
+ ["onboarding","🧭","Onboarding / Handover","onboarding","grad:#4f46e5,#818cf8","First week, people, access"],
+ ["meeting","📝","Meeting Minutes","meeting","grad:#a21caf,#ec4899","Attendees, decisions, actions"],
+ ["study","📚","Study / Exam Notes","faq","grad:#0ea5e9,#38bdf8","Q&A, key concepts"],
+ ["custom","✍️","Custom / Other","paper","grad:#1d1f2b,#475569","Plain structured write-up"],
+];
+let docTypePicked=null;
+function pickDocTemplate(key,typeKey){
+ docGuideTemplate=key;
+ docTypePicked=typeKey||null;
+ renderDocTemplates();
+ renderDocTypeGrid();
+}
+function renderDocTypeGrid(){
+ const wrap=$("doctypegrid");if(!wrap)return;wrap.innerHTML="";
+ DOC_TYPE_CARDS.forEach(([typeKey,icon,name,tplKey,grad,sub])=>{
+  const card=el("div","","doctypecard"+(docTypePicked===typeKey?" on":""));
+  card.style.setProperty("--dt-grad","linear-gradient(135deg,"+grad.replace("grad:","")+")");
+  const iconBox=el("div",icon,"dt-icon");
+  card.append(iconBox,el("div",name,"dt-name"),el("div",sub,"dt-sub"));
+  card.onclick=()=>{
+   pickDocTemplate(tplKey,typeKey);
+   const titleEl=$("docguidetitle");
+   if(!titleEl.value)titleEl.placeholder="e.g. "+name;
+   $("docguidesrc").focus();
+  };
+  wrap.append(card);
+ });
+}
+renderDocTypeGrid();
 function tplMock(key){
  const mock=el("div","","tplmock m-"+key);
  mock.append(el("div","","tplmock-h1"),el("div","","tplmock-h2"),el("div","","tplmock-ln w1"),el("div","","tplmock-ln w2"),el("div","","tplmock-ln w3"));
@@ -1655,7 +1710,7 @@ function tplCard([key,label,hint,caption],opts){
  card.append(tplMock(key),el("div",label,"tplname"),el("div",caption,"tplcaption"));
  card.title=hint;
  card.onclick=()=>{
-  if(opts.onPick)opts.onPick(key);else{docGuideTemplate=key;renderDocTemplates()}
+  if(opts.onPick)opts.onPick(key);else pickDocTemplate(key);
  };
  if(opts.previewable){
   const eye=el("button","🔍","btn");
@@ -1683,7 +1738,7 @@ function openTplGallery(){
  const head=el("div","","tplmodalhead");
  head.append(el("h3","All KT document templates",""),(()=>{const b=el("button","✕","btn");b.onclick=()=>root.innerHTML="";return b})());
  const grid=el("div","","tplmodalgrid");
- DOC_GUIDE_TEMPLATES.forEach(t=>grid.append(tplCard(t,{previewable:true,onPick:(key)=>{docGuideTemplate=key;renderDocTemplates();root.innerHTML=""}})));
+ DOC_GUIDE_TEMPLATES.forEach(t=>grid.append(tplCard(t,{previewable:true,onPick:(key)=>{pickDocTemplate(key);root.innerHTML=""}})));
  modal.append(head,el("p","Pick a template to use it, or click 🔍 to preview it up close first.","mut"),grid);
  overlay.append(modal);
  root.innerHTML="";root.append(overlay);
@@ -1698,7 +1753,7 @@ function openTplPreview([key,label,hint,caption]){
  const row=el("div","","row");
  row.style.justifyContent="center";
  const use=el("button","Use this template","btn p");
- use.onclick=()=>{docGuideTemplate=key;renderDocTemplates();root.innerHTML=""};
+ use.onclick=()=>{pickDocTemplate(key);root.innerHTML=""};
  const back=el("button","← Back to all templates","btn");
  back.onclick=openTplGallery;
  row.append(use,back);
