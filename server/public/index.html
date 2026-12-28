@@ -333,9 +333,23 @@ header.top .iconbtn:hover{background:var(--line)}
 
 /* ---- Overview "Jump in" bento: each destination gets its own distinct widget ---- */
 @keyframes jcIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes jcStrikeDraw{from{width:0}to{width:100%}}
+@keyframes jcTagFade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.jc-heading-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.jc-tagline{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-bottom:2px}
+.jc-tagline .jc-strike{position:relative}
+.jc-tagline .jc-strike::after{content:"";position:absolute;left:0;top:50%;height:1.5px;width:0;background:var(--danger,#e11d48);animation:jcStrikeDraw .5s ease-out .5s both}
+.jc-tagline .jc-tagline-arrow{opacity:0;animation:jcTagFade .3s ease-out 1.05s both;color:var(--ac)}
+.jc-tagline .jc-tagline-after{opacity:0;animation:jcTagFade .3s ease-out 1.2s both;font-weight:600;color:var(--fg)}
+@media (prefers-reduced-motion:reduce){.jc-tagline .jc-strike::after{animation:none;width:100%}.jc-tagline .jc-tagline-arrow,.jc-tagline .jc-tagline-after{animation:none;opacity:1}}
+@keyframes jcShine{from{transform:translateX(-160%) rotate(12deg)}to{transform:translateX(420%) rotate(12deg)}}
 .jumpbento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:22px}
-.jumpcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s,border-color .2s;overflow:hidden;position:relative;animation:jcIn .45s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--jc-i,0) * 70ms)}
-.jumpcard:hover{transform:translateY(-4px);box-shadow:0 16px 32px -12px rgba(0,0,0,.24);border-color:var(--jc-accent,var(--ac-soft))}
+.jumpcard{background:var(--panel);background:linear-gradient(165deg,color-mix(in srgb,var(--jc-accent,var(--ac)) 8%,var(--panel)),var(--panel) 62%);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow),inset 0 3px 0 0 var(--jc-accent,transparent);padding:18px;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s,border-color .2s;overflow:hidden;position:relative;animation:jcIn .45s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--jc-i,0) * 70ms)}
+.jumpcard:hover{transform:translateY(-4px);box-shadow:0 16px 32px -12px rgba(0,0,0,.24),inset 0 3px 0 0 var(--jc-accent,transparent);border-color:var(--jc-accent,var(--ac-soft))}
+.jumpcard::before{content:attr(data-num);position:absolute;right:8px;bottom:-20px;font-size:68px;font-weight:800;line-height:1;color:var(--jc-accent,var(--ac));opacity:.07;pointer-events:none;letter-spacing:-2px}
+.jumpcard::after{content:"";position:absolute;top:-70%;left:-20%;width:26%;height:240%;background:linear-gradient(100deg,transparent,#ffffff80,transparent);transform:translateX(-160%) rotate(12deg);pointer-events:none;opacity:0;transition:opacity .2s}
+.jumpcard:hover::after{opacity:1;animation:jcShine .85s ease}
+.jumpcard>*{position:relative;z-index:1}
 .jumpcard-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .jumpcard-head .jc-ic{width:30px;height:30px;flex:none;border-radius:9px;background:var(--panel2);color:var(--jc-accent,var(--ac));display:flex;align-items:center;justify-content:center;transition:background .2s,transform .2s}
 .jumpcard-head .jc-ic svg{width:16px;height:16px}
@@ -352,7 +366,7 @@ header.top .iconbtn:hover{background:var(--line)}
 .jc-capture{grid-column:span 6;cursor:default}
 .jc-capture:hover{transform:none;box-shadow:var(--shadow);border-color:var(--line)}
 @media (max-width:920px){.jumpbento{grid-template-columns:repeat(2,1fr)}.jc-wb,.jc-studio,.jc-tasks,.jc-cal,.jc-tools,.jc-capture{grid-column:span 2}}
-@media (prefers-reduced-motion:reduce){.jumpcard{animation:none}}
+@media (prefers-reduced-motion:reduce){.jumpcard{animation:none}.jumpcard:hover::after{animation:none;opacity:0}}
 
 /* ---- Shortcut marquee: an auto-scrolling strip of quick Toolbox launches ---- */
 @keyframes jcMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -688,7 +702,10 @@ a{color:var(--ac2)}
     <div class="ovhero-date" id="ovdate"></div>
     <div class="ovhero-brief" id="briefingpanel" style="display:none"><span id="briefingtext"></span></div>
    </div>
-   <h3 style="margin:18px 0 10px">Jump in</h3>
+   <div class="jc-heading-row">
+    <h3 style="margin:18px 0 10px">Jump in</h3>
+    <div class="jc-tagline"><span class="jc-strike">Hunting for it</span><span class="jc-tagline-arrow">→</span><span class="jc-tagline-after">it's all right here</span></div>
+   </div>
    <div class="jumpbento" id="jumpbento"></div>
    <div class="jcmarquee-wrap" id="jcmarquee">
     <div class="jcmarquee-label"><span>Your next shortcut is in the Toolbox</span><span class="jcmarquee-pause" id="jcmarquee-pause" title="Pause animation">❚❚</span></div>
@@ -4253,7 +4270,7 @@ function renderJumpBento(){
   {bg:"#93c5fd",t:"8%",l:"72%",r:"8deg"},
  ];
  let ci=0;
- const stagger=(card,accent)=>{card.style.setProperty("--jc-i",ci++);if(accent)card.style.setProperty("--jc-accent",accent);return card};
+ const stagger=(card,accent)=>{const idx=ci++;card.style.setProperty("--jc-i",idx);if(accent)card.style.setProperty("--jc-accent",accent);card.dataset.num=String(idx+1).padStart(2,"0");return card};
 
  /* 1. Whiteboard — mini sticky-note + scribble preview, a genuinely different "canvas" widget */
  const wb=stagger(el("div",null,"jumpcard jc-wb"),"#c9742a");
